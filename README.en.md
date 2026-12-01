@@ -12,6 +12,8 @@ When a reference video is provided, its section structure, editing pace, action 
 
 In the full workflow, the script establishes the visual assets before storyboarding. The storyboard frames are then edited against the song to check timing. The adopted timing informs the per-clip prompts, settings, and references in the production handoff package.
 
+Each handoff package includes a media index with the task and timing for each shot, the ordered inputs for each operation, and links to the actual files and prompts inside the extracted package. [Handoff package format](mv-script/references/generation-package.md)
+
 ## Install
 
 ```sh
