@@ -16,7 +16,7 @@ Each handoff package includes a media index with the task and timing for each sh
 
 For a project that follows an existing cut, use the adopted storyboard to identify which shots to reuse, rebuild, replace, composite, or clean up. Track source windows, generation timing, and final edit placement separately. Use existing footage for local tests of difficult shots, and document dependencies and acceptance checks for multi-stage work. [Shot breakdown](mv-script/references/storyboard-format.md)
 
-For animation and mixed-media projects, establish the visual style at the outset. Use adopted references when available. If the look is still open, compare reference frames, character and environment tests, or a representative composite before producing assets and storyboards in batches. [Visual asset workflow](mv-script/references/visual-assets.md)
+For animation and mixed-media projects, establish the visual style at the outset. Use adopted references when available. If the look is still open, compare reference frames, character and environment tests, or a representative composite before producing assets and storyboards in batches. Check each image and panel against the approved style and nearby shots, including images produced in the same batch. [Visual asset workflow](mv-script/references/visual-assets.md)
 
 ## Install
 
