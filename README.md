@@ -16,7 +16,7 @@ MV Script 面向音乐视频的前期创作。你可以从一首歌、几句歌�
 
 | 输入 | 可开展的工作 |
 | --- | --- |
-| 本地音乐 | 读取可得时长和参数，结合实际听辨或用户描述建立音乐叙事地图 |
+| 本地音乐 | 读取音频参数，识别或沿用逐句歌词，结合时间和能量建立音乐叙事地图 |
 | 歌词、LRC、SRT | 分析主题、意象、重复及叙事张力；保留时间信息的来源与核验状态 |
 | 参考视频 | 分析可见画面，提取有证据支持的结构与节奏关系，映射到新方案 |
 | 角色或场景图片 | 建立设定卡，按需生成角色 character sheet、场景背景或其他视角，单独标注创作补全 |
@@ -142,7 +142,7 @@ python3 mv-script/scripts/inspect_media.py --check-tools
 python3 mv-script/scripts/inspect_media.py song.wav reference.mp4 --output mv_project/demo/media_inspection
 ```
 
-辅助脚本只做元数据与有限抽帧，不自动识别音乐段落、估计 BPM、转录歌词或检测切镜。少量静帧不足以确定完整剪辑节奏或运镜。判断节奏时需要连续画面、经核验的切点或明确归于用户的标注。详见 [参考映射规范](mv-script/references/reference-structure-rhythm.md) 与 [本地工具说明](mv-script/references/local-tools.md)。
+`inspect_media.py` 用于元数据和有限抽帧。音频分析另用 `analyze_audio.py`，把已有时轴歌词或本地逐句转写的起止对应到同一段音频的 RMS 和峰值。用歌词、时间与能量变化选出候选剪辑点，再通过听审或试剪确认。 [歌词、时间轴与能量分析](mv-script/references/audio-lyrics-analysis.md)
 
 ## 《催眠》MV 短版案例
 
@@ -208,7 +208,7 @@ python3 validation/check_package.py
 python3 validation/test_inspect_media.py
 ```
 
-已在本地使用合成音视频完成 12 项媒体测试，并验证格式、引用、备份安装和原素材保护。《催眠》案例另行记录实际试剪和工作包的检查范围。 [验证说明](docs/validation.md)
+本地测试覆盖合成音视频、逐句歌词与能量映射、格式、引用、备份安装和原素材保护。《催眠》案例另行记录实际试剪和工作包的检查范围。 [验证说明](docs/validation.md)
 
 ## 目录
 
@@ -218,6 +218,7 @@ mv-script/
     agents/openai.yaml
     references/
     scripts/inspect_media.py
+    scripts/analyze_audio.py
     LICENSE
 docs/validation.md
 validation/

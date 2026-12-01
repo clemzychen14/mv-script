@@ -44,6 +44,8 @@ description: 根据歌曲、歌词、参考视频与图片开发或改制 MV，�
 
 文字与可读图片可以直接使用。需要本地媒体元数据或代表帧时，读 [本地工具说明](references/local-tools.md)，按需使用 `scripts/inspect_media.py`；Python、FFmpeg 或 FFprobe 缺失时继续文字模式。该脚本不估计 BPM、不识别音乐段落，也不理解画面。
 
+分析目标歌曲或 MV 的音轨时，执行 [歌词、时间轴与能量分析](references/audio-lyrics-analysis.md)。优先采用与该版音频匹配的时轴歌词，否则用可用的本地歌声转写工具识别唱词。把逐句起止时间和同期能量对照后写入音乐叙事地图。歌词、对齐或能量有缺项时，保留已得到的分析并注明核验状态。
+
 形成与当前任务相关的素材清单、视频风格档案、音乐叙事地图、歌词意象和角色或场景设定卡。可以合并成简短分析，不为缺失输入生成空档案。把参考视频的可迁移形式与最终 MV 故事分开。
 
 动画类项目及真人、动画混合项目，从立项起先读 [视觉资产规范](references/visual-assets.md) 中的画风定稿流程。已指定或已采用的风格直接沿用并记录代表图。画风未定时，把画风选择列进首轮，用参考帧、补充资产或小规模试画定稿。画风确定后再批量制作角色、道具、场景与分镜图。混合项目分别记录各画面层的画风及同框要求。
@@ -107,6 +109,7 @@ description: 根据歌曲、歌词、参考视频与图片开发或改制 MV，�
 | 素材与能力 | `sources_inventory.md` |
 | 视频和美术风格 | `reference_style_bible.md` |
 | 音乐与故事对应 | `music_narrative_map.md` |
+| 歌词时间轴和音频能量 | `audio_analysis/lyrics.srt`（转写时）、`audio_analysis/lyrics_energy.csv`、`audio_analysis/energy_envelope.csv` |
 | 角色及场景连续性 | `character_bible.md`、`scene_bible.md` |
 | 采用的人物、道具和场景资产与版本索引 | `assets/characters/`、`assets/props/`、`assets/scenes/`、`assets/index.md` |
 | 创意方向 | `mv_concepts.md` |

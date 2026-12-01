@@ -89,7 +89,7 @@ python3 mv-script/scripts/inspect_media.py --check-tools
 python3 mv-script/scripts/inspect_media.py song.wav reference.mp4 --output mv_project/demo/media_inspection
 ```
 
-The helper reads metadata and extracts bounded sparse frames. It does not understand audio or images, estimate BPM, identify song sections, transcribe lyrics, or detect cuts. Temporal claims require continuous evidence, verified cuts, or clearly attributed user annotations. Sparse frames alone do not establish editing rhythm or camera movement.
+`inspect_media.py` reads metadata and extracts sparse frames. For songs, `analyze_audio.py` maps timed SRT or LRC lyrics to measured RMS and sample peaks on the same audio timeline. With an existing local Transcriber and cached weights configured, it can produce a draft line-timed SRT from the song. Use the lyric and energy evidence to plan cuts and verify them during a listening or edit review. [Audio and lyric analysis](mv-script/references/audio-lyrics-analysis.md)
 
 File count, frame count, output size, and subprocess timeouts are bounded. URLs and nonempty output directories are rejected. Source files are not overwritten or deleted. See the [tool reference](mv-script/references/local-tools.md).
 
@@ -153,6 +153,6 @@ python3 validation/check_package.py
 python3 validation/test_inspect_media.py
 ```
 
-Twelve local media checks have passed using synthetic audio and video. Configuration, relative references, backup installation, and source preservation have also been checked. The 《催眠》 case study records the checks performed on its still-frame edit and handoff package. [Validation](docs/validation.md)
+Local checks cover synthetic audio and video, per-line lyric and energy mapping, configuration, relative references, backup installation, and source preservation. The 《催眠》 case study records the checks performed on its still-frame edit and handoff package. [Validation](docs/validation.md)
 
 The installable skill is the inner `mv-script/` directory. Repository documentation and development checks remain outside it. Generated media and local reports containing workstation paths are excluded from version control.

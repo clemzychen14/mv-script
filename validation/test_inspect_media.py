@@ -1,4 +1,6 @@
 """Executable local acceptance checks with explicitly synthetic fixtures."""
+from array import array
+import csv
 import hashlib
 import importlib.util
 import json
@@ -200,6 +202,76 @@ class LocalMediaTests(unittest.TestCase):
         self.assertEqual(used, 0)
         self.assertEqual(len(errors), 2)
         self.assertEqual(list(self.output.iterdir()), [])
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg unavailable")
+class AudioAnalysisTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="mv-audio-test-")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.audio = self.root / "synthetic audio.wav"
+        self.output = self.root / "analysis"
+        # One second with distinct levels and 0.25 seconds of digital silence.
+        waveform = array("h", [0] * 4000 + [4096] * 4000 + [16384] * 8000)
+        if sys.byteorder != "little":
+            waveform.byteswap()
+        with wave.open(str(self.audio), "wb") as audio:
+            audio.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+            audio.writeframes(waveform.tobytes())
+
+    def analyze(self, *arguments):
+        result = subprocess.run([
+            sys.executable, str(ROOT / "mv-script/scripts/analyze_audio.py"),
+            str(self.audio), "--output", str(self.output),
+            "--transcriber-config", str(self.root / "no-config.json"), *map(str, arguments),
+        ], capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads((self.output / "analysis.json").read_text())
+
+    def csv_rows(self, filename):
+        with (self.output / filename).open(encoding="utf-8-sig", newline="") as file:
+            return list(csv.DictReader(file))
+
+    def test_srt_lines_align_to_exact_pcm_windows(self):
+        lyrics = self.root / "timed.srt"
+        lyrics.write_text(
+            "1\n00:00:00,250 --> 00:00:00,500\n风吹过\n\n"
+            "2\n00:00:00,500 --> 00:00:01,000\n灯亮了\n",
+            encoding="utf-8-sig",
+        )
+        source_hash = hashlib.sha256(self.audio.read_bytes()).digest()
+        result = self.analyze("--lyrics", lyrics)
+        self.assertEqual(result["duration_seconds"], 1.0)
+        self.assertEqual(result["lyric_timing"], "needs_review")
+        first, second = self.csv_rows("lyrics_energy.csv")
+        self.assertEqual((first["text"], first["energy_start_s"], first["energy_end_s"]),
+                         ("风吹过", "0.25", "0.5"))
+        self.assertAlmostEqual(float(first["rms_dbfs"]), -18.06, places=2)
+        self.assertAlmostEqual(float(second["rms_dbfs"]), -6.02, places=2)
+        self.assertEqual(self.csv_rows("energy_envelope.csv")[0]["rms_dbfs"], "")
+        self.assertEqual(hashlib.sha256(self.audio.read_bytes()).digest(), source_hash)
+
+    def test_lrc_repeated_lines_use_display_windows_without_claiming_ends(self):
+        lyrics = self.root / "timed.lrc"
+        lyrics.write_text(
+            "[offset:100]\n[00:00.35][00:00.85]再来一次\n[00:00.60]\n",
+            encoding="utf-8",
+        )
+        summary = self.analyze("--lyrics", lyrics)
+        self.assertEqual(summary["lrc_offset_ms_subtracted_from_timestamps"], 100)
+        first, second = self.csv_rows("lyrics_energy.csv")
+        self.assertEqual((first["lyric_start_s"], first["lyric_end_s"], first["energy_end_s"]),
+                         ("0.25", "", "0.5"))
+        self.assertEqual((second["lyric_start_s"], second["interval_basis"], second["text"]),
+                         ("0.75", "display_window", "再来一次"))
+
+    def test_missing_transcriber_keeps_energy_and_pending_lyrics(self):
+        result = self.analyze()
+        self.assertEqual(result["lyrics_source"], "unavailable")
+        self.assertEqual(result["lyric_lines"], 0)
+        self.assertEqual(len(self.csv_rows("energy_envelope.csv")), 10)
+        self.assertFalse((self.output / "lyrics_energy.csv").exists())
 
 
 if __name__ == '__main__':

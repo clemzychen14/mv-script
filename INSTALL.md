@@ -48,7 +48,7 @@ python3 install_skill.py --host claude
 
 ## 本地依赖与验证
 
-Python 非创作必需。需要自动读取媒体参数或抽帧时使用 Python 3.9 及以上，FFprobe 与 FFmpeg 都是可选依赖。没有它们仍支持歌词、描述、可读图片及顺序型剧本；PCM WAV 可用标准库按样本读取时长。辅助脚本不自动估计 BPM、识别音乐结构或理解画面。
+Python 非创作必需。媒体辅助程序使用 Python 3.9 及以上；读取参数可用 FFprobe，抽帧与能量分析使用 FFmpeg。音频无时轴歌词时，可用已配置的本地歌声转写工具补出逐句时间。 [配置及输出](mv-script/references/audio-lyrics-analysis.md)
 
 交付目录内运行 `python3 validation/test_inspect_media.py` 执行本地检查。测试会创建明确标注的合成样本；可读测试图片的创建使用已安装 Pillow，缺少时跳过，不安装任何依赖。媒体工具缺少时对应媒体检查跳过，其余降级检查仍可运行。
 
