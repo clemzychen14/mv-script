@@ -14,7 +14,7 @@ In the full workflow, the script establishes the visual assets before storyboard
 
 Each handoff package includes a media index with the task and timing for each shot, the ordered inputs for each operation, and links to the actual files and prompts inside the extracted package. [Handoff package format](mv-script/references/generation-package.md)
 
-For a project that follows an existing cut, use the adopted storyboard to identify which shots to reuse, rebuild, replace, composite, or clean up. Track source windows, generation timing, and final edit placement separately. Use existing footage for local tests of difficult shots, and document dependencies and acceptance checks for multi-stage work. [Shot breakdown](mv-script/references/storyboard-format.md)
+For a project that follows an existing cut, use the adopted storyboard to identify which shots to reuse, rebuild, replace, composite, or clean up. Track source windows, generation timing, and final edit placement separately. Use existing footage to test difficult shots, and document dependencies and acceptance checks for multi-stage work. [Shot breakdown](mv-script/references/storyboard-format.md)
 
 For animation and mixed-media projects, establish the visual style at the outset. Use adopted references when available. If the look is still open, compare reference frames, character and environment tests, or a representative composite before producing assets and storyboards in batches. Check each image and panel against the approved style and nearby shots, including images produced in the same batch. [Visual asset workflow](mv-script/references/visual-assets.md)
 
@@ -80,18 +80,11 @@ The workflow calls an available image tool, inspects the results, and saves real
 
 Place individual storyboard frames on a timeline with the target song to review shot lengths, cuts, and pauses. For complex sequences, use existing footage and layers to test motion timing and occlusion locally. Record adopted changes in the shot timeline for the prompt and handoff stages. [Preview editing workflow](mv-script/references/still-frame-edit.md)
 
-## Optional local tools
+## Host capabilities and audio analysis
 
-The writing workflow needs no media utilities. The optional helper uses Python 3.9 or newer, with FFprobe and FFmpeg when already available. PCM WAV duration can fall back to Python's standard library.
+The skill uses the host's built-in media understanding, image, editing, and file capabilities. The available capabilities determine which parts of the workflow can be verified.
 
-```sh
-python3 mv-script/scripts/inspect_media.py --check-tools
-python3 mv-script/scripts/inspect_media.py song.wav reference.mp4 --output mv_project/demo/media_inspection
-```
-
-`inspect_media.py` reads metadata and extracts sparse frames. For songs, `analyze_audio.py` maps timed SRT or LRC lyrics to measured RMS and sample peaks on the same audio timeline. With an existing local Transcriber and cached weights configured, it can produce a draft line-timed SRT from the song. Use the lyric and energy evidence to plan cuts and verify them during a listening or edit review. [Audio and lyric analysis](mv-script/references/audio-lyrics-analysis.md)
-
-File count, frame count, output size, and subprocess timeouts are bounded. URLs and nonempty output directories are rejected. Source files are not overwritten or deleted. See the [tool reference](mv-script/references/local-tools.md).
+For songs, put each lyric line, its timing evidence, and concurrent energy changes on one timeline. Use supplied timed lyrics or the host's audio understanding, if available. Record measured values only when the host provides them, and use qualitative listening observations where appropriate. [Audio and lyric analysis](mv-script/references/audio-lyrics-analysis.md)
 
 ## 《催眠》 MV short-cut case study
 
@@ -153,6 +146,6 @@ python3 validation/check_package.py
 python3 validation/test_inspect_media.py
 ```
 
-Local checks cover synthetic audio and video, per-line lyric and energy mapping, configuration, relative references, backup installation, and source preservation. The 《催眠》 case study records the checks performed on its still-frame edit and handoff package. [Validation](docs/validation.md)
+Repository checks cover configuration, relative references, and the separate media diagnostics tool. The 《催眠》 case study records the checks performed on its still-frame edit and handoff package. [Validation](docs/validation.md)
 
 The installable skill is the inner `mv-script/` directory. Repository documentation and development checks remain outside it. Generated media and local reports containing workstation paths are excluded from version control.

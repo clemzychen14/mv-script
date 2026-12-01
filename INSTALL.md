@@ -46,10 +46,10 @@ python3 install_skill.py --host claude
 
 如果本轮技能列表尚未刷新，可以明确说“读取已安装 mv-script 的 SKILL.md 并执行”，或在新对话中调用。安装与格式校验不能代替宿主应用选择器的实际加载测试。
 
-## 本地依赖与验证
+## 宿主能力与仓库验证
 
-Python 非创作必需。媒体辅助程序使用 Python 3.9 及以上；读取参数可用 FFprobe，抽帧与能量分析使用 FFmpeg。音频无时轴歌词时，可用已配置的本地歌声转写工具补出逐句时间。 [配置及输出](mv-script/references/audio-lyrics-analysis.md)
+技能运行时使用宿主已提供的能力。音频的听辨、歌词时间定位和实测能量，按实际可获取的信息交付。 [音频分析流程](mv-script/references/audio-lyrics-analysis.md)
 
-交付目录内运行 `python3 validation/test_inspect_media.py` 执行本地检查。测试会创建明确标注的合成样本；可读测试图片的创建使用已安装 Pillow，缺少时跳过，不安装任何依赖。媒体工具缺少时对应媒体检查跳过，其余降级检查仍可运行。
+开发者可在仓库根目录运行 `python3 validation/test_inspect_media.py` 检查独立媒体诊断工具。测试使用合成样本，并按可用工具决定执行范围。
 
 技能校验和合成素材测试见 [验证范围](docs/validation.md)。《催眠》的剧本、分镜、试剪与逐镜生成输入案例收录在 [README](README.md)。

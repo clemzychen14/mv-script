@@ -10,13 +10,13 @@ MV Script 面向音乐视频的前期创作。你可以从一首歌、几句歌�
 
 有参考视频时，优先参照它的段落结构、剪辑快慢、人物动作节拍、重要停顿和高潮安排，再与目标歌曲对应。不同歌曲或时长会重新安排时间，并说明保留和调整之处。多个创意方向可以共享参考骨架，通过人物选择、概念机制和视觉事件形成差异。
 
-产出包括可编辑文本、人物与场景等视觉资产、分镜图，以及使用原曲与分镜静帧制作的本地试剪预览。出图优先使用宿主内置图像工具。完整流程以交付逐片段提示词和生成工作包为终点。
+产出包括可编辑文本、人物与场景等视觉资产、分镜图，以及使用原曲与分镜静帧制作的试剪预览。出图优先使用宿主内置图像工具。完整流程以交付逐片段提示词和生成工作包为终点。
 
 ## 输入与产出
 
 | 输入 | 可开展的工作 |
 | --- | --- |
-| 本地音乐 | 读取音频参数，识别或沿用逐句歌词，结合时间和能量建立音乐叙事地图 |
+| 歌曲音频 | 读取音频参数，识别或沿用逐句歌词，结合时间和能量建立音乐叙事地图 |
 | 歌词、LRC、SRT | 分析主题、意象、重复及叙事张力；保留时间信息的来源与核验状态 |
 | 参考视频 | 分析可见画面，提取有证据支持的结构与节奏关系，映射到新方案 |
 | 角色或场景图片 | 建立设定卡，按需生成角色 character sheet、场景背景或其他视角，单独标注创作补全 |
@@ -131,18 +131,11 @@ python3 install_skill.py --host claude
 
 把分镜图按镜号拆成单镜画面，配合原曲按时间播放。可以先检查换镜、停顿和高潮，再调整切点、镜序或需要补做的画面。采用的镜头时间表随生成工作包交接。详见 [静止帧试剪规范](mv-script/references/still-frame-edit.md)。
 
-## 依赖与能力边界
+## 宿主能力与音频分析
 
-文字创作只需要支持 Agent Skills 的宿主。图片与音频理解依赖宿主实际可用能力；角色设定图、背景图与分镜图生成还需要可用图像生成或编辑工具，本地辅助程序不会提供这些语义或出图能力。只向出图工具提供任务所需的文字和图片参考，不额外上传整段音视频。
+使用支持 Agent Skills 的宿主即可开展文本创作。音视频理解、出图、试剪与文件交付根据宿主自带的能力执行。出图时只传入本轮需要的文字与图片参考。
 
-可选媒体工具使用 Python 3.9 及以上和已安装的 FFprobe、FFmpeg。Python 标准库可在没有 FFprobe 时读取 PCM WAV 的样本时长。脚本限制输入数量、抽帧数量、输出大小与子进程运行时间，拒绝 URL 和非空输出目录。
-
-```sh
-python3 mv-script/scripts/inspect_media.py --check-tools
-python3 mv-script/scripts/inspect_media.py song.wav reference.mp4 --output mv_project/demo/media_inspection
-```
-
-`inspect_media.py` 用于元数据和有限抽帧。音频分析另用 `analyze_audio.py`，把已有时轴歌词或本地逐句转写的起止对应到同一段音频的 RMS 和峰值。用歌词、时间与能量变化选出候选剪辑点，再通过听审或试剪确认。 [歌词、时间轴与能量分析](mv-script/references/audio-lyrics-analysis.md)
+分析歌曲时，把逐句歌词、对应时间和同一时段的能量变化放进一张表。宿主能听辨时可以直接记录唱词与听感变化；拿到实际测量结果时，记录数值、单位和区间。只能读取歌词或媒体参数时，保留已核对的信息并标注待核验项。 [歌词、时间轴与能量分析](mv-script/references/audio-lyrics-analysis.md)
 
 ## 《催眠》MV 短版案例
 
@@ -208,7 +201,7 @@ python3 validation/check_package.py
 python3 validation/test_inspect_media.py
 ```
 
-本地测试覆盖合成音视频、逐句歌词与能量映射、格式、引用、备份安装和原素材保护。《催眠》案例另行记录实际试剪和工作包的检查范围。 [验证说明](docs/validation.md)
+仓库测试覆盖格式、引用和独立媒体诊断工具。《催眠》案例另行记录实际试剪和工作包的检查范围。 [验证说明](docs/validation.md)
 
 ## 目录
 
@@ -217,10 +210,9 @@ mv-script/
     SKILL.md
     agents/openai.yaml
     references/
-    scripts/inspect_media.py
-    scripts/analyze_audio.py
     LICENSE
 docs/validation.md
+scripts/inspect_media.py
 validation/
 install_skill.py
 INSTALL.md

@@ -1,19 +1,19 @@
-# 可选本地媒体检查
+# 仓库开发用媒体诊断
 
 `scripts/inspect_media.py` 使用 Python 标准库。FFprobe 可用时读取本地媒体参数；FFmpeg 另行可用且有视频流时抽取有限 JPEG 帧。PCM WAV 可在无 FFprobe 时按样本读取时长。图片与文本只列清单，由宿主实际读取。
 
 脚本不联网、不估计 BPM、不分段、不转录、不理解图像或音乐。抽样不能证明看懂画面、运镜或整片剪辑密度。没有辅助工具也可继续文字创作。
 
-目标歌曲的唱词和能量使用独立的本地分析流程，见 [歌词、时间轴与能量分析](audio-lyrics-analysis.md)。
+发布版技能的音频分析使用宿主能力，见 [歌词、时间轴与能量分析](../mv-script/references/audio-lyrics-analysis.md)。
 
 ## 调用
 
-从实际技能目录定位脚本，不假定当前工作目录是安装目录。`SKILL_DIR` 是占位符，执行前替换为实际目录，输入输出使用本轮授权位置。
+以下命令从仓库根目录运行。输入和输出使用当前开发检查的测试位置。
 
 ```sh
-python3 "SKILL_DIR/scripts/inspect_media.py" --check-tools
-python3 "SKILL_DIR/scripts/inspect_media.py" "song.wav" "reference.mp4" --output "mv_project/demo/media_inspection"
-python3 "SKILL_DIR/scripts/inspect_media.py" "reference.mp4" --output "mv_project/demo/detail_v02" --frames 10
+python3 scripts/inspect_media.py --check-tools
+python3 scripts/inspect_media.py "song.wav" "reference.mp4" --output "mv_project/demo/media_inspection"
+python3 scripts/inspect_media.py "reference.mp4" --output "mv_project/demo/detail_v02" --frames 10
 ```
 
 `--check-tools` 只向标准输出报告能力。检查素材时必须指定 `--output`，目录须不存在或为空，拒绝覆盖旧报告。只传文件，不传目录或 URL；不递归扫描，不复制原素材。
