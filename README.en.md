@@ -14,6 +14,8 @@ In the full workflow, the script establishes the visual assets before storyboard
 
 Each handoff package includes a media index with the task and timing for each shot, the ordered inputs for each operation, and links to the actual files and prompts inside the extracted package. [Handoff package format](mv-script/references/generation-package.md)
 
+For a project that follows an existing cut, use the adopted storyboard to identify which shots to reuse, rebuild, replace, composite, or clean up. Track source windows, generation timing, and final edit placement separately. Use existing footage for local tests of difficult shots, and document dependencies and acceptance checks for multi-stage work. [Shot breakdown](mv-script/references/storyboard-format.md)
+
 ## Install
 
 ```sh
@@ -74,7 +76,7 @@ The workflow calls an available image tool, inspects the results, and saves real
 
 ## Still-frame edit
 
-Place individual storyboard frames on a timeline with the target song. Use the playable preview to review shot lengths, cuts, pauses, and the climax. Record adopted changes in the shot timeline for the prompt and handoff stages. See the [still-frame editing workflow](mv-script/references/still-frame-edit.md).
+Place individual storyboard frames on a timeline with the target song to review shot lengths, cuts, and pauses. For complex sequences, use existing footage and layers to test motion timing and occlusion locally. Record adopted changes in the shot timeline for the prompt and handoff stages. [Preview editing workflow](mv-script/references/still-frame-edit.md)
 
 ## Optional local tools
 
