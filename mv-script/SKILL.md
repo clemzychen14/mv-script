@@ -1,6 +1,10 @@
 ---
 name: mv-script
-description: 根据歌曲、歌词、参考视频与图片开发或改制 MV，整理项目、设计剧本与分镜、制作试剪，按镜头规划素材复用、换角和合成，并编写视频提示词及生成工作包。
+description: >-
+  音乐视频（MV）前期制作。用歌曲、歌词、参考视频和视觉素材开发原创 MV 或沿原片改制，
+  涵盖音乐结构与歌词时间轴、创意与剧本、角色和场景设定、分镜图、静帧试剪、换角规划及逐镜视频提示词工作包。
+  Use for music video pre-production, reference-driven adaptation, scene scripts, shot lists,
+  character sheets, storyboards, animatics, and video generation prompts.
 ---
 
 # MV Script

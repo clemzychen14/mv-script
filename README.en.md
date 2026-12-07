@@ -1,16 +1,16 @@
-# MV Script
+# mv-script · AI Music Video Scripts and Storyboards
 
-An Agent Skill for developing original music videos from songs, lyrics, and visual references. The workflow covers concepts, scripts, visual assets, storyboards, timed still-frame previews, and prompt packages for production.
+An Agent Skill for music video pre-production, with installation instructions for Codex and Claude Code. Develop original or reference-driven music videos from songs, lyrics, footage, and character references. Deliver scene scripts, shot lists, storyboards, animatics, and video generation prompt packages.
 
 [中文说明](README.md) · [Skill](mv-script/SKILL.md) · [Validation](docs/validation.md) · [MIT](LICENSE)
 
 ## What it does
 
-Start with any available input. The default workflow examines accessible sources, proposes two or three distinct concepts, and waits for a selection. A selected concept or an explicit request can proceed directly to a complete script. Shot tables are created only when requested.
+Start with a song, lyrics, reference footage, or character art. For an open brief, the skill develops two or three concepts for review. Turn a chosen concept into a scene script, then request a shot list when needed. An adaptation can start from the existing cut and the shots you want to change.
 
 When a reference video is provided, its section structure, editing pace, action beats, pauses, and climax organization guide the new work. These relationships are mapped to the target song, with timing changes explained. Original stories can share the reference structure while differing in character choices or conceptual mechanisms.
 
-In the full workflow, the script establishes the visual assets before storyboarding. The storyboard frames are then edited against the song to check timing. The adopted timing informs the per-clip prompts, settings, and references in the production handoff package.
+Use the host's image tools to develop character sheets, background artwork, and storyboard frames. Edit those frames against the song in an animatic to check pacing and cut points. The adopted timing informs the per-clip prompts, settings, and references in the production handoff package.
 
 Each handoff package includes a media index with the task and timing for each shot, the ordered inputs for each operation, and links to the actual files and prompts inside the extracted package. [Handoff package format](mv-script/references/generation-package.md)
 
