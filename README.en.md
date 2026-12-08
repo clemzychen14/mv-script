@@ -48,7 +48,7 @@ Continue with a selected direction, request a complete scene script, or ask for 
 
 The workflow adapts to the input. Lyrics alone support concepts and an ordered script; readable images support visible character or scene descriptions. Missing audio evidence is marked as unknown rather than replaced with invented BPM, song sections, or lyric timestamps. Shot counts and durations are not fixed to a grid or a 15 second segment rule.
 
-Each new MV defaults to its own folder under `mv_project/`. When asked to organize existing projects, the skill maps files to their projects, moves them into sibling folders, verifies affected references, and updates the project index. [Project organization](mv-script/references/project-organization.md)
+A new, independent MV task starts by creating its own folder under `mv_project/` unless you specify a location. Analysis, copies of adopted assets, scripts, storyboards, animatics, prompts, and work packages all live in that folder. Revisions and follow-up tasks reuse the existing project folder. When organizing existing projects, the skill verifies affected file references and updates the project index. [Project organization](mv-script/references/project-organization.md)
 
 ## Visual assets
 
