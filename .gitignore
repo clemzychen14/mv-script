@@ -7,6 +7,7 @@ venv/
 .env.*
 *.zip
 /mv_project/
+/archives/
 /validation/*
 !/validation/test_inspect_media.py
 !/validation/check_package.py

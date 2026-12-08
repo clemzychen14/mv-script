@@ -1,6 +1,6 @@
 # MV Script 安装与使用
 
-技能目录是 `mv-script/`。包含 Markdown 指令和一个可选 Python 标准库脚本。角色设定图、背景图与分镜图按需调用宿主内置图像工具，无需单独配置 API Key；宿主需实际提供出图能力，不承诺全离线生成。`validation/` 是交付验收材料，不需要安装。
+技能目录是 `mv-script/`。角色设定图、背景图与分镜图按需调用宿主内置图像工具，无需单独配置 API Key；宿主需实际提供出图能力，不承诺全离线生成。`validation/` 是交付验收材料，不需要安装。
 
 ## 安装
 
@@ -49,6 +49,15 @@ python3 install_skill.py --host claude
 ## 宿主能力与仓库验证
 
 技能运行时使用宿主已提供的能力。音频的听辨、歌词时间定位和实测能量，按实际可获取的信息交付。 [音频分析流程](mv-script/references/audio-lyrics-analysis.md)
+
+PySceneDetect 是参考视频切点初筛的可选工具。如果环境已有 `scenedetect` 命令，可直接使用。需要单独配置时，可在项目的 Python 3.10 或更新版本的虚拟环境中安装 `scenedetect-headless`。以下示例使用 `uv`。
+
+```sh
+uv venv --python '>=3.10' .venv
+uv pip install --python .venv/bin/python 'scenedetect-headless==0.7.4'
+```
+
+已有项目环境时直接使用该环境的 Python。缺少 PySceneDetect 时，技能按宿主可读的视频或帧继续分析。 [参考结构与节奏映射](mv-script/references/reference-structure-rhythm.md)
 
 开发者可在仓库根目录运行 `python3 validation/test_inspect_media.py` 检查独立媒体诊断工具。测试使用合成样本，并按可用工具决定执行范围。
 
