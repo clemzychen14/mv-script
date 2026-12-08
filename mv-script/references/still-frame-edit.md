@@ -1,33 +1,33 @@
-# 静止帧与局部试剪
+# Still-frame animatics and focused edit tests
 
-## 从分镜图建立可播放时间线
+## Build a playable timeline from storyboards
 
-完整流程在分镜图之后、视频提示词之前做试剪，使用当前采用的分镜表、图片索引和目标歌曲。用户指定片段时裁取对应音频范围，记录歌曲版本、源音频起止和预览的起点。已有带时间表的采用稿时可接着用。
+In the full workflow, make the animatic after storyboard images and before video prompts. Use the adopted shot table, image index, and target song. For a requested excerpt, crop the corresponding audio and record the song version, source in/out, and preview origin. Continue from an adopted timing sheet if one is already available.
 
-以原镜号顺序和设计时长为初稿。每个镜头至少用一张独立静帧，先后状态需要说明时可在同一镜号下安排多张。多格分镜页按格提取，核对镜号与裁切。按项目画幅呈现，保留主体和构图。缺图时标明缺失镜号，必要的占位帧在预览中也要辨识得出。
+Start with the adopted shot order and design durations. Use at least one independent still per shot and add states within the same shot when needed to explain an action. Extract panels individually from multipanel pages and verify IDs and cropping. Use the project aspect ratio with the subject and framing intact. Identify missing shot IDs and make any necessary placeholders recognizable in the preview.
 
-用宿主现成的音视频剪辑能力把静帧与实际歌曲排在同一时间线上。每张静帧按指定时长停留，以直接切换检验节奏。需要淡入淡出等转场时将其纳入时间表。静帧保持静止，镜头运动仍由分镜文字说明。使用新版本输出，保留源文件。
+Use the host's existing editing tools to place stills and the actual song on one timeline. Hold each still for its intended time and use direct cuts to evaluate pace. Include required fades or dissolves in the timing sheet. Describe camera movement in the written storyboard. Export a new preview version and preserve source files.
 
-## 以播放结果修订切点
+## Revise cuts after playback
 
-有可用音画回放能力时，播放整段并复看段落交界、动作停顿和高潮，检查入点是否合理、静帧停留是否足够理解画面、相邻构图与视线能否接续、镜头疏密如何对应参考和新歌。可先调整切点和停留长短，再按需要调整镜序、拆并镜头或补静帧。注明修改前后和修改理由。
+Where playback is available, watch the whole range and recheck section boundaries, action holds, and the climax. Review cue points, reading time, adjacent composition and eyelines, and how cutting pace relates to the reference and new song. Adjust cuts and holds first. Change shot order, split or combine shots, or add stills as needed. Record before and after with the rationale.
 
-区分原曲中已核验的入点、试剪里实际采用的设计切点和还需听看确认的位置。制作完成后核对文件能播放、图片顺序正确、音频起点及覆盖区间符合计划、时长与时间表匹配。可按项目输出帧率核对切点，时间表以累计切点为准，避免逐镜取整造成累计漂移。只能检查媒体参数时，记录实际核验范围，标出待听看部分。
+Distinguish verified cues in the song, adopted design cuts in the preview, and positions that still need review. Verify playback, image order, audio origin and coverage, and agreement with the timing sheet. To check at the project frame rate, round cumulative cut times and derive shot lengths from them. When only media metadata is available, note which checks could be completed and which need playback.
 
-将采用的镜序、起止和时长回写文字分镜。镜序变更时保留原镜号和版本对应。提示词阶段据此确定各生成片段在 MV 中的位置；模型的生成时长另行核对。工作包引用采用的时间表，预览按交接需要随包提供。
+Write the adopted order, boundaries, and durations back to the storyboard and preserve the mapping to existing shot IDs. Use this timing for final edit placement during prompt writing. Verify model output durations separately. Link the adopted timing sheet from the handoff and include the preview when it serves the handoff.
 
-## 复杂镜头的局部动态试剪
+## Focused motion or layering tests
 
-当静帧不足以检查动作落点、遮挡、口型参考或多层衔接时，可选一两个难点镜头先试。用宿主支持的方式剪接、变速或叠合现有表演片段、原片参考、背景图和采用音轨。按项目所需记录前景、背景、遮挡层各自来源，关键帧、动作点的局部时间及与成片时段的对应。复杂快切可保留仅背景与带表演合成两版，方便分别检查节奏和合成。
+When stills leave action landings, occlusion, lip-sync reference timing, or compositing unclear, choose one or two difficult shots. Cut, retime, or layer existing performance footage, source references, backgrounds, and adopted audio with available tools. Record the sources of foreground, background, and masks, along with keyframes, local action times, and the intended edit window. A complex montage may use separate background-only and performance-composite previews.
 
-交付实际预览、镜号、采用或试验版本、取材窗、变速及核对结果。试验段如果使用了临时画幅、占位或加长时段，明确它和正式剪辑的差异。选定的变更回写正式分镜和时间表。保留预留画面的位置。
+Deliver the actual preview with shot IDs, test or adopted version, source ranges, retiming, and verification results. Explain differences from the final edit if a test uses a temporary aspect ratio, placeholders, or extra time. Update the storyboard and timing sheet with adopted changes and keep intentionally reserved areas.
 
-## 交付
+## Delivery
 
-按用户指定位置保存，默认写入项目根目录下的 `still_edit/`。主要交付是可播放静帧预览，例如 `preview_v01.mp4`，以及与实际预览对应的 `timeline_v01.md`。记录歌曲版本、源音频范围、预览总时长、分镜版本、输出帧率、改动与待确认项。
+Save to the user-designated location or to `still_edit/` under the project root. Deliver a playable still-frame preview, such as `preview_v01.mp4`, and a matching `timeline_v01.md`. Record the song version, source audio range, preview duration, storyboard version, output frame rate, changes, and open checks.
 
-| 剪辑顺序与镜号 | 静帧路径与版本 | 预览起止与停留时长 | 原曲位置及依据 | 切点或转场说明 |
+| Edit order and shot ID | Still path and version | Preview in/out and hold | Song cue and evidence | Cut or transition note |
 | --- | --- | --- | --- | --- |
-| 按实际填入 | 逐帧关联分镜索引 | 记录采用时长 | 已核验入点、设计时间或待对齐 | 保留修改理由 |
+| Adopted order | Link to indexed frame | Adopted duration | Verified cue, design time, or pending alignment | Reason for change |
 
-当前环境缺少可用剪辑工具时，交付可导入的帧序和时间表，并说明可播放文件尚未生成。歌曲不可用时可制作标明「待配原曲」的静音顺序稿，音乐节奏留待核验。静帧预览只验证画面顺序、停留与切换。局部动态预览按已使用的素材和实际检查项说明结果，生成后的表现单独验收。
+If editing tools are unavailable, deliver an importable frame sequence and timing sheet and state that playable output is pending. If the song is unavailable, a clearly marked silent layout can establish order while musical pacing awaits verification. A still-frame preview verifies order, holds, and transitions. State the materials and checks behind local motion tests. Evaluate actual generated performance separately.

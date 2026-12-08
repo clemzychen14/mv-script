@@ -1,38 +1,38 @@
-# 视频生成工作包
+# Video generation handoff package
 
-从已采用的逐片段提示词和片段索引开始。先核对目标模型、输入模式、剪辑顺序、原镜号与采用的素材版本。用户要全套时覆盖所有片段，用户指定范围时按该范围制作。已有完整提示词时直接打包。
+Start from adopted clip prompts and their index. Verify target model, mode, edit order, original shot IDs, and reference versions. Cover all clips for a complete handoff and the specified subset for partial work. If prompts and mappings already exist, proceed directly to packaging.
 
-## 整理提示词和输入
+## Organize prompts and inputs
 
-每个片段单独存放可复制的提示词。单道生成可用 `prompt.txt`，多工序按步骤分别命名。保留采用稿的语言、换行、模型字段、参考标签和时间格式。配套 `inputs.md` 写明模型与版本、输入模式、申请时长、画幅、音频处理及可核验的参数。参考 [片段时间映射](video-prompts.md) 记录取材、段内和成片的对应关系。
+Save copy-ready prompts by clip. Use `prompt.txt` for a single operation, with separately named files for multiple stages. Preserve the adopted language, line breaks, model fields, reference labels, and timestamp syntax. In `inputs.md`, record model and version, mode, requested duration, aspect ratio, audio treatment, and verified parameters. Follow [Clip timing](video-prompts.md) to map source windows, local clip time, and final placement.
 
-在 `inputs.md` 建立标签与文件的对应关系。每条注明模型里的实际输入槽位或标签、包内相对路径及用途，例如首帧、尾帧、角色参考、场景参考、运镜参考视频或口型参考音频。后期叠加的原曲在说明里写明用途，需要随包移交时放入 `edit/`。按采用的模型和模式选择实际输入。模型需要独立首尾帧时，用对应的单镜图片作为输入，多格分镜页可随包供查看。
+In `inputs.md`, map each actual model input slot or label to its package-relative path and purpose, such as first frame, last frame, identity, environment, camera motion, or lip-sync audio. Note whether the original song is added in post. Include it under `edit/` if needed. Use actual single-shot image files where the model calls for separate first and last frames. The multipanel sheet can accompany those files for review.
 
-复制当前任务用到的实际图像、视频和音频文件到 `assets/`。保留原素材与文件版本。多片段共用的同一素材随包带一份，从各片段引用同一路径。同名不同素材加素材编号区分。引用写为可随包移动的相对路径，确认目标实际位于包内。有采用的 [静止帧试剪](still-frame-edit.md) 时，把该版镜号时间表放进 `edit/` 并在索引链接。分镜表、试剪预览和后期原曲按交接需要随包提供。
+Copy the image, video, and audio files needed for the handoff into `assets/`. Preserve original files and versions. Include one package copy of assets shared across clips and link that copy. Use asset IDs for different files with the same name. Verify that relative paths resolve within the package. Put an adopted [animatic](still-frame-edit.md) timing sheet under `edit/` and link it. Include a script breakdown, preview, or editing master when it serves the handoff.
 
-## 多道工序与交接条件
+## Stage dependencies and acceptance
 
-同一段包含多道生成、换角或合成时，在该段的 `inputs.md` 逐道列出任务、提示词或剪辑说明、上传槽位及顺序、交付文件、验收条件和回剪范围。单纯复用的片段给出取材与落位，需用模型做局部清理时为清理工序单独交付提示词和保护范围。
+For clips with multiple generation, replacement, or compositing operations, list each operation's inputs, prompt or editing instructions, upload order and slots, outputs, acceptance checks, and trim range in `inputs.md`. For direct footage reuse, give the source window and final placement. Give model-assisted cleanup its own prompt and protection instructions.
 
-仅在采用方案需要时先做白模或其他动作参考。核对动作、机位、镜内切点、人物占幅、接触和遮挡，记录采用的输出文件。下道换角列出该已验收输出、干净采用图及适用的角色素材。前后连续生成时，可按同样方式注明下一段需要的采用末帧。独立清理或合成可按自身依赖推进。
+If the adopted workflow calls for a motion pass with a neutral stand-in (白模) or another motion reference, specify that stage first. State how to check action, framing, internal cuts, scale, contacts, and occlusion. Record the accepted output when available and list it with clean images and identity references for the replacement stage. For continuous clips, identify any accepted last frame needed downstream. Independent cleanup and compositing can proceed according to their own dependencies.
 
-分开标注工序的输入和结果状态。文件齐全时写「输入就绪」，等待上一工序或其他素材时列出实际缺项；有输出时注明「待验收」或依据明确的验收结果写「已采用」。已有提示词且工作包可读，只证明准备和交接状态。交付时说明各工序从哪里开始，哪些片段仍待前序输出。
+Track input readiness and output acceptance separately. Mark Input ready when the required files exist and identify missing upstream or external inputs. Mark an existing result Awaiting review or Accepted according to the actual check. Describe what the next operator can start and which clips still await earlier outputs.
 
-## 音画素材索引
+## Media index
 
-在包根目录交付 `音画素材索引.md`，让接手人从一张表查到每个镜头做什么、该上传哪些素材，以及在哪里打开提示词。按成片顺序排列，以交接片段为行，覆盖生成、原画复用、分层合成和清理。片段覆盖多镜时列齐原镜号，单镜拆成多段时各行保留对应镜号。
+Deliver a separate `音画素材索引.md` in the package root. This media index is the entry point for each shot's task, ordered uploads, and prompt and media links. Use one row per handoff clip in final edit order. Cover generation, footage reuse, layered composites, and cleanup. List all original shot IDs in a combined clip and retain the same original ID across clips split from one shot.
 
-| 片段与镜号 | 镜头内容与制作任务 | 成片位置／源片取材 | 生成时长与回剪 | 工序与对应输入 | 提示词与输入表 |
+| Clip and shot IDs | Content and task | Final edit and source window | Generation duration and trim | Operations and inputs | Prompts and input sheets |
 | --- | --- | --- | --- | --- | --- |
-| 片段号、包含的原镜号 | 用一句话写动作、画面或保留项，说明复用、生成、替换、合成或清理任务 | 成片起止；使用源片时列实际取材区间 | 申请时长、预计取用区间；合段时注明段内切点 | 按工序和上传顺序列标签、实际素材链接、用途与待补项；复用镜头链接取用文件 | 直接链接各道提示词、剪辑说明或 `inputs.md` |
+| Clip ID and original shot IDs | One sentence about the action, composition, or protected elements, with its operation | Final in/out and actual source range where applicable | Requested duration, expected keep range, and any internal cuts | Ordered labels, direct file links, purposes, pending inputs, and source link for reused footage | Link prompts, edit instructions, or `inputs.md` |
 
-从各片段的 `inputs.md` 汇总实际上传项。多道工序时在对应输入栏按工序分组。等待上一工序交付的文件写明依赖及状态，文件到位后再补链接。仅用于剪辑的音轨和对照参考可以在输入表或单独栏目列出，模型输入列只放要上传的素材。
+Summarize actual uploads from each `inputs.md` and group them by stage. For outputs awaiting an earlier stage, record the dependency and status and add the link once the file exists. List edit-only audio and review references separately from the ordered model uploads.
 
-链接使用相对于索引的路径，直达包内实际使用的图片、视频或音频文件，包括为上传准备的裁切版本。接手人解压后打开索引即可取用这些文件。宿主支持从索引拖放文件时，试拖代表性素材，确认交给上传控件的是实际文件；宿主仅支持打开链接时，给出用 Finder 或文件资源管理器定位并拖入该文件的方式。工作包在当前宿主可访问时，交付解压目录中的索引链接和 ZIP。
+Link to the actual images, video, and audio with paths relative to the index, including any trimmed files prepared for upload. If the environment supports dragging the linked assets into an upload tool, test a representative file. If the links only open files, show how to locate and drag them from Finder or the file manager. Deliver the expanded index link and ZIP when the host exposes them.
 
-## 包内布局
+## Package layout
 
-保持片段编号和顺序与已有索引一致。以下是包含两个片段的目录示例，目录与 ZIP 中只放本轮实际交付的文件。
+Use the adopted clip numbering and order. Include the files actually needed by the handoff.
 
 ```text
 generation_package_v01/
@@ -53,10 +53,10 @@ generation_package_v01/
     shot_timing.md
 ```
 
-首页 `index.md` 写明项目、包版本、目标模型与模式、使用方式，并直接链接音画素材索引。让接手人解包后从索引按剪辑顺序定位片段、复制提示词并取用实际上传文件。片段专用时长和设置以各段输入表为准。
+In the package's `index.md`, give the project, version, target model and mode, usage, and a direct link to the media index. A recipient should be able to find clips in order, copy prompts, and open actual uploads after extraction. Clip-specific settings belong in each input sheet.
 
-## 核对并交付
+## Verify and deliver
 
-在压缩前逐段核对镜号覆盖、成片区间及预留段、提示词参考标签、输入模式和实际文件。对照各段输入表核对音画素材索引中的工序、上传顺序、依赖和链接，确认从解包后的索引可直接打开文件。核对各工序的申请时长及上传素材满足已核验的模型规格，回剪区间位于预计生成时长内，并能按帧对齐成片。缺项能从采用素材补齐时先补；仍待前序或外部素材的工序保留明确状态，交付其余已可用内容。
+Before compression, check shot coverage and intentionally reserved areas, final edit ranges, prompt labels, modes, and files. Compare stage order, ordered inputs, dependencies, and links in the index to the input sheets. Confirm all paths work from the extracted directory. Check each stage's output duration and upload constraints against verified model specifications. Confirm the keep range falls within the expected output and maps to the final edit at the intended frame rate. Fill missing items from adopted media when possible and mark remaining dependencies accurately.
 
-宿主支持归档时，将整理好的工作包目录做成 ZIP，保存到用户指定位置，或作为 `generation_package_v01.zip` 保存到项目根目录。核对归档可读、目录与文件齐全、相对引用可用。按用户要求或可用能力交付同结构目录。修订时更新受影响的片段与素材版本，重新核对索引并保存修订版。交付包路径、覆盖的片段和待办项，视频制作由下一环节接手。
+When archiving is available, create a ZIP at the selected location or under the project root as `generation_package_v01.zip`. Verify that it opens, includes all listed content, and preserves relative paths. Deliver a folder with the same layout when that is what the user wants or the host supports. For revisions, update affected clips and references, recheck the index, and save a new version. Report the package path, covered clips, and outstanding tasks. Actual video generation follows this handoff.

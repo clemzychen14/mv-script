@@ -1,59 +1,59 @@
-# 场次级 MV 剧本
+# Scene-level MV screenplay
 
-按作品需要取舍层级，正文以可见行动和环境描写为主。不要把未填模板交给用户。人物少或概念型作品不必硬填复杂关系网与世界观。
+Choose the sections that suit the work. Use visible action and setting in scene prose. Deliver filled-out material, with only as much character network and worldbuilding as the concept needs.
 
 ```markdown
-# 《作品标题》MV 剧本
+# Project title · MV screenplay
 
-## 作品定位与依据
+## Direction and evidence
 
-歌曲或暂定项目名、MV 类型、目标时长及来源。写清采用方向与已确认要求；无音频时说明时间待确认。简短区分素材、用户要求、创作补充与影响本稿的问题。
+Record the song or working title, MV type, target duration, and source of the timing. State the adopted direction and confirmed requirements. Mark timing as pending when the audio is unavailable. Briefly identify source materials, user requirements, creative additions, and open questions.
 
-## 核心概念与梗概
+## Concept and synopsis
 
-一句话概念，随后用完整段落呈现开端、发展和结尾。概念型作品写规则及变化，不只写氛围。
+Give a one-sentence concept and then describe the beginning, development, and ending in coherent paragraphs. For a concept-led MV, write the organizing rule and how it changes.
 
-## 导演阐述
+## Director's statement
 
-主题、观看体验、母题及变化；参考形式如何转译为新用途。交代音乐高潮与视觉高潮的关系及留白。
+Describe the theme, audience experience, evolving motifs, and new uses of the reference's form. Explain the relationship between musical and visual climaxes and any intentional holds or silence.
 
-## 人物、场景与世界规则
+## Characters, locations, and world rules
 
-人物欲望、阻力、行动与转变；外观锁定项、换装时机；出入方向、关键道具及必要规则。区分图像可见事实与新设定。
+Describe desires, obstacles, actions, and changes. Record locked appearance details, costume transitions, entries and exits, key props, and any required rules. Distinguish visible evidence from new design.
 
-## 音乐与叙事大纲
+## Music and narrative outline
 
-| 段落 | 时间与依据 | 歌词或音乐变化 | 叙事节拍 | 母题变化 |
+| Section | Timing and basis | Lyric or musical change | Narrative beat | Motif development |
 | --- | --- | --- | --- | --- |
-| 实际或拟定段落 | 有来源时间或待确认 | 明确来源 | 具体变化 | 与此前的关系 |
+| Observed or proposed | Sourced timing or pending | Name the source | Concrete development | Relation to earlier use |
 
-有参考视频时，增加“对应参考段落与依据”“节奏继承与调整”两列，说明参考结构如何适配目标歌曲。参考的真实时间与新剧本的设计时间分别标明。
+If there is a reference video, add columns for the corresponding reference section and evidence and for the pacing retained or adjusted. Keep verified reference times separate from target design times.
 
-## 场次剧本
+## Scenes
 
-### S01 场景名，内景或外景，时段
+### S01 Location, interior or exterior, time of day
 
-音乐关系：实际或拟定段落与时间依据；未对齐则使用段落顺序。
+Name the actual or proposed music section and timing evidence. Use section order when alignment is pending.
 
-环境建立人物可行动的空间。人物做具体动作，遇到阻力或触发视觉事件。用可见后果表达情绪，不只标注形容词。交代道具状态和母题初始意义。
+Establish a space the character can act in. Show a specific action, obstacle, or visual event and its observable consequence. Introduce the relevant props and the initial meaning of a motif.
 
-转场：动作、声音、形状或空间关系如何连接下一场。
+Describe how action, sound, shape, or space carries into the next scene.
 
-### S02 场景名，内景或外景，时段
+### S02 Location, interior or exterior, time of day
 
-由上一场行动的后果推进，场次数量随音乐与叙事决定。长场可含视觉段落，此处仍是剧本，不是逐镜头表。
+Build from the preceding action's consequence. Choose the number of scenes to fit the music and story. A long scene can contain visual beats.
 
-## 高潮、结尾与回收
+## Climax, ending, and motif resolution
 
-高潮行动及后果，结尾完成或有意悬置什么，前文意象怎样变化，最终可见状态是什么。
+Describe the climactic action and consequence, what the ending resolves or leaves open, how prior images change, and the final visible state.
 
-## 连续性与制作备注
+## Continuity and production notes
 
-只写影响理解与制作的事项。标明未对齐部分，复杂动作或空间风险及替代与正文对应。
+Include items that affect interpretation or production. Mark pending alignment and any complex actions or spatial risks, alongside alternatives connected to the scene.
 ```
 
-剧本自身应讲清结局，不只在“结尾与回收”概述而把最后几场留空。没有要求时不附整套分镜、绘图提示词或生成任务。
+Write the ending in the scenes themselves. Deliver the scene-level script as the default scope and prepare storyboards or image prompts when requested. Video generation is a later production stage.
 
-## 《催眠》场次示例
+## 《催眠》 scene example
 
-短版第 5 段先让女主离地、移近并与歌手对视，再从近脸切到夜车光流。案例同时记录原片取材位置与新版设计时间，展示保留剧情动作并压缩铺垫的方式。 [《催眠》短版案例](cuimian-case.md)
+In section 5 of the short cut, the lead floats toward the singer and holds eye contact. The edit then cuts from their faces to light trails seen from a night car. The case records both source footage timing and target design timing to show how the action survives a shorter buildup. [《催眠》 short-cut case](cuimian-case.md)

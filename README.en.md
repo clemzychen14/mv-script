@@ -2,7 +2,9 @@
 
 An Agent Skill for music video pre-production, with installation instructions for Codex and Claude Code. Develop original or reference-driven music videos from songs, lyrics, footage, and character references. Deliver scene scripts, shot lists, storyboards, animatics, and video generation prompt packages.
 
-[中文说明](README.md) · [Skill](mv-script/SKILL.md) · [Validation](docs/validation.md) · [MIT](LICENSE)
+[中文说明](README.md) · [Skill instructions](mv-script/SKILL.md) · [Validation notes (中文)](docs/validation.md) · [MIT](LICENSE)
+
+Use the skill in Chinese or English. Scripts, storyboards, and handoff notes follow your language by default. Video prompts follow the selected model's guidance.
 
 ## What it does
 

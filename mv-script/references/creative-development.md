@@ -1,37 +1,37 @@
-# 创意与叙事开发
+# Creative and narrative development
 
-## 从输入到原创机制
+## Build a concept from the inputs
 
-有参考视频时，先以其可核验的段落结构与节奏形成创作骨架，再把目标歌曲、人物行动与原创概念放入对应位置。遵循 [参考映射规范](reference-structure-rhythm.md) 说明保留、转译与调整；没有参考时再从音乐与故事独立发展结构。不同提案可以共享参考骨架，通过人物选择、概念规则或表演关系形成实质差异。
+With a reference video, use its verifiable section structure and rhythm first, then map the target song, character actions, and original idea onto that organization. Follow [Reference structure and rhythm](reference-structure-rhythm.md) to record what carries over, what is reinterpreted, and what changes. Without a reference, develop the structure from the music and story. Concepts can share the reference's structure while differing in character choices, organizing rules, or performance relationships.
 
-提炼歌曲或描述中的欲望、阻力、意象与情绪变化，再决定人物故事、概念演变、表演状态或混合结构。音乐可以组织等待与释放、空间收缩与开放、重复与变体。不规定所有重拍都硬切，也不默认所有副歌都用最大场面。
+Identify desire, resistance, imagery, and emotional change in the song or brief. Choose character-driven narrative, concept development, performance, or a hybrid. Music can organize anticipation and release, spatial compression and expansion, repetition and variation. Choose cuts and scale changes based on the project.
 
-把参考拆成可迁移形式，例如负空间、视线方向、低照度色彩、重复构图或现实与幻想的切换条件。用自己的角色行动、空间和道具重新表达。摄影机品牌、形容词堆砌与未经观看的“同款风格”不构成创意。
+Identify forms that can transfer, such as negative space, eyeline, low-light color, repeated framing, or rules for transitions between reality and fantasy. Use original character actions, settings, and props to express them. Base style claims on material actually viewed and make the creative mechanism concrete.
 
-## 提案
+## Propose directions
 
-每方向用清晰小标题及连贯段落呈现标题和一句话概念、MV 类型、梗概或机制、人物关系与冲突（适用时）、母题与关键场景、参考转译、音乐情绪推进、2 至 3 个标志画面，以及具体制作难点和简化方式。不必为每字段设置独立小节。
+Give each direction a clear title and prose covering its one-sentence concept, MV type, synopsis or organizing rule, relevant character relationships and conflict, motifs and key scenes, use of the reference, emotional progression with the music, two or three signature images, and concrete production difficulties with simplifications. Combine related fields where useful.
 
-差异取决于观众理解影片的方式是否改变。例如人物完成一个选择、物体遵循逐渐改变的规则、表演空间响应群体关系，属于不同机制。只更换城市、滤镜、服装或结尾颜色不算充分差异。
+Differentiate the audience's experience. A consequential character choice, an object governed by an evolving rule, and a performance space that responds to group relationships are distinct mechanisms. Aim for differences beyond changes in location, filter, costume, or final color.
 
-概念型作品不必硬加人物冲突，但要有初始规则、变化条件、累积或破坏规则的过程和结尾状态。表演型作品说明表演关系、构图或空间如何随音乐变化，避免只是美术镜头串联。
+A concept-led piece needs an initial rule, a trigger for change, development or disruption, and an ending state. A performance-led piece needs a change in relationships, composition, or space over the course of the music.
 
-## 剧本发展
+## Develop the script
 
-用户选定后固定核心机制和已确认设定，再填充场次。直接要求剧本时自主选择合理方向并标明假设，不再强制投票；只问无法合理决定的核心歧义。
+Once the user chooses, carry the core mechanism and confirmed decisions into the scenes. On a direct script request, choose a workable direction and state any assumptions. Ask only about core ambiguities that prevent a reasonable choice.
 
-叙事型作品形成行动与后果。例如修好收音机的每次尝试都擦去一段留言，角色最后放弃完整录音，选择与现实中的人相见。意象通过选择及其代价获得含义。
+Build narrative action and consequence. For example, each attempt to fix a radio erases part of a message until the character gives up restoring the recording and goes to meet the sender. Choices and their costs give recurring imagery meaning.
 
-概念型作品同样要发展。例如纸窗每次振动都少一道折痕，最终透光却无法恢复原形。说明规则如何受音乐或动作触发，不能每场只写“更梦幻”。以上是机制例子，不是固定故事模板。
+A concept can also develop. For example, a paper window loses a fold with each vibration until it lets light through and the original shape is lost. Explain how music or action triggers the changes. Develop an original mechanism for each project.
 
-## 副歌与高潮
+## Choruses and climax
 
-保留可辨认母题并改变人物主动性、关系距离、道具状态、空间权限、观看角度或象征含义。副歌一建立限制、副歌二暴露代价、最终副歌完成选择，是一种可用结构，不是必选公式。
+Keep recognizable motifs while changing character agency, emotional distance, prop states, access to space, point of view, or symbolic meaning. One possible arc is a first chorus that establishes a limit, a second that exposes its cost, and a final chorus that completes a choice.
 
-高潮可同步、延迟或反差，但说明目的。没有音频或可靠时间轴时只写“拟对应最终副歌”，不编造秒数。结尾回收已建立的具体动作或形象，让观众看见改变。
+The climax may synchronize with the music, lag behind, or use counterpoint. State the purpose. When audio or reliable timing is unavailable, use provisional section labels, such as a planned final chorus. End with a visible change in an established action or image.
 
-## 可行性与修订
+## Feasibility and revision
 
-文本设计与未来制作验证分开。针对多角色交互、遮挡、手部操作、复杂运动、文字可读性和大空间连续运动提出具体替代。例如多人跨场追逐收束为单角色、两个可辨空间与动作匹配。不要承诺某模型保证效果，也不要让尚未选定工具的限制支配所有创意。
+Distinguish the design from what production has actually tested. Offer concrete alternatives for multiple interacting characters, occlusion, hand operations, complex movement, legibility, or sustained motion through a large space. For example, reduce a multi-character chase to one character, two legible spaces, and a match on action. Base model claims on evidence and keep the concept adaptable until the tool is selected.
 
-修订时保留已确认标题、人物、编号和非目标段落。仅改第二次副歌时，定位音乐地图、剧本及已有分镜中的对应项；只改目标与必要衔接。结尾道具依赖原动作时做最小联动并说明，不悄悄重写整片。未确认设定保持提案状态。
+Retain the approved title, characters, numbering, and unaffected sections during revision. For a change to the second chorus, locate its entries in the music map, script, and existing storyboard. Update the requested passage and necessary transitions. If an ending prop depends on an earlier action, make and explain the minimum related change. Keep unconfirmed ideas provisional.

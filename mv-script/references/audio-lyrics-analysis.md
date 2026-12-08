@@ -1,27 +1,27 @@
-# 歌词、时间轴与能量分析
+# Lyrics, timing, and energy
 
-## 读取采用的音频
+## Read the adopted audio
 
-使用宿主自带的音频理解或音频分析能力读取用户给出的音轨。记录音频版本、能核对的时长和时间轴零点。只分析片段时，保留片段在全曲上的偏移。宿主可访问附件但未提供音频内容时，按下文的可用证据交付。
+Use the host's audio understanding or analysis to read the supplied track. Record the version, verifiable duration, and timeline origin. For excerpts, record the offset on the full song timeline. If the host can access the attachment but cannot read its audio content, work from the available evidence below.
 
-## 歌词和时间
+## Lyrics and alignment
 
-优先采用与这版音频对应的 LRC、SRT 或用户确认的逐句时间表，核查版本、重复段落与起止。已有无时间歌词时保留原文，并依据宿主能听辨的唱词及可见时间轴对齐。只有音频时，由宿主根据可听辨内容逐句转写。用「提供」「听辨转写」「待核对」标注来源和状态。反复出现的同一句歌词按各自出现位置记录。听不清的字词留出缺口；时间只到段落时按段落记录。
+Prefer an LRC, SRT, or confirmed line-by-line timing sheet that matches this audio version. Check the version, repeated sections, and timing boundaries. Keep supplied untimed lyrics in their original wording and align them to audible vocals and visible timestamps where possible. With audio only, transcribe the audible words line by line. Mark lines as supplied, transcribed by ear, or pending verification. Record repeated lines separately at each occurrence. Leave gaps for unclear words and use section-level timing when that is the available precision.
 
-记录用户字幕与实际听辨出现的差异。LRC 只有句首时只标句首；下一行可作分析区间的上界。听辨估计用约略范围，准确到帧或字的要求留待有相应证据时验证。
+Record discrepancies between supplied captions and listening. When LRC provides only line starts, record them as starts. The next line may bound the analysis interval. Use approximate ranges for timing estimated by ear. Verify frame-level or word-level timing when supporting evidence is available.
 
-## 能量变化与镜头设计
+## Energy and shot design
 
-在同一时间轴上标出可听辨的渐强、回落、停顿与突然的重音。宿主实际提供可核验的测量值时记录 RMS、峰值或工具使用的其他度量，并标注统计区间与单位。仅能听辨时，用「听感渐强」「明显回落」等定性描述，并注明依据。只能查看音频时长或文字时，能量标为未测量。
+Mark audible rises, falls, pauses, and sudden accents on the same timeline. When the host reports verifiable values, record RMS, peak, or the actual metric with its interval and units. When relying on listening, use qualitative descriptions such as an audible rise or a pronounced drop and state the basis. Mark energy as unmeasured when only duration or written material is available.
 
-将句首、句尾和前后能量变化对照，用于选择候选切点与动作落点。把观察到的音乐变化、情绪解读和采用的设计时间分别写清。能量变化可以帮助定位转折，主歌或副歌的判断还要结合听辨、歌词重复或用户提供的结构。口型时点在有相应时间证据时单独核对。
+Compare line onsets, endings, and surrounding energy to identify possible cuts and action landings. Record observed musical changes, emotional interpretations, and adopted design times separately. Combine energy with listening, lyric repetition, or the supplied structure when identifying a verse or chorus. Verify lip-sync timing separately when the evidence supports it.
 
-## 交付
+## Deliver
 
-用逐句对照表记录足以支持当前交付的内容，并把关键行引用到 `music_narrative_map.md`。
+Use a line-by-line table as needed for the current deliverable and cite key rows in `music_narrative_map.md`.
 
-| 歌词行号 | 起止与时间依据 | 歌词及来源 | 同期能量或听感变化 | 可用剪辑提示与待确认 |
+| Lyric line | Timing and evidence | Lyric and source | Concurrent energy or listening observation | Editing cue or pending check |
 | --- | --- | --- | --- | --- |
-| 按出现顺序 | 已确认、听辨估计或待对齐 | 用户原文或听辨稿 | 同期测量值及单位、定性变化或未测量 | 句首、停顿、渐强等候选位置 |
+| Number by occurrence | Confirmed, estimated by ear, or pending alignment | Supplied wording or transcription | Actual value and unit, qualitative change, or unmeasured | Candidate onset, pause, or rise |
 
-保留宿主实际返回的时间字幕或音频分析结果。有音频时从宿主可用能力开始。若宿主不能听辨唱词，可结合用户已有歌词或字幕推进，标明余下缺口。纯器乐按能量与音乐事件记录。
+Retain actual timed captions or audio analysis from the host. If vocals are inaccessible, continue with any supplied lyrics or captions and record the remaining gaps. For instrumentals, record energy and musical events.

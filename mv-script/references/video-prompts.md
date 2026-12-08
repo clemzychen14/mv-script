@@ -1,45 +1,45 @@
-# 逐片段视频提示词
+# Video prompts and clip planning
 
-## 确定模型与范围
+## Identify the model and scope
 
-从用户采用的剧本、文字分镜和已有的分镜图、角色图、背景图、时间表或动态分镜开始。用户只要求部分镜头时，按指定范围交付。已经提供镜头表或足以确定镜头的文字时，可以直接编写。图像只在采用的输入模式或用户明确要求时作为必要输入。
+Start from the adopted script, written storyboard, and any available images, character or background assets, timing sheet, or animatic. Cover only the requested shots for a partial request. Write the prompts directly if the shot table or description establishes the shots. Require images only when the selected input mode or the user requires them.
 
-用户已经指定模型时直接沿用。未指定时，先问「这套视频提示词准备给哪个模型用？」可以列出已核实可用的提示词技能所支持的模型供选择。只有版本、平台或输入模式会影响字段、时长或参考输入时才补问。等用户选择期间可先整理镜头及参考资产，收到答案后再确定模型专用格式。
+Use the user's specified model. If none is specified, ask which model will receive the prompts. Offer choices from verified available prompt skills if helpful. Clarify version, platform, or mode only when it affects fields, duration, or reference inputs. Organize the shot and asset mapping while the choice is pending.
 
-## 查找并采用模型提示词规范
+## Use model-specific guidance
 
-先检查宿主显示的已安装技能及当前项目的技能目录，读取匹配技能的 `SKILL.md` 和本轮输入模式所需的参考文档。确认它支持用户选择的模型、版本和输入模式。已有合用技能时直接使用，无需重复安装。将技能的字段、语言、参考标签和时间格式用于提示词写作。
+Check installed skills exposed by the host and the project skill directory. Read the matching `SKILL.md` and the references needed for the input mode. Confirm model, version, and mode. Reuse a compatible installed skill and follow the relevant prompt fields, language, reference labels, and timing notation.
 
-缺少匹配技能时，以模型、版本和「prompt skill」为关键词查询模型厂商的官方文档、官方仓库和官方技能目录。优先采用厂商发布或明确推荐的匹配技能。官方无匹配技能时，可选择发布者和版本清楚、适配当前模型且可单独用于提示词写作的社区技能。核对发布者与官方链接，再读候选的 `SKILL.md` 和提示词说明。依照当前宿主的权限与安装方式，例如 Codex 的 `skill-installer`，安装所需技能并读回实际安装的文件，以便从本轮继续使用。记录所采用的技能及来源。
+If a matching skill is absent, search vendor documentation, repositories, and skill directories for the model, version, and prompt skills. Prioritize a compatible skill published or recommended by the vendor. If necessary, use a compatible community skill with an identifiable publisher and version and a prompt-writing workflow usable on its own. Verify the publisher and official links and read its instructions before installation. Follow the host's permission and installation process, such as the Codex skill installer. Read back the installed files and record the skill and source.
 
-找不到合用技能或安装受阻时，依据核验过的厂商提示词指南继续完成各片段。对尚无可核验规范的模型，提供完整的画面和动作提示词，并标明仍待核对的专用字段、时长或参考输入。采用匹配技能中与提示词写作相关的指令。为下一环节做准备时，写完后继续按 [生成工作包规范](generation-package.md) 打包参数及素材。
+When no suitable skill is available or installation is blocked, use verified vendor documentation. If model-specific documentation remains unavailable, write complete picture and action prompts and mark fields, duration, or references that need checking. For a production handoff, continue with [Generation package](generation-package.md) after writing the prompts.
 
-## 组织视频片段
+## Map shots to generation clips
 
-根据选定模型可用的时长、输入模式、参考图数量与剪辑能力，将已采用的镜头映射到视频片段。单道生成每段一条提示词；多个模型工序各有一条。模型支持多镜头且动作或节奏需要连贯时，可以把相邻镜头编入同一片段。单镜可按动作节点拆为连续片段；如果后段需用前段的末帧或验收输出，标明依赖和接续动作。每个片段使用独立编号，索引列全原镜号和剪辑顺序。
+Use supported duration, input mode, reference count, and editing abilities to map adopted shots to clips. Write one prompt per clip for a single operation and one per applicable operation for staged work. Group adjacent shots when the model supports the internal cuts and their movement or rhythm benefits from grouping. Split long shots at action beats where needed. Record dependencies on a preceding last frame or accepted output. Assign a unique clip ID and retain all original shot IDs and edit order in the index.
 
-按模型版本、平台与输入模式核对生成时长的下限、上限和可选档位，并单独核对上传音频、视频等参考输入的时长要求。无法核验时标明待确认，标出受影响的工序。已核验后，逐段选择能覆盖所需取用范围的可用时长。
+Check minimum and maximum output duration and supported duration choices for the model version, platform, and input mode. Check the constraints for uploaded reference audio and video separately. Label unverified settings and the affected operations. Choose a verified duration that covers the intended keep range.
 
-镜头短于生成下限时，如果相邻镜头适合合段且模型支持所需切换，可合为一段生成，在提示词标注各镜的段内切点和预期取用区间。其他短镜头可单独按可用时长生成，把所需动作安排在计划取用窗口内，余量放在可裁掉的段首或段尾。若模型最短支持 4 秒，成片只用 2.5 秒，可申请 4 秒，安排关键动作在前 2.5 秒完成，回剪时以动作落点核对取用范围。需保留尾帧作为成片落点时，优先将余量安排在段首。若首尾帧都必须落在成片边界且当前模式无法满足，考虑其他可行模式或标明需要另行确认。
+If a shot is shorter than the minimum, group suitable adjacent shots when internal cuts are supported and record each cut and keep range in the prompt. For a stand-alone clip, place the intended action within the planned keep range and put additional time at a trimmable start or end. If the minimum is four seconds and the edit needs 2.5 seconds, request four seconds, stage the action within the first 2.5 seconds, and check the actual action landing before trimming. If a designated last frame must land on the edit boundary, place excess time at the start when feasible. If both boundary frames must survive and the mode cannot accommodate them, evaluate another mode or mark the decision as pending.
 
-有采用的 [试剪](still-frame-edit.md) 时，以该版本时间表的镜序和切点为依据；否则按已有剪辑时间表核对位置与时长。按需要记录三套时间：
+Use the adopted [animatic](still-frame-edit.md) timing or the current approved edit plan to establish order and cuts. Keep these three timelines:
 
-| 时间 | 记录内容 |
+| Timeline | What to record |
 | --- | --- |
-| 源片取材 | 文件及起止窗；多个窗的拼接顺序、代表帧、变速与补齐 |
-| 生成片段 | 上传参考的局部时点、申请生成时长、段内关键动作或切点、预期取用区间；有实际生成结果后核定最终取用的帧 |
-| 成片剪辑 | 全片位置和对应音乐时段；需逐帧回剪时写明项目帧率、入出帧及帧数 |
+| Source footage | File and source in/out points, multi-window order, representative frames, retiming, and padding |
+| Generation clip | Upload-relative cues, requested output duration, internal action beats or cuts, and expected keep range. Verify the exact retained frames when actual output is available |
+| Final edit | Placement in the whole MV and corresponding music interval. For frame-accurate trimming, include project frame rate, in/out frames, and frame count |
 
-每段局部时间从零起。上传参考需补时长时，按模式允许的方式处理并记录与源时间的对应，成片仍按采用的音乐时间表回剪。记录生成余量、预计出入点和回剪规则，取得实际结果后按动作点确认。拆分、合并或调整参考后核对音轨覆盖与镜间衔接，保留已标明的预留区间。无实测歌曲对齐时将入点标为待核验。
+Start each clip's local timeline at zero. When upload references need padding, use a supported method and record its mapping to source time. Preserve the adopted musical edit. Record extra generated time, expected in/out, and trimming rules, then verify action landings in the actual result. Recheck music coverage and continuity after splitting or combining clips or adjusting references, and keep planned reserved areas. Mark untested music cue alignment as pending.
 
-## 为每个片段交付完整提示词
+## Deliver complete prompts
 
-提示词采用所选技能或厂商指南的字段和语言。按时间描述开头画面、人物与道具、场景及光色、动作从开始到结束的变化、机位与运镜，以及可用于衔接下一片段的结束状态。多镜头片段写明切换的位置与每镜内容。交代人物外观、服装、空间方向和连续道具等必须保留的细节。
+Use the chosen skill or vendor guidance for prompt language and fields. Describe the opening image, characters and props, environment and lighting, action progression, camera and movement, and ending state for the next clip. For clips containing several shots, specify each internal cut and what is shown. Identify details to preserve, including appearance, costume, screen direction, and recurring props.
 
-动画片段沿用项目确定的线条、比例、阴影和质感。混合镜头按画面层写清各自风格与同框关系。模型和输入模式支持且本段需要时，沿用对应的实际画风参考图，并在素材索引标明用途。
+For animation, carry the adopted linework, proportions, shading, and textures into the prompt. For mixed shots, describe each layer's look and their composition together. Use the actual applicable style anchor when the model and mode support it and document its role.
 
-为每段列出可用参考文件与用途，例如角色图约束身份和服装，背景图约束布景，分镜图提供构图，用户指定的图片用作首帧或尾帧。只有采用的模式支持且文件实际可用时才填写对应引用。逐一检查标签与文件的对应关系。歌唱、口型、现场声音、静音或后期配入原曲，按用户意图和模型能力填写。没有核验的歌词入点留待对齐。
+List each available reference and its purpose. Character images can specify appearance and costume, backgrounds specify the set, and storyboards specify framing. Use an image as a first or last frame when it is designated and the mode supports it. Check reference labels against the actual files. Follow user intent and model capabilities for singing, lip sync, ambience, silence, or adding the master song in post. Leave unverified lyric cues pending.
 
-把可直接复制的提示词与模型操作参数一起交付。参数写明模型和输入模式，按已核对能力注明时长、画幅、帧或参考输入等实际设置。每道工序的提示词写全所需人物、场景、关键动作和限制，并注明开始前所需的已采用输出。最终逐段核对镜号覆盖、参考标签、时长和相邻动作连续性。
+Deliver copy-ready prompts with verified settings, including model and mode, duration, aspect ratio, and actual reference or frame inputs. For each operation, state the characters, setting, actions, constraints, and prerequisite adopted outputs. Check shot coverage, reference labels, duration, and neighboring action continuity.
 
-需要保存时，使用用户指定位置或项目根目录下的 `video_prompts/`。每个片段一个文件，例如 `V01.md`。在 `index.md` 汇总片段编号、原镜号、剪辑顺序、模型与模式、提示词文件、参考文件、申请时长、预计取用区间及成片位置，以及使用的技能或官方指南。后续改动按受影响片段更新。
+Save prompts to the designated location or `video_prompts/` under the project root. Use one file per clip, such as `V01.md`. In `index.md`, map clip and original shot IDs, edit order, model and mode, prompt and reference files, requested duration, expected keep range, final edit placement, and the skill or official guide used. Update only affected clips during revisions.

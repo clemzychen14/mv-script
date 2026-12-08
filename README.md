@@ -2,7 +2,9 @@
 
 面向音乐视频（MV）前期制作的 Agent Skill，提供 Codex 和 Claude Code 安装方式。用歌曲、歌词、参考视频和角色图开发原创或改制 MV，交付剧本、分镜和逐镜视频生成提示词。
 
-[English](README.en.md) · [安装说明](INSTALL.md) · [技能入口](mv-script/SKILL.md) · [验证范围](docs/validation.md) · [MIT](LICENSE)
+[English](README.en.md) · [安装说明](INSTALL.md) · [英文技能指令](mv-script/SKILL.md) · [验证范围](docs/validation.md) · [MIT](LICENSE)
+
+可以用中文或英文调用。剧本、分镜和工作包说明默认跟随你的语言，视频提示词按所选模型的要求撰写。
 
 ## 用它做什么
 

@@ -1,50 +1,50 @@
-# 按需导演分镜
+# Director's storyboard
 
-确认本轮剧本与版本，保留场次、角色、场景和段落 ID。用户明确授权从未确认稿直接分镜时可继续并注明版本；尚无故事时不能把临时镜头表称为“已确认剧本分镜”。
+Confirm the script version and preserve scene, character, environment, and music-section IDs. When the user authorizes storyboarding from a working draft, identify that version. Label exploratory shot tables as provisional while the story remains open.
 
-## 逐镜确定处理方式
+## Decide how to make each shot
 
-原片镜序、保留范围或替换对象已定时，可从原片和现有镜头表建立逐镜映射。混合项目按镜头标记「新做」「沿用原画」「局部换角」「分层合成」「局部清理」，必要时在同一镜组合多个操作。写清动哪些部分、保留哪些构图、运镜、表演、前景、道具或原始字卡。单纯复用的镜头记录取材和落位即可。涉及换角或多层画面时，从同点源帧核对人物、场景和遮挡的保留范围。
+When the source edit, reuse scope, or replacement targets are established, map source shots to final shots. Mark shots as new generation, original footage reuse, local character replacement, layered compositing, or local cleanup. Combine operations where needed. State what changes and which framing, camera movement, performance, foreground objects, props, or title cards to preserve. For direct reuse, record the source window and edit placement. Check matching source frames for character, environment, and occlusion details in replacements and layered shots.
 
-镜号是跨文件定位依据。换序时更新剪辑顺序，保留仍对应原镜头的编号。拆镜或新增时采用未占用的编号或后缀，标清由哪个原镜衍生。用生成片段合并多个镜头时，逐一记录覆盖的镜号及段内切点。
+Use stable shot IDs across files. When resequencing, update edit order and retain IDs that still refer to the same shots. Give added or split shots unused numbers or suffixes and record their original shot IDs. For a generated clip covering several shots, list the corresponding IDs and its internal cuts.
 
-## 时间
+## Timing
 
-可靠歌曲时长不等于可靠歌词对齐。分别注明总长、段落或歌词入点、拟定镜头起止的依据。只有顺序时，Start / End 填“待对齐”。
+Record total track duration, section or lyric cues, and the basis for planned shot boundaries separately. If only the sequence is known, mark Start / End as pending alignment.
 
-有歌曲总长但尚无剪辑时，可以提出设计起止，标为“设计时间，待与音频核对”，不称实测切点。秒数应可相加，不能超过总长或掩盖未覆盖区间。故事时间跳跃不应造成歌曲轴无意重叠。
+If total duration is available and the edit is open, propose design times and mark them pending audio verification. Check cumulative timing, total coverage, and intentional gaps. Avoid unintended overlap on the music timeline during jumps in story time.
 
-有参考视频时，按结构映射承接其镜头疏密、画内动作节拍、停顿和转折，在 Transition / Editing 或 Production Notes 中标明相关参考段落或已核验镜头及来源时间。新时间依据目标歌曲安排，不能直接把参考时间当作目标切点。没有可靠连续证据时保留待核验标记。
+With a reference video, use its established rhythm mapping for changing shot density, in-shot action, holds, and turns. In Transition / Editing or Production Notes, record the relevant reference section or verified shot ID and source time. Base target cut points on the target song. Mark unverified timing when continuous evidence is unavailable.
 
-成片镜头长度由音乐、动作和转场决定。需要模型生成的镜头若短于已核验的生成下限，在 Production Notes 标出，并注明计划合段或生成后回剪。模型未选定时，先标出不足 4 秒的待生成镜头供排期检查，具体限制待确认。纯剪辑和直接复用按各自的取材和成片时长安排。
+Set final shot lengths from the music, action, and transitions. For generation-dependent shots below the verified output minimum, flag the issue in Production Notes and indicate grouping or trimming. If no model is selected, flag generated shots under four seconds as a planning check and mark the actual limit as pending. For direct reuse and ordinary editing, use the source availability and target edit length.
 
-按需记录源片文件与取材窗、成片入出时间或帧号。一个镜头使用多个源窗时按取用顺序列出，注明变速和将来要匹配的动作点。到 [提示词与片段组织](video-prompts.md) 阶段再填写生成片段内的切点和取用范围。使用帧号时注明项目帧率、起始帧号和区间口径。明确留作待编排的时段、已定黑场或有意叠化；检查覆盖时保留这些标记。
+Record source files and windows, final in/out times or frames, source window order when several are used, speed changes, and planned action matches. Fill in clip-relative cuts and keep ranges during [Video prompts and clip planning](video-prompts.md). State frame rate, starting frame number, and interval convention when using frames. Mark pending edit space, intentional black, and planned dissolves and carry these markers into coverage checks.
 
-## 字段
+## Fields
 
-宽表可拆为对应编号的两张表，但保留有用字段。
+Use two tables linked by ID if the main table would be too wide.
 
-| 字段 | 内容 |
+| Field | Content |
 | --- | --- |
-| Shot ID | 唯一镜头号与 Scene ID |
-| Start / End | 有依据起止或待对齐；设计时间另标 |
-| Source / Treatment | 参考文件、取材窗、镜头处理方式，以及需保留和修改的内容 |
-| Music / Lyrics | 段落、听觉变化或原文歌词与来源 |
-| Scene / Character / Assets | 场景、角色、服装和道具状态；引用采用的资产 ID |
-| Visual Action | 实际事件，动作起止状态 |
-| Shot / Composition | 景别、构图、机位、空间关系 |
-| Camera Movement | 服务叙事的固定、推拉、摇移、跟拍等 |
-| Lighting / Color | 光源、明暗、色彩与变化 |
-| Transition / Editing | 切点目的、匹配与承接条件 |
-| Narrative Purpose | 使观众知道或感到的具体变化 |
-| Production Notes | 连续性、难点、替代与待验证事项 |
+| Shot ID | Stable shot ID and scene ID |
+| Start / End | Sourced boundaries or pending alignment. Label design times |
+| Source / Treatment | Reference file, source window, planned treatment, and elements to preserve or change |
+| Music / Lyrics | Musical section, audible event or supplied lyric, with its source |
+| Scene / Character / Assets | Environment, character, wardrobe and prop states, with adopted asset IDs |
+| Visual Action | Observable event and starting and ending states |
+| Shot / Composition | Shot size, framing, camera position, and spatial relations |
+| Camera Movement | Static camera, dolly, pan, tilt, tracking, or other movement serving the story |
+| Lighting / Color | Light sources, contrast, palette, and changes |
+| Transition / Editing | Purpose of the cut, match conditions, and continuity |
+| Narrative Purpose | What the audience learns or feels |
+| Production Notes | Continuity, risks, alternatives, and pending verification |
 
-## 《催眠》分镜示例
+## 《催眠》 shot example
 
-S07.02 在 25 fps 剪辑表上占 226 帧，给转身、张臂、跨步和收回重心留出连续的中远景。镜号同时关联绿隧道、女主伤后造型、试剪时间和逐镜生成输入。 [《催眠》短版案例](cuimian-case.md)
+S07.02 uses 226 frames at 25 fps. This gives a turn, arm extension, cross-step, and weight shift room to play in one medium-wide tunnel shot. The same shot ID ties together the environment, the lead's injured look, the animatic timing, and generation inputs. [《催眠》 short-cut case](cuimian-case.md)
 
-## 检查
+## Review and continue
 
-每镜头有独立信息或情绪作用，删掉只写“唯美”“震撼”而无事件的行。检查动作、视线、方向、服装、道具与光色。长度服务观看与音乐，不采用每 15 秒九镜头或每重拍一切的硬规则。明确实际时间覆盖与未对齐部分。用户要求分镜图时，按 [分镜图生成规范](storyboard-images.md) 实际出图并保留镜头对应；仅要求镜头表时停在文字分镜。不生成最终视频或提交视频任务。
+Give every shot a distinct informational or emotional function. Check action, eyelines, direction, wardrobe, props, and lighting. Let the music and viewing experience determine shot lengths and the cut count. Record timing coverage and unresolved alignment.
 
-完整流程中，分镜图出齐后按 [静止帧试剪规范](still-frame-edit.md) 排入新歌时间线，并将采用的切点与镜序回写本表。
+For a request limited to a shot list, stop at the written storyboard. When images are requested, follow [Storyboard image generation](storyboard-images.md) and retain shot associations. In the full workflow, use [Still-frame editing](still-frame-edit.md) after the images are ready and write the adopted cuts and shot order back to this table. Actual video generation is a later production stage.

@@ -1,53 +1,49 @@
-# 分镜图生成
+# Storyboard image generation
 
-## 何时执行
+## When to generate images
 
-完整流程进入分镜图阶段，或用户明确要求分镜图、故事板图片、逐镜画面或修改现有分镜图时执行。仅要求概念、剧本或文字分镜时，不自动出图。采用已确认稿；用户明确指定未确认稿并要求直接出图时按该授权工作，注明版本即可。已有镜头内容足够清楚时，不再为同一范围反复要求确认。
+Generate images at the relevant stage of the full workflow or when the user requests storyboard panels, shot images, or a revision to existing images. Concept, script, and text-only storyboard requests stop at those deliverables. Generate from an approved version or a working version the user explicitly designates. Proceed when the scope and shot content are already clear.
 
-没有镜头设计但已要求出图时，先从当前故事补齐简短的镜头计划。只就会改变故事或角色身份的核心歧义询问，不要求用户先走完整套提案。用户已要求全部图片时连续完成；用户只要预览时生成指定数量或一小页即可。
+If images are requested before shots are designed, develop a compact shot plan from the current story. Ask only about core uncertainties that affect story or identity. Complete the whole image set if requested. For a preview, generate the specified image count or a short sample page.
 
-## 图像工具与参考
+## Tools and references
 
-优先使用宿主实际提供的内置图像生成或编辑工具，例如 `image_gen`；有配套 imagegen 技能时遵循它的调用、保存和检查方法。无需用户另配 API Key。其他宿主使用其可用的等效工具；工具不可用时交付镜头描述和限制，不声称图片已生成，也不自动切换到需要密钥的外部服务。
+Use the host's actual image generation or editing capability, such as `image_gen`. Follow its instructions for calls, saving, and inspection, including an available companion image skill. Use an equivalent available tool in other hosts. If no image tool is available, deliver the shot descriptions and state the limitation. Services that require additional credentials are outside the default workflow.
 
-真正生成可查看的图片，不用 SVG 占位框、文字卡片或仅提示词替代。处理已有分镜图的修改时，先实际查看目标图；只修改指定内容，保留其他角色、服装、道具、构图与风格。对用户提供的角色图和美术图明确标注用途，读取后再交给生成工具。后续图片可引用已选定图像保持一致性，不能默认为生成结果完全复现参考身份。
+Deliver viewable images for image requests. When revising existing images, inspect the target and change the requested area while keeping the other characters, wardrobe, props, framing, and style. Inspect and label the roles of any user-supplied character and art references before using them. Reuse adopted images for continuity and verify recognizable identity in the output. Send only text and images needed for this turn to the image tool.
 
-使用宿主图像工具时，只提供本轮出图需要的文字和图片参考。
+Use `assets/index.md` to identify adopted turnarounds, facial close-ups, props, and environments. Attach the actual images relevant to each shot. A storyboard-only request can use existing source images and written designs. Follow [Visual assets](visual-assets.md) for asset approval and creation.
 
-读取 `assets/index.md` 中采用的角色三视图、面部特写、道具和场景资产，按该镜头所需将对应图片传给出图工具。单独出分镜图时可直接使用已有原参考与文字设定。需要确认或补图时按 [视觉资产规范](visual-assets.md) 执行。
+Reuse the adopted style anchor for animation as described in [Visual assets](visual-assets.md). Supply the applicable layer's reference image and specify the role of each style, action, and composition reference. If the look is open, establish it through representative images before moving to later batches.
 
-动画镜头按 [视觉资产规范](visual-assets.md) 复用画风基准。依据镜头所在画面层实际传入采用图，注明风格、动作与构图参考的各自用途。画风未定时先用代表图确定，后续批次沿用同一采用版本。
+## Turn shot descriptions into images
 
-## 从镜头表到画面
+Establish appearance anchors, costume and prop states, scene direction, and lighting. When character images are missing, use the adopted description and document any invented features. Have each visual change follow the action and scene.
 
-先固定角色外观锚点、服装状态、道具状态、场景方向与色光。没有角色图片时，以已采用的文字设定创作外观，并标为新增设定。不同镜头的变化须由场次与动作支持，不随意改变角色或空间。
+For each shot, specify its ID, visible characters, instant of action, shot size and camera position, composition, environment, light and color, continuity details, and reference roles. Show one significant moment in a still. Create and label additional keyframes for before and after states when necessary. Verify camera movement and exact music sync with appropriate dynamic evidence.
 
-为每镜头记录 Shot ID、可见人物和动作时刻、景别、机位、构图、场景、光色、连续性要求和参考图用途。动作以一个关键瞬间表现；需要表达动作前后时另设关键画面并标注，不能用静态画面声称实现运镜或精确音乐同步。
+For complex actions, use a setup frame, contact or turning point, and ending frame as needed. In multi-person actions or local revisions, compare adjacent images side by side at the same scale and similar crop. Inspect visible participants in the foreground, middle ground, and background, including people near the lead. Check action readability, blocking, eyelines, occlusion, and wardrobe. Preserve deliberately static elements.
 
-复杂动作可设置起势、接触或转折、结束等关键帧。多人物动作或局部修订时，将相邻时点的图按同一尺度、尽量相同的取景并排对照。逐个检查参与动作的前景、中景、后景及主角周围人物，核对动作是否真正可辨，站位、视线、遮挡与服装是否连续。镜头原本需要保持静止的区域按设计保留。
+For character replacement and layered composites, keep corresponding source frames, clean adopted images, and annotated positioning comparisons as needed. Record each layer's identity, position, scale, transparency, layering, and prop contacts. Identify where a layer enters or exits when relevant. Put labels and position guides on review images and use clean inputs for the model. Mark each adopted image as an identity, pose, composition, first-frame, or last-frame reference as applicable.
 
-换角和多层合成镜头可留同点源帧、采用的干净分镜和人工位置对照。逐层记录身份、位置、占幅、透明关系、前后遮挡和道具接触；必要时标明某一层入画或退场的时点。位置框与文字放在人工核对图里，模型输入用对应的干净画面。为每张采用图标明它是身份、姿态、构图或首尾帧参考。
+Use the requested style and aspect ratio, then consulted visual references. With no defined style, use a legible film storyboard sketch. For individual shot images, render individual shots. For panels, group by scene or story section. Four to six panels per page is a readability suggestion. Match the panel count to the material and keep aspect ratios and reading order clear.
 
-优先遵循用户的风格与画幅要求，其次参考实际读取的视觉材料。没有风格要求时采用清楚易读的电影分镜草图。不要强制转成某种写实或动漫风格。
+State the layout, order, shot ID, and concrete image for each panel, then give shared character and environment constraints. Keep any on-image text to short shot labels. Put descriptions and timing in the external index.
 
-用户要单镜图时逐镜生成；要多格故事板时按场次或叙事段落分页。未指定排版时，每页约 4 至 6 格可作为可读性建议，实际数量取决于内容，少量镜头直接用少量格数，不补空格凑九宫格。保持各格画幅和观看顺序清楚。
+## Inspect and revise
 
-提示词写清页面布局与顺序、每格的 Shot ID 和具体画面，再写共享的角色与环境约束。画面内尽量只保留简短镜头编号，长中文说明与时间信息放在外部索引，降低文字错误与画面拥挤。
+View the results. Check shot count and order, identity, wardrobe, props, screen direction, camera position, lighting, and panel crops against the shot list. Confirm each image conveys its planned story event. Inspect spatial and visual consistency directly.
 
-## 检查与修订
+For animation, check every image and panel both within and across batches. Compare uncertain images with the approved baseline and adjacent shots at a similar scale. Enlarge silhouette or background areas when needed. Correct the affected panel and keep accepted work. Check the neighboring images again and record unresolved issues by shot ID. Label temporary animatic inputs as drafts and use approved images for the production handoff.
 
-实际查看输出，核对镜头数与顺序、角色辨识特征、服装配饰、道具、动作方向、机位、光色和格子裁切。对照文字镜头表，避免缺镜、重复画面或用美术氛围掩盖叙事事件。生成图的外观一致性与空间逻辑需要逐张检查，不能用提示词相同作为通过证据。
+Prioritize localized editing and targeted retries. Cap targeted retries for the same problem at two, then report the specific remaining issue and preserve completed images. Resume retries on further direction from the user. When a framing or character change affects already completed linked shots, make and explain the minimum necessary updates.
 
-动画分镜同时做同批和跨批对照。逐张查看单镜图，逐格查看故事板。对疑似偏差按同尺度并排查看基准图和相邻已采用镜头，必要时放大角色轮廓及背景区域。单格跑偏时优先修该格，保留已通过的画面。修后复核前后镜头，在索引标出仍待修的镜号和问题。试剪需要暂用时标明试稿，正式生成工作包使用通过检查的参考。
+## Save and deliver
 
-发现问题时优先对指定画面进行局部编辑或定向重试。相同失败最多定向重试两次，仍无法满足时说明具体问题并保留已完成图片，不无限消耗生成次数。后续用户明确要求继续时再按新指示推进。版式或角色变化会影响已完成关联镜头时，做最小同步修订并说明。
+Save the actual image files to the designated location or `storyboard_images/` under the project root. Use stable shot or page IDs, such as `S03_01.png` or `page_01.png`. Save revisions under distinct filenames.
 
-## 保存与交付
+In `index.md`, record real image paths, shot IDs, script version, generation or edit notes, and verification results. Mark missing and failed images or pending revisions separately. Keep the final image descriptions or prompts for reproduction and editing.
 
-按用户指定位置保存，默认放入项目根目录下的 `storyboard_images/`。将宿主工具产生的实际文件复制或移动到项目目录，不只留下宿主缓存路径。采用稳定镜头号或页面号，例如 `S03_01.png` 或 `page_01.png`，新版本用独立文件名保留旧稿。
+For a [still-frame animatic](still-frame-edit.md), keep an independent image per shot or enough panel information to crop it unambiguously. Record the page, panel position, and shot ID.
 
-建立 `index.md`，记录实际图片路径、对应镜头、采用的剧本版本、生成或编辑说明与检查结果。只登记实际存在的图片；未生成、失败或待修订项独立标明。保留最终图像描述或提示词，方便后续复现和修改。
-
-接下来需要 [静止帧试剪](still-frame-edit.md) 时，优先保留单镜图，或确保每格可独立裁出且在索引中标清页码、格位与镜号。
-
-在回复中直接展示本轮图片，并提供项目文件路径。单页多格图与逐镜图片分别说明，生成的是静态分镜图，不代表镜头运动、唇形、音画同步或最终视频已经验证。
+Show the delivered images in the reply and provide project paths. Indicate which are panel pages and which are individual frames. State that static images verify their visible composition and continuity. Motion, lip sync, music synchronization, and final video are evaluated separately.

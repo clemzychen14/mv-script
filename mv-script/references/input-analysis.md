@@ -1,89 +1,89 @@
-# 素材分析与能力降级
+# Input analysis and capability limits
 
-## 素材与证据
+## Sources and evidence
 
-只清点用户提供、明确指向或为当前项目授权的素材。文件名只用于定位，不能证明画面、人物身份或音乐风格。可用 V01、A01、L01、C01、E01 标记素材，角色 ID 与图片 ID 分开。
+Inventory only materials supplied, identified, or authorized for the current project. Use filenames to locate files and verify content separately. Input IDs can use V01, A01, L01, C01, and E01. Keep character IDs separate from image IDs.
 
-| ID | 文件或描述 | 类型与用途 | 实际访问状态 | 已完成操作 | 尚未验证 |
+| ID | File or description | Type and purpose | Access | Work performed | Pending verification |
 | --- | --- | --- | --- | --- | --- |
-| V01 | 实际视频路径 | 构图参考 | 按实际填写 | 元数据或抽帧等实际操作 | 未查看部分、运镜等 |
+| V01 | Actual video path | Composition reference | Record actual access | Metadata or frame extraction, if performed | Unviewed ranges, camera movement, or other open items |
 
-检查宿主实际能读取的图片、音频和视频内容，记录是否具有听辨、按时间定位和获取媒体参数的能力。能力有限时，文字、歌词和可见图片仍可支持创意开发。
+Check what the host can actually read in images, audio, and video, including listening, locating media in time, and getting metadata. Continue creative development from written material, lyrics, or visible images when media access is limited.
 
-| 证据类型 | 写法 |
+| Evidence type | How to record it |
 | --- | --- |
-| 可核验观察 | 文件 ID、实际查看帧及时间位置、具体可见内容 |
-| 用户提供 | 明确归于用户描述；未经音频校验的时间不标为实测 |
-| 解释或估计 | 解释依据及高、中、低置信度；不给无统计意义的百分比 |
-| 创作新增 | 使用“提案”“创作设定”等标记，不归于参考作品 |
+| Verifiable observation | Source ID, frame or time actually viewed, concrete visible details |
+| Supplied by the user | Attribute to their description. Mark timing that has not been checked against the audio |
+| Interpretation or estimate | Explain the basis and use high, medium, or low confidence where useful |
+| Creative addition | Mark as a proposal or design choice and keep it separate from observations about the reference |
 
-精度与证据一致，特别区分源媒体时间、抽帧请求时间、实际解码时间、用户时间和新剧本的设计时间。
+Match precision to evidence. Distinguish source time, requested sampling time, decoded frame time, user-supplied time, and the target MV's design time.
 
-## 参考视频
+## Reference video
 
-参考视频默认同时提供结构与节奏依据。按 [参考结构与节奏映射](reference-structure-rhythm.md) 建立段落、剪辑疏密、动作节拍与情绪推进的对应关系，再适配目标歌曲；不要只提炼色彩、服装和镜头外观。
+By default, use a reference video for structure and rhythm. Follow [Reference structure and rhythm](reference-structure-rhythm.md) to map sections, changes in cutting pace, action beats, and emotional progression to the target song as well as the visual look.
 
-先提取可得时长、帧率、分辨率和流起点。按分析目标有限抽样，长片先粗采样再补看关键段。抽样不代表整片覆盖，均匀采样不是切镜检测。没有完整或密集连续证据，不能给出实测剪辑密度。
+Read available duration, frame rate, resolution, and stream origin. Sample only what serves the task. For long sources, start with sparse coverage and inspect key ranges more closely. State the coverage. Measuring cut density requires reliable full or densely sampled evidence of cuts.
 
-用宿主图像读取工具实际查看需要论证的帧，再描述主体、景别、前后景、构图、色彩、明暗、材质、场景、重复符号和叙事关系。不能看图时只报告元数据与抽帧状态，由用户可读描述补足，不声称完成视觉分析。
+Use available image viewing to inspect frames before describing subject, shot size, depth, composition, color, light, materials, location, repeated motifs, or narrative relationships. If only metadata or extraction is possible, report those results and use descriptions supplied by the user.
 
-孤立静帧不证明推拉、摇移、跟拍、速度或镜头连接。连续帧仍须区分主体运动、相机运动和剪辑；不能排除其他解释时写“可能”。不从外观断言精确焦距、摄影机型号、年代或调色软件。
+Verify camera movement, speed, and continuity using sequential evidence. Distinguish subject movement, camera movement, and editing, and indicate uncertainty when several interpretations fit. Keep exact focal length, camera model, period, and grading software unknown unless confirmed.
 
-| 来源与定位 | 可见观察 | 解释及置信度 | 可迁移形式 | 本 MV 的新用途 |
+| Source and position | Visible observation | Interpretation and confidence | Transferable form | New use in the MV |
 | --- | --- | --- | --- | --- |
-| 文件 ID 与已查看帧 | 具体内容 | 理由 | 构图、光色或组织规律 | 原创重组方式 |
+| Source ID and frame viewed | Concrete detail | Reasoning and uncertainty | Framing, color and light, or organization | Original recombination |
 
-多个参考分别建档，指出形式特征的兼容与冲突。例如稳定对称与贴身晃动可分别服务不同人物状态，不必每场混合。提取形式规律，不重演原作品剧情和镜头排列。
+Document multiple references separately and note compatible and conflicting traits. Symmetry and a close, handheld feel can serve different emotional states. Adapt formal relationships with original actions and staging. Use the user's stated scope for explicit shot-for-shot adaptations.
 
-## 音乐、歌词与时间
+## Music, lyrics, and time
 
-分析音频文件时按 [歌词、时间轴与能量分析](audio-lyrics-analysis.md) 检查对应歌词，通过宿主识别能听辨的唱词，并记录同一时间轴上的能量变化。歌词已对齐时直接沿用并核对，确认是纯器乐时分析能量与音乐转折。
+Follow [Lyrics, timing, and energy](audio-lyrics-analysis.md) for audio. Use the host to identify audible vocals and record energy on the same timeline. Verify and reuse timed lyrics that match. For a confirmed instrumental, track energy and musical changes.
 
-优先记录宿主能提供的时长与时间轴参数，区分媒体信息、歌词字幕范围以及实际听辨所到的位置。时长未知时保留待确认状态。
+Record the available duration and timeline parameters. Distinguish metadata, caption coverage, and the sections actually heard. Mark unknown durations as pending.
 
-保留能量测量方法、听辨依据及不确定性。能量变化只作为寻找剪辑点和音乐转折的依据之一。使用主歌、副歌等名称时，结合听辨、歌词与音乐的重复或用户提供的结构。节拍估计考虑半速、倍速、自由节奏和弱鼓点。
+Document energy measurement methods and listening evidence separately. Combine energy changes with listening, musical or lyrical repetition, and the user's structure when naming musical sections. Consider half-time, double-time, free tempo, and weak percussion when estimating beats.
 
-区分实际听辨、用户音乐描述和基于歌词的解释。没有听觉能力时不写“听到弦乐进入”等判断，可写“若副歌能量增强，可让场景开放”的创作条件句。
+Distinguish what was heard, what the user described, and what is inferred from lyrics. If listening is unavailable, use creative conditions, for example, an open space could accompany a stronger chorus if the music supports it.
 
-保持用户歌词原文。原创测试歌词标为测试文本，转录标为转录与待核对，不自行补全原曲歌词。歌曲名不替代歌词输入。没有歌词也可依据器乐变化或描述写作，不必获取歌词。
+Preserve the user's original lyrics. Mark original test lyrics as test text and uncertain transcriptions as pending review. Use the audio, lyrics, a description, or instrumental changes as supplied. Leave unheard or unavailable lyrics blank.
 
-用户 LRC、SRT、时间轴优先作为对齐来源，检查时间单调性、重叠、空隙、总时长和媒体剪辑版本。普通转写、字幕段级时间或 LRC 行级时间均不等于字级对齐。重复歌词不证明重复段长度相同。
+Prioritize user-provided LRC, SRT, or timing. Check order, overlaps, gaps, total duration, and edit version. Label timing at its actual resolution, such as section, caption, or line. Check each repeated section independently.
 
-音乐叙事地图可采用下表，未知时间填“待确认”。歌词分节只能称“歌词段落”或“拟定段落”，不冒充实测结构。
+Use the table below for a music narrative map. Mark unknown times as pending. If only lyrics are available, label the sections as lyric sections or proposed music sections.
 
-| 段落 ID 与顺序 | 起止及时间依据 | 歌词、音色或能量变化与来源 | 情绪解释 | 叙事功能 | 视觉发展 | 可信度与待确认 |
+| Section and order | Timing and basis | Lyric, timbre, or energy change and source | Emotional reading | Narrative function | Visual development | Confidence and open checks |
 | --- | --- | --- | --- | --- | --- | --- |
-| P01 | 待确认 | L01 开篇意象 | 基于歌词的解释 | 建立欲望 | 建立母题初态 | 未听音频 |
+| P01 | Pending | Opening image in L01 | Lyric-based reading | Establish a desire | Introduce a motif | Audio unverified |
 
-## 角色图片
+## Character images
 
-实际看图后记录可见发型、轮廓、衣服、主体配色、配饰、鞋履与辨识特征。不推断族裔、宗教、健康、性别身份等敏感属性。遮挡、背面及未出现细节保持未知。
+After viewing the image, record visible hair, silhouette, clothing, palette, accessories, shoes, and distinguishing details. Keep sensitive attributes such as ethnicity, religion, health, and gender identity outside visual inference. Mark hidden and unseen details as unknown.
 
-| 角色卡项 | 内容要求 |
+| Character card field | What to include |
 | --- | --- |
-| 角色 ID、参考图与视角 | 保留原文件映射，临时称谓不代表已确认身份 |
-| 外观锚点 | 只写可见内容，标注图间差异 |
-| 用户锁定项 | 不能改变的外观、服装、配饰及关系 |
-| 创作新增 | 名字、性格、欲望、叙事功能、弧光，明确来源 |
-| 服装状态与允许变化 | 分状态记录，变化有叙事时机 |
-| 未知与身份映射 | 未知视角与细节，同人换装或不同人的歧义 |
+| Character ID, sources, and views | Original file mapping and provisional names |
+| Appearance anchors | Visible traits and differences across references |
+| User-locked details | Appearance, costume, accessories, and relationships to preserve |
+| Creative additions | Name, personality, desire, narrative role, or arc, with their source |
+| Costume states and permitted changes | Distinct states and the story beats that motivate changes |
+| Unknowns and identity mapping | Missing views and ambiguities between multiple looks or people |
 
-多图关系不确定时先分开记录。身份映射决定人物关系时提出具体问题；只分析单图时不必为名字停下。
+Record ambiguous references separately. Ask when subject mapping changes the intended relationship. For a single-image analysis, a provisional label is sufficient.
 
-参考不必是完整 character sheet。单张照片、插画、半身或细节图也能起步。用户要求补出设定图或背景图时，按 [角色与背景图生成规范](visual-assets.md) 实际出图，将补全视角、服装与遮挡区域标为新增设定，不当作从原图观察到的事实。
+Start from a photo, drawing, partial view, or detail image. When asked for a sheet or background, generate it using [Visual assets](visual-assets.md) and distinguish authored views, costume details, and reconstructed occlusions from what was visible.
 
-## 场景与道具
+## Locations and props
 
-记录场景 ID、来源图、核心结构、材质、可见出入口、前后景、光色和氛围。地点、年代与象征推测标为解释；新增空间规则与叙事用途另行注明。连续性记录角色方向、道具位置、光源与时段及改变原因，原图没有的信息不当事实。
+Record environment ID, image source, central layout, materials, visible entrances and exits, depth, light, and atmosphere. Mark location, era, and symbolism as interpretations when unverified. Document invented spatial rules and narrative uses separately. Track the continuity of directions, object positions, light sources, time of day, and causes of changes.
 
-## 降级
+## Work from available evidence
 
-| 实际能力 | 可交付 | 限制 |
+| Actual capability | Deliverable | Pending |
 | --- | --- | --- |
-| 只有歌词或描述 | 意象、概念、顺序型剧本 | BPM、音色与时间未知 |
-| 可看图片，无媒体工具 | 角色卡、场景卡与视觉概念 | 视频动态和歌曲时间未知 |
-| 能抽帧，不能看图 | 元数据与抽帧索引 | 不写画面或风格结论 |
-| 宿主只提供音频参数 | 记录可核对的时长、声道或采样率 | 唱词、精确音乐结构和能量待核验 |
-| 音频不可读取 | 依用户描述继续创作 | 精确同步待核验 |
+| Lyrics or a written brief | Imagery, concepts, sequence-based script | BPM, timbre, and timing |
+| View images only | Character and environment cards and visual concepts | Video motion and song timing |
+| Extract frames without viewing them | Metadata and frame index | Visual and style conclusions |
+| Audio metadata only | Verifiable duration, channels, or sample rate | Lyrics, exact structure, and energy |
+| Audio unavailable | Creative work from user descriptions | Precise synchronization |
 
-只在缺失信息影响当前交付时提问。把之后才需核验的部分写成可修改假设，保持创意开发可继续。
+Ask about missing information when it affects the current deliverable. Keep later checks visible as revisable assumptions.

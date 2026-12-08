@@ -1,58 +1,58 @@
-# 参考视频的结构与节奏映射
+# Reference structure and rhythm
 
-## 默认用法
+## Default use
 
-用户提供参考视频时，优先用它的结构与节奏组织新 MV。适用于参考整片或特定片段；用户明确只借鉴美术、某种镜头或另有结构要求时，按指定范围使用。结构与节奏可以沿用为骨架，人物、事件、场景和意象仍根据目标项目创作。继承某种骨架不要求各提案变成相同故事。
+When the user supplies a reference video, use its structure and rhythm as the starting point for the new MV. This applies to full references and excerpts. Follow a narrower user request for art direction or selected shots, and honor a separately specified structure. Develop characters, events, settings, and motifs for the target project. Different proposals can share the same structural pattern.
 
-用户指定沿用原片镜序或逐镜改制时，按 [分镜格式](storyboard-format.md) 直接建立源镜头到成片的对应，注明原画复用、局部换角、合成和新做的区别。参考范围已明确的镜头可先推进。
+For an explicitly specified shot order or shot-by-shot adaptation, follow [Storyboard format](storyboard-format.md) to map source shots to the edit. Mark footage reuse, character replacement, compositing, and new generation. Start with shots whose reference scope is settled.
 
-## 建立有依据的参考图谱
+## Map the reference from evidence
 
-结构描述段落怎样排列、交替、重复和转折。例如表演与叙事如何切换、人物何时进入行动、信息何时揭示、视觉高潮和结尾怎样安排。不要默认所有参考都采用铺垫、加速、爆发的单一曲线；持续慢节奏、循环或反高潮也可以成为参照。
+Describe how sections are ordered, alternate, recur, and turn. Locate shifts between performance and narrative, when characters begin to act, information reveals, the visual climax, and the ending. Look for the reference's actual organizing pattern, including sustained slow pacing, loops, or an anticlimax.
 
-节奏同时包含剪辑和镜头内部的动作。记录长短镜头怎样变化、密集与疏朗的区间、动作准备与执行的时机、反应和停顿、反复意象的回归间隔。少切镜的长镜头也可能通过表演、机位和画内运动产生密集节奏，不把节奏等同于切镜数。
+Record editing rhythm and movement within shots separately. Identify changes in shot length, dense and sparse passages, preparation and execution of actions, reactions and pauses, and the return of motifs. A long take can feel busy because of performance, camera movement, or action within the frame.
 
-以宿主实际可读的视频、连续帧或经核查的切点为时间证据。使用稀疏采样时，记录实际覆盖范围，必要时在关键区间补看。无法补看时将相关节奏判断标为待确认，可依据用户描述先搭暂定骨架。
+Use accessible footage, continuous frames, or verified cuts as timing evidence. Record the coverage of sparse samples and inspect key ranges more closely when possible. Mark pacing judgments as pending when footage is unavailable. User descriptions can support a provisional structure.
 
-观察到的行动和停顿与对情绪的解释分别记录。可以说某时段人物停止动作，解释为紧张积累时需标明是解读。没有读取参考音轨时，不将视觉切换归因为实测鼓点或声乐入点。
+Separate observed actions and holds from interpretations of emotion. An observed pause may suggest mounting tension. Attribute cuts to musical accents or vocal entries only when the reference audio supports that reading.
 
-| 参考段落与定位 | 段落功能或行动关系 | 剪辑及画内节奏证据 | 情绪解释与置信度 | 对应目标段落 | 保留与调整 |
+| Reference section and location | Section function or action relationship | Evidence of cutting and in-shot rhythm | Emotional reading and confidence | Target song section | What carries over and what changes |
 | --- | --- | --- | --- | --- | --- |
-| 文件 ID 与可靠时间；未知则顺序 | 具体的建立、交替、重复或改变 | 已核查变化；未测项明确标注 | 依据与不确定性 | 目标歌曲位置及依据 | 保留哪种组织，调整什么及原因 |
+| Source ID and verified time or section order | Setup, alternation, repetition, or turning point | Verified changes and pending measurements | Basis and uncertainty | Target placement and evidence | Adopted pattern, change, and reason |
 
-这是一张紧凑的结构映射表，不是提前生成完整逐镜头清单。只要求提案时概括到足以说明骨架即可。
+Use a concise structural map. A concept proposal only needs enough detail to make the reference structure intelligible.
 
-## 建立候选镜头表
+## Build a candidate cut list
 
-需要分析剪辑节奏或逐镜映射时，可直接复核已有的镜头表，或使用宿主提供的切点检测。PySceneDetect 是可选工具。当前环境已有 `scenedetect` 且可读取视频文件时，可以用它导出候选切点。工具不可用或运行失败时，按实际可读的视频、连续帧或静帧继续，并标明覆盖和限制。
+Use a reliable existing shot list or the host's cut detection when available. PySceneDetect is optional. If `scenedetect` is already available and can read the video, it can export candidate cuts. Otherwise, continue from accessible footage, continuous frames, or stills and state the coverage.
 
-以下用 `detect-adaptive` 初筛硬切。快速蒙太奇可先试 `0.25s` 的最短检测镜头时长，再按实际镜头和误报调整。对更快的切换补看前后帧。用可读的项目素材作为输入，输出到项目目录下的新检测目录。较长素材可先只导出 CSV，再对重点片段补抽代表帧。
+Use `detect-adaptive` to screen for hard cuts. For fast montage, a detection minimum of `0.25s` is a starting point. Adjust it after checking the actual shots and false positives, and inspect nearby frames for faster cuts. Use a readable project file and write outputs to a new detection folder inside the project. For long sources, export the CSV first and sample images only where needed.
 
 ```sh
 scenedetect -i "reference.mp4" -o "analysis/shot_detection/v01" \
   detect-adaptive --min-scene-len 0.25s list-scenes --skip-cuts save-images
 ```
 
-记录源文件、检测范围、版本与参数，保留原始 CSV。使用片段副本时，一并记录它在原片中的起点。逐镜记录源入出点、候选或已核验状态，按需关联代表帧。将 CSV 转成分镜时间表时核对帧号基准和结束边界，例如 0.7.4 的 `End Frame` 包含末帧，`End Timecode` 对应下一镜的起点或素材结束边界。有快切、闪光、甩镜、叠化或其他疑难点时，查看前后连续帧或播放核对，补回漏检并标注更正。代表帧可用来辨认镜头内容，画内动作与运镜需依据连续画面。
+Keep the original CSV and record the source, analyzed range, detector version, and settings. If analyzing a copy of an excerpt, record its offset within the source. Mark source in/out points, candidate or verified status, and representative frames as needed. Check frame numbering and boundary conventions before converting the CSV to an edit timeline. In 0.7.4, `End Frame` includes the final frame and `End Timecode` identifies the next shot's start or the end of the source. Review neighboring frames or playback around fast cuts, flashes, whip pans, and dissolves. Add missed cuts and document corrections. Use representative frames for composition and continuous footage for acting and camera movement.
 
-用复核后的镜头表计算已覆盖段落的镜头时长、切镜疏密与停留变化。未复核的区间写明范围，检测值保留为候选。将有用的结构和节奏证据写入参考图谱，并结合实际听到的声音判断鼓点、声乐入点或音画同步。
+Use the reviewed shot list to measure shot lengths, cut density, and holds over verified ranges. Mark unreviewed cuts as candidates. Add the useful details to the reference map and use audible evidence to assess beats, vocal entries, or music synchronization.
 
-[PySceneDetect 命令行文档](https://www.scenedetect.com/docs/latest/cli.html)
+[PySceneDetect CLI documentation](https://www.scenedetect.com/docs/latest/cli.html)
 
-## 与目标歌曲对应
+## Map to the target song
 
-参考视频与目标使用同一首歌且剪辑版本、速度和起点已核对时，可优先沿用对应段落与关键节奏锚点；不能只因标题或总长相同就认定完全对齐。
+If both use the same song, verify edit version, playback rate, and origin before carrying section and rhythm anchors across. Matching titles or total durations alone leave synchronization unverified.
 
-不同歌曲或不同时长时，先保留参考的段落次序、功能、疏密关系、动作节拍和高潮或停顿的相对关系，再依据目标歌曲实际转折安排新的时长。避免只把所有时间机械乘同一比例：这可能使原有停顿过长、动作失去节奏，或高潮落在不合适位置。新增或压缩段落要说明如何维持参考的组织逻辑。
+For a different song or duration, carry over the reference's order, section functions, changes in density, action beats, and the relationships between holds and climaxes. Assign new times from actual changes in the target song. Uniform scaling can distort holds, actions, and climaxes. Explain how additions or compression preserve the organizing logic.
 
-目标歌曲尚未提供或无法分析时，可先用参考建立顺序型结构，写明其来源；目标音乐的段落、BPM 与同步位置仍未知。参考视频的实测时间不能冒充新 MV 已核验的时间。所有新安排的精确秒数明确标为设计时间。
+If the target track is unavailable, build a provisional section order from the reference and record its source. Keep target BPM, sections, and synchronization pending. Label exact target timings as design times until verified.
 
-参考的动作关系可转译为新人物的行动，例如保留“准备、停顿、执行、反应”的节拍，让动作内容服务新故事。母题和情绪关系同样可以转译，不默认逐镜重演参考剧情。用户明确指定动作或镜头对应时遵循其范围。
+Translate actions, such as preparation, pause, execution, and reaction, into actions appropriate to the new story. Reinterpret motifs and emotions in the same way. Follow the scope when the user explicitly specifies actions or shot correspondence.
 
-## 多个参考
+## Multiple references
 
-用户已指定主参考时以它确定主要结构，其余补充局部节奏或美术。未指定而各参考可兼容时，说明采用哪个作为结构基准及其他参考的用途；结构明显冲突且会改变成片时再询问主次。不要无解释地轮流拼接多份相互矛盾的节奏。
+Use the nominated main reference for the structure and the others for local pacing or art direction. If none is nominated and the references fit together, identify the structural reference and the others' roles. Ask about priority when conflicting structures would change the edit.
 
-## 交付中的承接
+## Carry the mapping into deliverables
 
-创意提案说明继承的结构、节奏关系和主要调整，不用不同故事方向悄悄抹去用户提供的参考。剧本在段落大纲中保留参考段落映射；按需分镜在剪辑或制作备注中保留重要参考锚点及时间依据。检查宏观组织、疏密变化、动作停顿与结尾是否实现所选参照，用户要求保留的片段优先保护。
+State the inherited structure, pacing, and major changes in the proposals. Keep reference sections in the script outline and important time anchors in storyboard editing or production notes. Check section order, changing density, action beats, holds, and ending against the adopted reference. Protect explicitly requested passages during revisions.

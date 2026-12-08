@@ -1,93 +1,87 @@
-# 确定人物、道具与场景资产
+# Adopt character, prop, and environment assets
 
-## 动画项目先定画风
+## Establish the animation style at kickoff
 
-在立项时确定画风，采用用户指定的风格、已确认的试图或原片代表帧。标注每份参考的用途。用于身份、动作或构图的素材按其指定用途使用；从哪张图继承画风应明确记录。已有足够基准时直接采用。
+Use a user-specified style, approved test image, or representative source frame. Record the role of each reference. Identify which image sets the overall look and which images establish identity, motion, or composition. Proceed directly when the project already has sufficient style anchors.
 
-画风仍不确定时，先收集能覆盖角色和场景的代表图，或用少量视觉资产测试。根据项目需要选择下列方法，优先测试会影响最多镜头的风格差异。
+If the look is still open, gather representative character and environment images or make a small number of asset tests. Prioritize differences that affect many shots.
 
-| 方法 | 核对内容 |
+| Method | What to compare |
 | --- | --- |
-| 参考对照页 | 把候选原片帧、插画或已有试图并排，标注希望保留的轮廓、比例、光色与质感。 |
-| 角色和道具试图 | 用主角近景、全身或关键道具检查线条、五官和比例、上色、投影和表面质感。 |
-| 场景与同框测试 | 试一张代表性全景或人物入景画面，核对角色和背景的线条、细节密度、光向、边缘与远近层次。群像、动物或特效会影响画风时，可选其中最关键的一项试画。 |
+| Reference comparison page | Put candidate source frames, illustrations, or tests side by side. Mark the desired linework, proportions, lighting, and texture |
+| Character and prop studies | Check contour, facial features, proportions, color, shading, and surface treatment using a close-up, full-body view, or key prop |
+| Environment and composite test | Test a representative wide shot or a character in an environment. Check linework, detail density, light direction, edges, and depth. Test a crowd, animal, or effect if it is central to the look |
 
-比较候选画风时，尽量保持角色、机位和光照条件一致，集中比较会影响后续制作的差异。可在首轮提案中给用户选择；用户已有明确选择或已授权确定风格时，直接记录采用方案。完成采用确认后再进入批量出图。
+Compare candidates at similar character positions, camera setups, and lighting where practical. Present options in the first round if a decision is needed. Adopt an already chosen look or establish one within the user's authorization. Start batch generation after the style is approved.
 
-在已有画风说明或 `reference_style_bible.md` 中记录采用图及版本、表现形式、轮廓与比例、色板、阴影、材质和背景细节。动画、真人或不同渲染形式同框时，分别记录各层的参考和边缘、光色、占幅、遮挡要求，并核对一张代表性同框图。将采用图索引到 `assets/index.md`，供后续角色、道具、场景、分镜及视频提示词共同引用。画风改版时先用代表图复核，再更新受影响的资产和镜头。
+Record approved images and versions, rendering approach, contours and proportions, palette, shading, texture, and background detail in the existing guide or `reference_style_bible.md`. For a mix of animation, live action, or rendering styles, record per-layer style, edges, lighting, scale, and occlusion. Check a representative composite. Link the references from `assets/index.md` for assets, storyboards, and video prompts. If the look changes, verify a representative image before updating affected assets and shots.
 
-## 出图中的画风一致性
+## Check style consistency during generation
 
-动画画风确定后，每次出图实际传入对应画面层的已采用基准图，并说明哪张定画风、哪张定身份、动作或构图。连续镜头可加已验收的同场相邻图，跨景别时使用合适的近景或全景基准。需要大量出图时，按场景或画面层组织批次，先核对代表画面，再继续同组。各批沿用已采用的画风版本。
+For every animation image call, supply the approved anchor for the relevant layer and distinguish its role from identity, action, or composition references. For consecutive shots, use an accepted nearby image when useful. Use a close or wide reference appropriate to the angle. Organize large batches by scene or layer and verify a representative image before continuing. Keep the adopted style version consistent across batches.
 
-输出后逐张查看。角色三视图、服装页和多格场景图也逐格对照。在相近显示尺度下与画风基准并排看，检查线条和边缘、人物比例、色块与阴影、纹理及背景细节密度。涉及相邻镜头时，另对照相邻已采用图，识别光位、景别或前后景造成的合理变化。同批输出及相同提示词也走这一步。
+Inspect every output, including each view in turnarounds, costume pages, or environment sheets. Compare at a similar display scale with the approved anchor. Check edges and linework, proportions, color blocks and shadows, texture, and background detail. Compare with adopted neighboring shots and allow for justified differences in lighting, shot size, or depth. Apply this review within the same batch and even when prompts are identical.
 
-单图或单格跑偏时，先指出具体差异，例如轮廓突然加粗或平涂变成写实渐变。优先以该图为底图定向修改，传入采用基准，保留已正确的身份、动作、机位及同框关系。若同批多张出现相同偏差，先调整共享画风参考和描述，重做一张代表图通过后再继续。修完重新对照基准和相邻图。在索引中注明采用版本及「待修」项，后续正式分镜和生成工作包使用通过检查的版本。
+If one image or panel drifts, identify the concrete difference, such as thicker edges or soft gradients replacing flat color. Edit the affected image with the approved reference and retain its correct identity, action, camera position, and layer relationships. If several outputs drift the same way, revise the shared reference set or description and validate one representative image first. Recheck repaired images against the anchor and neighbors. Mark outstanding fixes in the index and use validated versions for official storyboards and the generation handoff.
 
-## 从剧本到采用清单
+## Turn the script into an asset list
 
-完整流程使用采用的剧本，按场次盘点会在镜头里出现或反复使用的人物、服装、关键道具与场景。分镜编号尚未建立时先记录场次，定下镜头后再补编号。同一角色、物件或场景沿用同一个 ID，换装、道具变化和光照变化用状态或版本表示。
+Inventory recurring or visible characters, costumes, key props, and settings by scene in the adopted script. Use scene IDs until shot numbers exist, then add the shot mapping. Keep a stable ID for the same character, object, or environment. Use states or versions for costume changes, prop changes, and lighting variants.
 
-| 类别 | 核对的资产与特征 |
+| Asset | What to verify |
 | --- | --- |
-| 人物 | 主要角色的正面、侧面、背面三视图和独立面部特写。标明身份参考、发型、服装、配饰及场次间的变化。 |
-| 道具 | 反复出现、被特写或影响行动的物件。标明外形、材质、比例、持用方式和剧情状态。 |
-| 场景 | 关键场景的参考图或背景图。标明出入口、固定物、人物站位、空间方向与光照状态。 |
+| Characters | Separate facial close-up and front, side, and back views for major characters. Record identity reference, hair, clothes, accessories, and scene changes |
+| Props | Objects that recur, receive a close-up, or affect action. Record shape, material, scale, handling, and story state |
+| Environments | Reference or background for key locations. Record access points, fixed objects, character positions, orientation, and lighting |
 
-在 `assets/index.md` 按资产记录场次或镜号、原参考、采用文件与版本、必须保持的特征、创作补全和状态。状态用「已采用」「试稿」「待补」或「待修」。优先选用现有合用素材，合并不影响镜头的冗余视图，补生成脚本所需的缺项。需用户决定的核心造型汇总在一次确认中，已有选择或创作授权的资产继续处理。未解决的问题只标记受影响的镜头，可以并行推进独立镜头。
+In `assets/index.md`, record scene or shot IDs, original references, adopted files and versions, locked traits, creative additions, and status. Use Adopted, Draft, Needed, or Needs revision, localized to the project language. Prefer fitting existing assets, combine redundant views where they do not affect shots, and fill script-critical gaps. Gather decisions about key designs for one approval round. Proceed with authorized assets and scope unresolved choices to the affected shots.
 
-## 输入与执行范围
+## Inputs and scope
 
-不要求用户先提供精修 character sheet。单张可读照片、插画、半身图、局部细节或多张零散参考均可起步。只提供文字也可以做原创设定图，但要明确外观是创作新增。素材可逐步补齐，不把三视图或背景全景作为前期创作的准入条件。
+Start from a readable photo, illustration, half-body view, detail crop, or several partial references. Text alone can support an original design with its additions clearly identified. Expand references as the project proceeds.
 
-用户要求确定整套资产或完整前期流程时，按清单补足所需图片。单独要求分析、写剧本、制作分镜或补某类资产时，按本轮范围使用现有参考或出图。
+For a full pre-production or complete asset request, fill the script's asset list. For an analysis, script, storyboard, or individual asset request, follow that scope. Make only the requested characters or backgrounds for a narrow request and complete an authorized set without repeated individual approvals. Keep previews scoped. Ask about identity, reference ownership, or core design ambiguity only when it changes the result. Label reasonable creative completions.
 
-只要求角色图就只生成角色图，只要求背景就只生成背景；要求整套时按授权完成，不逐张重复确认。预览请求限制在预览范围。身份、参考归属或核心造型的歧义会改变结果时提出具体问题，其余缺失可做有标记的合理补全。
+## Image tools and files
 
-## 共用图像执行
+View the actual reference images and identify identity, wardrobe, layout, lighting, or style roles. Preserve original files and save generated images under separate names. Distinguish the references, edit target, and adopted outputs and attach actual images through the supported tool interface.
 
-先实际查看每张参考图，标注角色身份、服装、场景结构、光色或风格等用途。原文件保留不动，生成图用独立文件名。区分参考图、编辑目标与已采用结果，按工具支持的方式传入图片，不只描述文件名。
+Use the host's available image generation or editing and any applicable companion image skill. If image tools are unavailable, deliver the design description and mark actual images as pending. Image generation may be hosted. Submit only the necessary text and image references. Keep audio, video, and external services requiring additional credentials outside a default image call. A requested asset calls for a real image when the tool can create it.
 
-优先使用宿主内置图像生成或编辑工具，遵循其规范；有 imagegen 技能时配合使用。无需单独配置 API Key，不自动改走需要密钥的外部接口。没有图像工具时交付设定和描述，明确实际未出图。
+## Character sheets
 
-图像生成可能由托管服务提供，不承诺全离线。只提供本轮必要的文字和图片参考，不额外上传音视频。不用占位轮廓或提示词文件代替实际设定图。
+Distinguish the same person, alternate costumes, and distinct characters. Keep uncertain identities separate. Where references conflict, follow the user's identity and appearance anchors. Leave sensitive attributes outside appearance inference. During a preservation request, retain the original face, clothing, and drawing style.
 
-## 角色 character sheet
+Summarize visible facts, locked traits, and authored details. Keep hair, facial shape, build, tailoring, colors, and accessories recognizable across views. Treat created back views, footwear, and occluded areas as proposed design.
 
-先分清同一角色、换装状态和不同人物。不确定的图分开记录；多图冲突时采用用户指定的身份与造型锚点，不任意合并人脸或服饰。不从外观推断敏感属性。用户要求保持原角色时，不擅自美化、改脸、换服装或改变绘画风格。
+For a full turnaround, default to a legible full-body front, side, and back sheet. Use the requested crop, view, outfit, or expression for narrower requests. Keep consistent scale, pose, identity, and wardrobe across views. Specify character left and right for asymmetries. Save the facial close-up separately and use the same identity reference to verify eyes, brow, facial outline, hairline, and distinctive traits. Reuse a suitable existing close-up.
 
-简短记录可见事实、用户锁定项与创作补全。发型、面部概括、身形、剪裁、主要配色和配饰要在各视角可辨。背面、未显示鞋履或遮挡细节可以补画，但不能声称从正面图恢复出了真实设计。
+Use a simple background with unobstructed views, including head and footwear. Put detailed notes outside the image and use short view labels. Consistent drawn proportions remain a design goal. Exact dimensions or 3D consistency need separate verification.
 
-默认按用途制作一页清楚的全身正面、侧面和背面视图；用户只要半身、表情、服装或某一视角时遵循其范围。三视图保持相近比例、统一站姿、同一角色与服装。非对称发型、包带和饰品写明角色自身左右。面部特写单独保存，和三视图使用同一个身份参考，核对眉眼、脸部轮廓、发际线和辨识细节；已有合用特写时直接采用。
+## Key props
 
-背景简洁，不让视图互相遮挡、裁掉头顶与鞋履或塞入大量文字。用简短视角标签，长设定和补全说明放外部设定卡。统一比例是绘图目标，不是精确测量或三维建模验证。
+Adopt or generate independently usable prop images as needed. When a character handles a prop, document relative size, orientation, and points of contact. Track state changes, such as opening, breaking, or changing hands, with scenes and continuity of shape and materials.
 
-## 关键道具
+## Environments and clean backgrounds
 
-根据镜头用途采用或补做可单独引用的道具图。需要角色持用时，记录与人物的相对大小、朝向和接触位置。道具因剧情打开、破损或易手时，标记前后状态及发生的场次，核对共同的结构、材质和辨识特征。
+Identify whether the request calls for a clean plate, a redesigned setting from a reference, or alternative camera angles or lighting in the same space. If the user simply asks for a background from an image, start with an empty version that preserves visible spatial and visual features. Label reconstructed areas.
 
-## 场景与背景图
+Extract the layout, access points, fixed objects, materials, colors, light, and view. Preserve specified windows, doors, stairs, road direction, and architectural details. Identify walls, floors, or objects reconstructed behind the foreground as authored additions.
 
-区分保留原场景的空背景、根据参考重新设计的场景，以及同场景其他机位或光照状态。按用户目的工作；只要求从画面生成背景且未另指定时，可先做保留可见空间与风格的无人背景，说明遮挡区域属于重建。
+Build usable backgrounds for shot composition, with space for blocking, clear depth, and landmarks where needed. Keep clean plates free of characters, captions, and character-sheet panels. Collect several angles only when the requested environment sheet needs them. For time-of-day or angle variants, preserve fixed spatial and prop relationships and note adopted positions. Treat a new layout inspired by lighting and materials as a new design.
 
-提取主结构、出入口、固定道具、材质、色彩、光源和可见机位。保留锁定的窗门、楼梯、道路方向及建筑特征。人物或前景遮挡处的墙面、地面与物体位置是创作补全，不称为原景精确复原。
+## Inspect and version
 
-背景以可供后续镜头构图的画面为主，按需要保留人物站位、前中后景和可辨地标。不在无人背景中加入人物、字幕或角色设定格。只有要求场景设定页时才组织多个机位，不机械套用角色三视图排版。
+Inspect actual outputs. For characters, verify identifying details, clothes, accessories, asymmetries, proportions, and full views. For backgrounds, check structure, orientation, fixed objects, light, color, unwanted figures, and unwanted text. Verify 3D consistency or later shot identity separately when relevant.
 
-同场景昼夜或不同机位保留固定空间与道具关系。用简短布局说明记录已采用方位，不凭几幅互相矛盾的图声称空间一致。只借鉴光色材质而重做布局时，明确属于新场景设计。
+Correct the affected view, character, or region and preserve adopted content. Limit targeted retries for the same issue to two, then record the remaining issue and completed coverage. Preserve original images and mark drafts as adopted only with actual approval.
 
-## 检查与版本
+## Save and use in storyboards
 
-实际查看输出。角色检查辨识特征、服装配饰、非对称细节、各视角比例及完整性；背景检查结构、方向、固定物、光色、人物残留和不应出现的文字。静态多视图不保证三维一致，也不能保证之后所有镜头的身份完全稳定。
+Use the selected location or `assets/characters/`, `assets/props/`, and `assets/scenes/` under the project root. Include IDs and versions in filenames, for example `C01_sheet_v01.png`, `C01_face_v01.png`, `P01_closed_v01.png`, and `E01_background_v01.png`. Copy or move the image files into the project folder.
 
-偏差只改对应视角、角色或区域，保留其他已采用内容。相同问题最多两次定向重试，仍有问题就标注限制及完成范围，不无限生成。不覆盖用户原图，不把试稿自动标成用户已确认。
+Record source roles, actual paths, IDs, versions, visible anchors, creative completions, verification, and approval status in `assets/index.md`. Link the relevant version of `character_bible.md` or `scene_bible.md`. Create only needed files and keep final image descriptions for reuse and revision.
 
-## 保存与分镜衔接
+Reference adopted asset IDs and states in written storyboards and attach the actual images to image calls. Use turnarounds for build and wardrobe, close-ups for identity, props for states, and background images for space and light. Include the appropriate style anchor for animated shots. Vary pose, expression, and camera where the shot calls for it while preserving locked features. After an asset revision, recheck affected shots and synchronize their storyboard images and previews.
 
-默认写入项目根目录下的 `assets/characters/`、`assets/props/` 和 `assets/scenes/`。用户指定位置时遵循要求。文件名含 ID 和版本，例如 `C01_sheet_v01.png`、`C01_face_v01.png`、`P01_closed_v01.png`、`E01_background_v01.png`。实际文件复制或移动到项目，不只引用宿主缓存。
-
-`assets/index.md` 记录原图用途、实际图片路径、ID、版本、可见锚点、创作补全、检查结果及试稿或采用状态。关联同版本的 `character_bible.md` 或 `scene_bible.md`，只创建当前需要的文件。保留最终图像描述以便修改。
-
-文字分镜引用采用的资产 ID 和状态，出图时把对应图片传给工具。三视图提供体型与服装参考，面部特写提供身份参考，道具图提供物件状态，背景图提供空间与光色。动画项目另带本镜对应的画风基准图。可改变姿势、表情和机位，保留已锁定的特征。资产改版后检查受影响的镜头，并同步需要更新的分镜图和试剪预览。
-
-交付实际图片、项目路径和必要的补全说明。不要把视觉资产生成称为最终视频制作完成。
+Deliver the actual images, project paths, and relevant design completion notes.

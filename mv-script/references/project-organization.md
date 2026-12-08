@@ -1,12 +1,12 @@
-# MV 项目目录
+# MV project organization
 
-## 新建或继续项目
+## Start or continue a project
 
-接到独立的新 MV 任务就创建项目根目录，包括单独委托的素材分析、分镜或提示词工作。先使用用户指定的项目位置；默认在当前工作区的 `mv_project/` 下新建与其他作品平行的目录。标题待定时，用歌曲名或简短工作名起步，同时有两个同名项目时使用能区分它们的目录名。资料稍后补齐时沿用已经创建的目录。
+Create a root folder at the start of any independent new MV task, including a stand-alone request for analysis, storyboards, or prompts. Use the user's designated project location first. By default, create a sibling folder for the work under `mv_project/` in the current workspace. If the title is pending, use the song or a short working name. Disambiguate separate projects with the same title. Reuse the folder as materials arrive.
 
-续做、修订、长短版和局部试做使用现有项目根目录。先查用户指定路径、项目索引或本轮已确定的根目录。名称相同且归属不清时，核对作品和版本再写入。用户明确要求仅在对话中交付时遵循要求；宿主无法建目录或保存时说明实际可交付范围。
+Use the same root for follow-ups, revisions, longer and shorter cuts, and local tests for the same project. Check the path the user gave, the project index, or the root already adopted this turn. Verify the project and version before writing when names are ambiguous. Honor chat-only delivery requests. If the host cannot create folders or save files, report what can actually be delivered.
 
-项目根目录承载本项目的分析、剧本、素材、分镜、试剪、提示词、解压工作包和 ZIP。采用外部素材时，把本项目所需的可访问副本放入 `source_media/` 或对应资产目录，并在素材清单记录原件来源。原件保留在原位置；暂不可复制的素材保留来源和待补状态。内容链接到实际生成或采用的文件，优先使用项目内相对路径。按阶段创建实际需要的子目录和文档。
+Keep the project's analyses, script, inputs, storyboards, previews, prompts, expanded handoff, and ZIP in its root and subfolders. For external inputs, copy the needed accessible files into `source_media/` or the corresponding asset folder and record provenance. Preserve the originals in place. Record the source and pending status for inputs that cannot be copied. Link to actual generated or adopted files, using project-relative paths where possible. Create folders and documents as their stage needs them.
 
 ```text
 mv_project/
@@ -16,30 +16,30 @@ mv_project/
     mv_script_short_20261114.md
     assets/
     storyboard_images/
-  另一部MV/
+  another-mv/
     mv_script.md
     assets/
     storyboard_images/
 ```
 
-共同父目录有多个项目时，`README.md` 可链接各项目入口。已有可用的项目索引直接更新，项目内的入口链接当前采用的剧本、资产索引、分镜、试剪和工作包。
+A parent `README.md` can link to project entry points. Update an existing working index. Each project's entry point can link the adopted script, asset index, storyboard, animatic, and handoff.
 
-## 采用版本与镜头进度
+## Adopted versions and shot status
 
-继续一个已有多版成果的项目时，先从项目首页查阅当前正式分镜、采用的关键帧索引、试剪时间表和工作包版本。用户指定版本优先；文件名或修改时间只用来定位候选。发现首页、正式分镜和工作包指向不同版本时，依据已有采用记录核对，无法判断的项标为待确认。
+When a project has several versions, check its entry point for the current storyboard, keyframes, timing sheet, and handoff. Follow the user-specified version. Use filenames and modification times to locate candidates. Resolve conflicting pointers using approval records and mark unresolved versions as pending.
 
-局部修订用原镜号追踪受影响的分镜、关键帧、试剪、提示词和工作包。需要同步的文件更新后再检查项目入口的链接和版本标注，已采用及历史版本清楚区分。记录分镜采用、模型输入就绪和动态结果验收三类状态，各自以实际依据为准。
+Track revisions by existing shot ID. Update affected storyboards, keyframes, previews, prompts, and packages, then check project links and version labels. Identify adopted and historical versions. Record storyboard approval, model input readiness, and dynamic output acceptance separately and based on evidence.
 
-项目已有制作进度表或看板时，按镜号和当前正式分镜核对镜序、时间和增删。同步时保留仍存在的镜号、用户填写的状态、备注和附件，新增镜头按实际进展初始化。镜头重排只更新顺序。核对当前分镜与看板的对应，已有同步范围时才更新外部位置。
+If a progress sheet or board exists, match shot order, timing, and additions or removals to the approved storyboard. Retain applicable shot IDs, user statuses, notes, and attachments. Set new shots to their actual status. When only the order changes, update the order. Update an external board only within the authorized sync scope.
 
-## 整理已有目录
+## Organize existing folders
 
-从用户指定范围盘点项目和文件。根据剧本标题、资产索引、分镜和工作包判断归属，把每部作品已有的内部目录关系尽量保留下来。列出旧位置到新位置的映射，先查目标重名、共享素材和文档跨项目引用。归属不清的文件暂留在原处，只有会影响搬迁的关键歧义才需要问用户。
+Inventory the scope the user named. Use script titles, asset indexes, storyboards, and packages to identify each project's files. Preserve internal folder relationships. Map old to new paths and check destination collisions, shared assets, and cross-project references. Leave unclear files in place and ask only about ambiguities that affect the move.
 
-用户要求实际整理时，按映射搬迁文件，优先移动完整子目录。发生重名时保留两份并记录各自版本。共享素材已有可用位置时，可保留原位置并更新引用。整理范围包括路径、索引与目录，保留原素材、旧版本和交付包。整理目录本身不授予删除素材、覆盖文件或改写创作内容的授权。
+When the user requests actual organization, follow the mapping and move complete subfolders where practical. Keep both versions under distinct paths if names collide. Shared assets can remain in an established location with updated references. Preserve original materials, historical versions, and handoff packages. Changes to scope, including deleting, overwriting, or rewriting creative work, require separate authorization.
 
-搬迁前后比对文件清单，对移入的原素材和交付包核对文件大小与哈希。检查此前可用的 Markdown 链接、项目索引、提示词和资产记录中的路径；对剪辑工程等工具管理的引用，用对应工具重新定位或标明待重新连接。只调整受影响的引用，检查新链接可打开。若发现丢失、覆盖或新断链，优先用移动映射恢复或修复，再报告新目录和仍需处理的项目。一个项目目录中的文件完整性应单独检查，尤其是被 Git 忽略的本地创作目录。
+Compare inventories before and after the move, and verify sizes or hashes for relocated originals and packages. Check existing Markdown links, project indexes, prompts, and asset records. Relink editor-managed references with the appropriate tool or mark them as pending. Change affected references only and verify that new links open. If files are missing, overwritten, or newly broken, recover or repair them using the move map before reporting the new structure and any open issues. Verify ignored or untracked project folders directly.
 
-## 仓库与工作包
+## Repository and handoff
 
-技能仓库可存放通用说明和获准使用的案例摘录。歌曲、身份参考、完整试剪和项目工作包留在对应项目目录。工作包有自己的结构，应按生成输入清单选取素材，见 [生成工作包规范](generation-package.md)。
+The public skill repository can hold general guides and authorized case excerpts. Keep songs, identity references, full previews, and project packages in their project folders. Build the handoff from the actual inputs in [Generation package](generation-package.md).

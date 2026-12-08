@@ -1,4 +1,4 @@
 interface:
   display_name: "MV Script"
-  short_description: "从歌曲和参考视频出发，制作音乐视频剧本、分镜、静帧试剪和逐镜提示词工作包"
+  short_description: "MV scripts, storyboards, and prompt packages · MV 剧本与分镜"
   default_prompt: "使用 $mv-script，根据我的歌曲和参考视频分析音乐结构与剪辑节奏，先给出 2 至 3 个 MV 创意方向。"
