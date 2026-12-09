@@ -1,8 +1,20 @@
-# mv-script · AI Music Video Scripts and Storyboards
+<h1 align="center">MV Script · Music Video Preproduction Agent Skill</h1>
 
-An Agent Skill for music video pre-production, with installation instructions for Codex and Claude Code. Develop original or reference-driven music videos from songs, lyrics, footage, and character references. Deliver scene scripts, shot lists, storyboards, animatics, and video generation prompt packages.
+<p align="center">
+  <strong>Develop original or reference-driven music videos from songs, lyrics, footage, and character art.</strong>
+  Go from music and reference analysis to a script, visual assets, storyboards, and a still-frame animatic. Deliver shot prompts and a production handoff package, and track decisions, assets, and versions in the browser dashboard.
+</p>
 
-[中文说明](README.md) · [Skill instructions](mv-script/SKILL.md) · [Validation notes (中文)](docs/validation.md) · [MIT](LICENSE)
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-007ec6"></a>
+  <a href="https://github.com/clemzychen14/mv-script/actions/workflows/validate.yml"><img alt="GitHub Actions: Validate skill" src="https://github.com/clemzychen14/mv-script/actions/workflows/validate.yml/badge.svg?branch=main"></a>
+  <a href="#browser-director-dashboard"><img alt="Browser director dashboard" src="https://img.shields.io/badge/Browser-Dashboard-007ec6"></a>
+  <a href="mv-script/SKILL.md"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent-Skill-e35d91"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">中文说明</a> · <a href="INSTALL.md">Installation</a> · <a href="docs/validation.md">Validation notes</a>
+</p>
 
 Use the skill in Chinese or English. Scripts, storyboards, and handoff notes follow your language by default. Video prompts follow the selected model's guidance.
 
@@ -54,7 +66,18 @@ The workflow adapts to the input. Lyrics alone support concepts and an ordered s
 
 A new, independent MV task starts by creating its own folder under `mv_project/` unless you specify a location. Analysis, copies of adopted assets, scripts, storyboards, animatics, prompts, and work packages all live in that folder. Revisions and follow-up tasks reuse the existing project folder. When organizing existing projects, the skill verifies affected file references and updates the project index. [Project organization](mv-script/references/project-organization.md)
 
-Open `project_dashboard.html` in the project folder for the next action and a searchable shot list. Expand a shot to see edit and generation lengths, inputs in upload order, prompts, and prerequisites. Jump to a shot in the adopted animatic when one is available. Select **Check project files** to verify the listed paths. Approvals follow the project record. [Project dashboard](mv-script/references/project-dashboard.md)
+## Browser director dashboard
+
+The skill creates `project_dashboard.html` at the root of each new project and refreshes the dashboard when you continue an existing project. Open it directly in a browser. If an existing project has no dashboard, you can ask the skill to build one from its current deliverables.
+
+| Stage | What the dashboard shows |
+| --- | --- |
+| Analysis and direction | Saved song analysis, lyric timing, and reference comparisons. Open decisions about the main reference, concept, or visual style appear under **Next up**. |
+| Script and visual assets | The current script, adopted character and scene references, and assets that are missing or awaiting review. |
+| Storyboard and animatic | Filter shots by ID, section, or status and open the frames. Once an animatic is adopted, jump to a shot's playback position. |
+| Prompts and handoff | See edit and generation durations, linked files in upload order, prompts, prerequisites, the package, and its media index. |
+
+The skill refreshes the dashboard after saving deliverables or recording decisions. **Check project files** verifies recorded paths. Approvals follow the project record. To resume, ask “Open this project's director dashboard and show me the next decision.” [Dashboard workflow and template](mv-script/references/project-dashboard.md)
 
 ## Visual assets
 

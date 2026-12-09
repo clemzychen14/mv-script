@@ -1,8 +1,20 @@
-# mv-script · AI 音乐视频剧本与分镜
+<h1 align="center">MV Script · 音乐视频前期制作 Agent Skill</h1>
 
-面向音乐视频（MV）前期制作的 Agent Skill，提供 Codex 和 Claude Code 安装方式。用歌曲、歌词、参考视频和角色图开发原创或改制 MV，交付剧本、分镜和逐镜视频生成提示词。
+<p align="center">
+  <strong>用歌曲、歌词、参考视频和角色图开发原创或改制 MV。</strong>
+  从音乐与参考分析走到剧本、视觉资产、分镜图和静帧试剪，交付逐镜提示词与生成工作包。用浏览器导演台跟进待办、镜头素材和采用版本。
+</p>
 
-[English](README.en.md) · [安装说明](INSTALL.md) · [英文技能指令](mv-script/SKILL.md) · [验证范围](docs/validation.md) · [MIT](LICENSE)
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-007ec6"></a>
+  <a href="https://github.com/clemzychen14/mv-script/actions/workflows/validate.yml"><img alt="GitHub Actions: Validate skill" src="https://github.com/clemzychen14/mv-script/actions/workflows/validate.yml/badge.svg?branch=main"></a>
+  <a href="#浏览器导演台"><img alt="浏览器导演台" src="https://img.shields.io/badge/Browser-%E5%AF%BC%E6%BC%94%E5%8F%B0-007ec6"></a>
+  <a href="mv-script/SKILL.md"><img alt="Agent Skill" src="https://img.shields.io/badge/Agent-Skill-e35d91"></a>
+</p>
+
+<p align="center">
+  <a href="README.en.md">English</a> · <a href="INSTALL.md">安装说明</a> · <a href="docs/validation.md">验证范围</a>
+</p>
 
 可以用中文或英文调用。剧本、分镜和工作包说明默认跟随你的语言，视频提示词按所选模型的要求撰写。
 
@@ -80,7 +92,7 @@ python3 install_skill.py --host claude
 
 | 阶段 | 主要工作 | 何时停止 |
 | --- | --- | --- |
-| 项目目录 | 接到独立的新 MV 任务即创建专用目录；续做沿用已有目录 | 仅要求整理时，核对搬迁和引用后交付 |
+| 项目目录 | 接到独立的新 MV 任务即创建专用目录和导演台；续做沿用已有目录并更新导演台 | 仅要求整理时，核对搬迁和引用后交付 |
 | 素材与能力检查 | 确认可访问内容、分析能力和证据限制 | 仅要求分析时，在所需分析完成后停止 |
 | 动画画风 | 在立项时用代表帧、角色和场景试图或同框对照定画风 | 批量出图后逐张、逐格对照基准，处理同批与跨批偏差 |
 | 参考分析与创意 | 音乐叙事地图、参考结构映射、设定与不同概念 | 默认停在创意提案，等待选择 |
@@ -99,11 +111,22 @@ python3 install_skill.py --host claude
 
 收到独立的新 MV 任务后，默认先创建 `mv_project/<项目名>/`，再从当前阶段开始。分析记录、采用的素材副本、剧本、分镜、试剪、提示词和工作包都保存在该目录下。后续修订或补资料沿用同一个项目目录。已有项目可按作品整理到同一父目录下，搬迁后核对文件与引用。 [项目目录规范](mv-script/references/project-organization.md)
 
-直接在浏览器打开项目目录中的 `project_dashboard.html`。首页列出当前待办，镜头表可按镜号、段落或状态筛选。展开镜头可查看成片与生成时长、按上传顺序排列的素材链接、提示词和各生成步骤。静帧试剪有采用版本后，可按镜号跳到对应时间。选择「核对项目文件」可核对实际文件，审批状态以项目记录为准。 [项目看板规范](mv-script/references/project-dashboard.md)
-
-沿原片改制或承接已有项目时，从采用的分镜建立逐镜任务。把新做、原画复用、换角、合成和清理分别标出来。复杂镜头可先试做局部，并通过项目首页查看当前关键帧、试剪和工作包。 [分镜规范](mv-script/references/storyboard-format.md)
+沿原片改制或承接已有项目时，从采用的分镜建立逐镜任务。把新做、原画复用、换角、合成和清理分别标出来。复杂镜头可先试做局部。 [分镜规范](mv-script/references/storyboard-format.md)
 
 解压工作包后打开 `音画素材索引.md`，即可查到每个镜头的制作任务、时段、各工序的上传顺序，以及可直接打开的素材和提示词链接。 [生成工作包规范](mv-script/references/generation-package.md)
+
+## 浏览器导演台
+
+新项目会在项目根目录自动创建 `project_dashboard.html`，双击即可用浏览器打开。继续已有项目时，技能会更新该项目的导演台。已有项目还没建导演台时，可以让技能从现有交付物补建。
+
+| 进展 | 导演台里可以查看 |
+| --- | --- |
+| 分析与定方向 | 已保存的歌曲分析、歌词时间轴和参考比较。主参考、创意或画风尚未确定时，首页显示待选事项和相关材料。 |
+| 剧本与视觉资产 | 当前剧本、采用的角色与场景设定，以及会影响分镜的待验收或缺失素材。 |
+| 分镜与静帧试剪 | 按镜号、段落或状态筛选镜头，打开分镜图。试剪采用后，按镜号跳到对应的播放位置。 |
+| 提示词与生成工作包 | 分别查看成片时长与模型生成时长、按上传顺序排列的素材链接、提示词、前序依赖，以及工作包和 `音画素材索引.md`。 |
+
+技能在保存交付物或记录决定后更新导演台。选「核对项目文件」可检查已记录的文件路径；是否采用或验收仍以项目记录为准。需要重新查看时，可以说「打开这个项目的导演台，告诉我下一步需要确认什么」。 [查看导演台流程与模板](mv-script/references/project-dashboard.md)
 
 ## 从参考图片补充角色与背景
 
