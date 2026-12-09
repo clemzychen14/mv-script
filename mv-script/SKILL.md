@@ -2,9 +2,9 @@
 name: mv-script
 description: >-
   音乐视频（MV）前期制作。用歌曲、歌词、参考视频和视觉素材开发原创 MV 或沿原片改制，
-  涵盖音乐结构与歌词时间轴、创意与剧本、角色和场景设定、分镜图、静帧试剪、换角规划及逐镜视频提示词工作包。
+  涵盖音乐结构与歌词时间轴、创意与剧本、角色和场景设定、分镜图、静帧试剪、换角规划、逐镜视频提示词工作包和浏览器导演台。
   Use for music video pre-production, reference-driven adaptation, scene scripts, shot lists,
-  character sheets, storyboards, animatics, and video generation prompts.
+  character sheets, storyboards, animatics, video generation prompts, and browser production dashboards.
 ---
 
 # MV Script
@@ -17,7 +17,9 @@ See the [《催眠》 short-cut case study](references/cuimian-case.md) for asse
 
 For a new independent MV task, create a dedicated project folder before analyzing materials or starting any requested production step. Follow [Project organization](references/project-organization.md) and use `mv_project/<project-name>/` under the current workspace by default. Reuse that folder for revisions and follow-up work. Keep adopted copies of inputs, working files, and deliverables within it. Respect the scope of general questions, edits to this skill, and requests for chat-only delivery.
 
-For new writable projects, create a [browser progress dashboard](references/project-dashboard.md) in the project root. Keep the next action, shot status, and adopted versions current as files and approvals change. For existing projects, create a dashboard on request and carry forward the existing project data when updating its template.
+For a new writable project, create `project_dashboard.html` in the project root from the bundled [director dashboard](references/project-dashboard.md). Continuing an existing project includes refreshing its dashboard. Create one on request if the project has none. Carry forward its recorded project data when upgrading the template.
+
+After saving a deliverable or recording a project decision, update the dashboard from the affected stage's verified files and approvals. Use the [stage update checklist](references/project-dashboard.md#when-to-update-the-dashboard) for the next action, shot table, versions, and handoff. Link the current dashboard when delivering project files.
 
 ## Identify the deliverable for this turn
 
@@ -26,7 +28,7 @@ Use the user's latest request and the materials already approved. For an open br
 | User intent | Work and stopping point |
 | --- | --- |
 | Organize existing or mixed project folders | Group by project, move authorized files, verify references, and deliver sibling folders and their index |
-| Track project progress | Open or create the project dashboard. Verify actual files, record approvals separately, and link existing deliverables |
+| Track project progress or open the director dashboard | Open, create, or refresh the project's browser dashboard from actual files and approval records. Link it with the current next action and any blockers |
 | Analyze only the footage, music, or a character image | Deliver the requested analysis |
 | Start an animated or mixed-media project | Establish the visual style and adopted references at kickoff. Use a few representative frames or test images if the look is open |
 | Establish assets or add turnarounds, face close-ups, props, or environments | Adopt or create the assets needed for the script or requested scope. Record their approved versions and shot uses |

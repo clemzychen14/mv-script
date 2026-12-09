@@ -30,6 +30,8 @@ Summarize actual uploads from each `inputs.md` and group them by stage. For outp
 
 Link to the actual images, video, and audio with paths relative to the index, including any trimmed files prepared for upload. If the environment supports dragging the linked assets into an upload tool, test a representative file. If the links only open files, show how to locate and drag them from Finder or the file manager. Deliver the expanded index link and ZIP when the host exposes them.
 
+Refresh the project's [director dashboard](project-dashboard.md) from the verified media index and input sheets. Use the same shot IDs, clip IDs, ordered uploads, and approval dependencies. Link the expanded media index and adopted package from the dashboard so the packaged files and shot overview agree.
+
 ## Package layout
 
 Use the adopted clip numbering and order. Include the files actually needed by the handoff.

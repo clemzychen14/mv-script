@@ -12,6 +12,7 @@ Keep the project's analyses, script, inputs, storyboards, previews, prompts, exp
 mv_project/
   README.md
   催眠/
+    project_dashboard.html
     source_media/
     mv_script_short_20261114.md
     assets/
@@ -22,7 +23,7 @@ mv_project/
     storyboard_images/
 ```
 
-A parent `README.md` can link to project entry points. Update an existing working index. Each project's entry point can link its [dashboard](project-dashboard.md), adopted script, asset index, storyboard, animatic, and handoff.
+A parent `README.md` can link to project entry points. Update an existing working index. Add the [director dashboard](project-dashboard.md) to each new writable project root. Link it from the project entry point alongside the adopted script, asset index, storyboard, animatic, and handoff where available.
 
 ## Adopted versions and shot status
 

@@ -1,8 +1,22 @@
-# Browser project dashboard
+# Browser director dashboard
 
-Copy the [dashboard template](../assets/project-dashboard.html) to the project root as `project_dashboard.html` and fill the `project-data` JSON block. Use the dashboard for new writable projects, and create or refresh it on request for existing ones. To upgrade an existing dashboard, carry its JSON into the current template and keep its recorded approvals and file links. Link the dashboard from the project index if one exists.
+Copy the [dashboard template](../assets/project-dashboard.html) to the project root as `project_dashboard.html` and fill the `project-data` JSON block. Create it for new writable projects and when the user requests it for an existing project. Refresh an existing dashboard as you continue the project. To upgrade a dashboard, carry its JSON into the current template and keep its recorded approvals and file links. Link the dashboard from the project index if one exists.
 
 Refresh affected records after a saved deliverable or decision. Use the adopted shot plan, asset index, animatic timing sheet, and [handoff media index](generation-package.md) as sources. Keep shot IDs and order consistent with those files. Keep the dashboard and all project data in the project folder.
+
+## When to update the dashboard
+
+| Project event | What to record |
+| --- | --- |
+| Start or resume a project | Set the project name and date, link available source inventories, and show the current next action. On resume, compare the saved snapshot with the adopted project files and decisions. Reuse existing entries and preserve recorded approvals. |
+| Save source analysis or creative proposals | Link the song and lyric timing analysis, reference comparison, and proposals that exist. If the main reference, concept, or visual style needs a choice, put the decision and relevant comparison links in the next action. |
+| Save or approve a script, style, or asset set | Link the script, approved style examples, and asset index. Record what is pending review and which missing character, prop, or scene assets block planned shots. |
+| Save or revise the shot plan or storyboard images | Populate the shot table from the shot plan in edit order. Preserve shot IDs, link each usable board image and its source index, and mark missing or review items. Candidate reference cuts alone are insufficient to populate the shot table. |
+| Save or adopt a still-frame animatic | Link review drafts from the animatic stage. Once a version is adopted, set the preview and timing sheet in the versions panel and update shot timecodes and jump targets together. Use the current adopted version until the replacement is accepted. |
+| Save prompts or prepare the generation package | Use the clip input sheets and media index to record the shot-to-clip mapping, edit and generation durations, actual uploads in order, prompts, and prerequisites. Link the adopted package and expanded media index. A ready package can still contain downstream steps that wait for an accepted output. |
+| Review an output or revise earlier work | Update only the affected shots and stages. Record output acceptance separately, clear a blocker when its prerequisite is met, and flag downstream materials that need updating. Replace or clear a resolved next action. |
+
+Verify the new links against the project folder and use a fresh `project.updatedAt` after saving the changes. If no project files or decisions changed, use the existing snapshot and record any verification that is needed.
 
 ## Overview and stages
 
