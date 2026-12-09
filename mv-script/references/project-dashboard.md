@@ -1,67 +1,102 @@
 # Browser project dashboard
 
-Use the [dashboard template](../assets/project-dashboard.html) when a new MV project has a writable project folder. Save a copy as `project_dashboard.html` in its root and fill the `project-data` JSON block. For an existing project, create or refresh the page on request or when continuing a project that already has one. Link the page from the project index if one exists, and include the dashboard link with the deliverables.
+Copy the [dashboard template](../assets/project-dashboard.html) to the project root as `project_dashboard.html` and fill the `project-data` JSON block. Use the dashboard for new writable projects, and create or refresh it on request for existing ones. To upgrade an existing dashboard, carry its JSON into the current template and keep its recorded approvals and file links. Link the dashboard from the project index if one exists.
 
-Refresh the data after each saved deliverable or approval, using the adopted version of the project and the actual files. Keep shot IDs, order, timing, and status aligned with the storyboard. Use the asset index, animatic timing sheet, and handoff media index as evidence when available. Preserve user-confirmed decisions and update only the affected entries.
+Refresh affected records after a saved deliverable or decision. Use the adopted shot plan, asset index, animatic timing sheet, and [handoff media index](generation-package.md) as sources. Keep shot IDs and order consistent with those files. Keep the dashboard and all project data in the project folder.
 
-## Project data
+## Overview and stages
 
-Use the user's language for titles, notes, and file labels. Set `language` to `zh` for the Chinese interface or `en` for English. Use the actual project folder basename in `project.folder` and an ISO date or timestamp in `project.updatedAt`.
+Set `language` to `zh` or `en`. Use the actual project directory basename in `project.folder` and an ISO date or timestamp in `project.updatedAt`. Add `nextAction` when there is a specific decision or deliverable the user should open next. Give it a short action title, an optional note, and the relevant links. Its optional `stage` is a stage ID used for fallback notes and links. Remove or replace the next action once it is resolved.
+
+List the relevant stages in workflow order. Upcoming stages collapse automatically. Distinguish a decision about direction from a draft awaiting acceptance. For a narrow request, include only the relevant stages. Keep `shots` empty until there is a shot plan. The dashboard shows that the shot plan is pending.
+
+## Shot list and handoff
+
+Use the adopted shot IDs in `shots[].id` and list shots in edit order. Add a `group` for a music section, or `scene` for scene grouping. Use `title` for the intended on-screen action and `note` for essential details. Set `timing` to the edit timecode range. Record known `cutSeconds` and `generationSeconds` separately, along with `generationMinSeconds` when confirmed for the selected model. Use `clip` to associate a shot with its named generation clip when the plan uses different IDs or groups multiple edits into a generated clip. An optional `thumbnail` links to a representative image. Without it the dashboard can use an image from the storyboard files.
+
+Each shot has independent `storyboard`, `inputs`, `prompt` and `output` records. For multi-step generation, use `tasks` with an ID and title per step. `dependsOn` lists earlier task IDs or the four built-in field names within the same shot. Referenced steps must be recorded as `complete` and retain their required files before dependent work is considered unblocked. For a dependency outside the shot, record `blocked` with the reason and update it when cleared. Give the four built-in records and additional tasks their own links when they have different inputs or outputs.
+
+Use the same files and upload order as the handoff media index. On inputs or steps, put files with `role: "upload"` in model upload order. Use `editing` for editing-only materials and `reference` for contextual links when useful. Preserve the working package as the portable handoff artifact.
+
+## Adopted versions and animatic
+
+When an adopted item exists, add it to `versions.storyboard`, `versions.animatic`, or `versions.package`. Record the version label and link the actual deliverable. Indicate an animatic video with `role: "preview"` when several files are linked. The page previews browser-supported local video and keeps a separate link to the source. Set each shot's `animaticStart` in seconds and `animaticVersion` to the matching adopted version to enable a jump to that shot. Update both values when the animatic timing changes.
+
+## Status and file checks
+
+| Status | When to use it |
+| --- | --- |
+| `complete` | The requested work is complete or its output is explicitly accepted, as applicable |
+| `ready` | The input or deliverable is ready for its next intended use |
+| `working` | Work is underway |
+| `review` | A draft or output exists and awaits review or approval |
+| `decision` | A creative or production choice is open |
+| `blocked` | Work awaits a named prerequisite |
+| `missing` | A known required file or input is absent |
+| `pending` | Work is upcoming or its state has yet to be verified |
+| `skipped` | The item is outside scope or does not apply |
+
+Each record may include a note and a `files` array. Use literal project-relative paths with forward slashes. List actual files, or mark a known expected path with `"present": false`. Use a note when the path is unknown. Mark contextual files with `"required": false` when their absence should leave the status unchanged. Escape any literal `<` as `\u003c` when embedding JSON in HTML.
+
+The browser initially shows the saved snapshot. Selecting the project folder checks the recorded paths for that session. A found file previously recorded as missing can become ready for review, while a missing required file is flagged. File checks cannot approve a decision, a draft, or a generation step.
+
+Before delivery, open the dashboard, compare it with the current project, and check representative links and timecode jumps.
+
+## Example
 
 ```json
 {
   "language": "en",
   "project": {"title": "Working title", "folder": "working-title", "updatedAt": "2026-01-01"},
+  "nextAction": {"stage": "trial", "title": "Review the opening cut"},
   "stages": [
     {
-      "id": "analysis",
-      "title": "Song and reference",
-      "status": "complete",
-      "files": [{"label": "Reference analysis", "path": "analysis/reference.md"}]
-    },
-    {
-      "id": "assets",
-      "title": "Visual assets",
-      "status": "working",
-      "note": "The lead's look is pending approval.",
-      "files": [
-        {"label": "Character sheet", "path": "assets/characters/C01_sheet_v01.png"},
-        {"label": "Environment reference", "path": "assets/scenes/E01_background_v01.png", "present": false}
-      ]
+      "id": "trial",
+      "title": "Animatic review",
+      "status": "review",
+      "files": [{"label": "Opening cut notes", "path": "animatic/review.md"}]
     }
   ],
+  "versions": {
+    "animatic": {
+      "version": "v02",
+      "status": "complete",
+      "files": [{"path": "animatic/song_cut_v02.mp4", "role": "preview"}]
+    }
+  },
   "shots": [
     {
       "id": "S01.01",
-      "scene": "S01",
+      "group": "Verse 1",
       "title": "The lead enters the hallway",
       "timing": "00:02.50 to 00:05.00",
-      "note": "Preserve the 2.5-second cut.",
-      "storyboard": {"status": "review", "files": [{"path": "storyboard_images/S01_01.png"}]},
-      "inputs": {"status": "missing", "note": "Environment reference pending."},
-      "prompt": {"status": "pending"},
-      "output": {"status": "pending"}
+      "cutSeconds": 2.5,
+      "generationSeconds": 4,
+      "generationMinSeconds": 4,
+      "clip": "P01",
+      "animaticStart": 2.5,
+      "animaticVersion": "v02",
+      "storyboard": {"status": "complete", "files": [{"path": "storyboard_images/S01_01.png"}]},
+      "inputs": {
+        "status": "ready",
+        "files": [
+          {"path": "assets/characters/C01.png", "role": "upload"},
+          {"path": "analysis/source_excerpt.mp4", "role": "upload"},
+          {"path": "audio/final_mix.wav", "role": "editing", "required": false}
+        ]
+      },
+      "prompt": {"status": "ready", "files": [{"path": "package/P01/prompt.md"}]},
+      "output": {"status": "pending"},
+      "tasks": [
+        {
+          "id": "base",
+          "title": "White-model pass",
+          "status": "review",
+          "files": [{"path": "package/P01/white_model.mp4"}]
+        },
+        {"id": "replace", "title": "Character replacement", "status": "pending", "dependsOn": ["base"]}
+      ]
     }
   ]
 }
 ```
-
-Track relevant stages, such as source analysis, concepts, script, visual style, assets, written storyboard, image storyboard, animatic, prompts, and handoff. For a narrow request, include only relevant stages. Keep `shots` empty until a shot plan exists. For adopted shots, record storyboard, required inputs, prompt, and output separately. A downstream output can be tracked if the user supplies it. Use notes for unresolved decisions or dependencies.
-
-| Status | When to use it |
-| --- | --- |
-| `complete` | The requested stage is complete or the output is explicitly accepted, as applicable |
-| `ready` | The required file or input exists and is ready for its next use |
-| `working` | Work is underway |
-| `review` | A draft or output exists and awaits review or approval |
-| `missing` | A known required file or input is absent |
-| `pending` | Work is upcoming or its state is unverified |
-| `skipped` | The item is outside scope or does not apply |
-
-Use literal project-relative file paths with forward slashes. Record actual files only, except a known expected path may be listed with `"present": false`. Use a note for missing files whose names are unknown. Mark contextual files with `"required": false` if their absence should leave the status unchanged. Escape each literal `<` as `\u003c` when inserting JSON into the HTML. The project data contains only text, status values, and project-relative links.
-
-## Browser checks
-
-Open the HTML directly for the recorded snapshot. Selecting the project folder in the browser checks the presence of listed files and flags missing required inputs. File presence can move a missing item to ready for review of its contents. Approval remains tied to explicit evidence. Refresh the page after the project data is saved again.
-
-Before sharing the dashboard, open the page, check its status against the current project, and verify representative file links. The dashboard stays in the project folder. The generation handoff still includes the [media index](generation-package.md) for ordered model inputs.

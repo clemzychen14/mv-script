@@ -54,7 +54,7 @@ The workflow adapts to the input. Lyrics alone support concepts and an ordered s
 
 A new, independent MV task starts by creating its own folder under `mv_project/` unless you specify a location. Analysis, copies of adopted assets, scripts, storyboards, animatics, prompts, and work packages all live in that folder. Revisions and follow-up tasks reuse the existing project folder. When organizing existing projects, the skill verifies affected file references and updates the project index. [Project organization](mv-script/references/project-organization.md)
 
-Open `project_dashboard.html` in the project folder to see available, pending, and missing deliverables by stage and shot. Select **Check project files** to verify the recorded paths in the current folder. The skill refreshes the dashboard as work is saved or approved. [Project dashboard](mv-script/references/project-dashboard.md)
+Open `project_dashboard.html` in the project folder for the next action and a searchable shot list. Expand a shot to see edit and generation lengths, inputs in upload order, prompts, and prerequisites. Jump to a shot in the adopted animatic when one is available. Select **Check project files** to verify the listed paths. Approvals follow the project record. [Project dashboard](mv-script/references/project-dashboard.md)
 
 ## Visual assets
 

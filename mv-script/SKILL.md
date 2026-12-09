@@ -17,7 +17,7 @@ See the [《催眠》 short-cut case study](references/cuimian-case.md) for asse
 
 For a new independent MV task, create a dedicated project folder before analyzing materials or starting any requested production step. Follow [Project organization](references/project-organization.md) and use `mv_project/<project-name>/` under the current workspace by default. Reuse that folder for revisions and follow-up work. Keep adopted copies of inputs, working files, and deliverables within it. Respect the scope of general questions, edits to this skill, and requests for chat-only delivery.
 
-For new writable projects, create a [browser progress dashboard](references/project-dashboard.md) in the project root. Update its stage and shot status when project files or approvals change. For existing projects, create one on request and keep any existing dashboard up to date.
+For new writable projects, create a [browser progress dashboard](references/project-dashboard.md) in the project root. Keep the next action, shot status, and adopted versions current as files and approvals change. For existing projects, create a dashboard on request and carry forward the existing project data when updating its template.
 
 ## Identify the deliverable for this turn
 

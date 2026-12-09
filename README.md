@@ -99,7 +99,7 @@ python3 install_skill.py --host claude
 
 收到独立的新 MV 任务后，默认先创建 `mv_project/<项目名>/`，再从当前阶段开始。分析记录、采用的素材副本、剧本、分镜、试剪、提示词和工作包都保存在该目录下。后续修订或补资料沿用同一个项目目录。已有项目可按作品整理到同一父目录下，搬迁后核对文件与引用。 [项目目录规范](mv-script/references/project-organization.md)
 
-项目目录中的 `project_dashboard.html` 可以直接用浏览器打开，按阶段和镜头查看已有、待确认和缺失的交付物。选择「核对项目文件」可检查已记录的路径并点开实际文件。项目交付和确认后，技能会更新看板。 [项目看板规范](mv-script/references/project-dashboard.md)
+直接在浏览器打开项目目录中的 `project_dashboard.html`。首页列出当前待办，镜头表可按镜号、段落或状态筛选。展开镜头可查看成片与生成时长、按上传顺序排列的素材链接、提示词和各生成步骤。静帧试剪有采用版本后，可按镜号跳到对应时间。选择「核对项目文件」可核对实际文件，审批状态以项目记录为准。 [项目看板规范](mv-script/references/project-dashboard.md)
 
 沿原片改制或承接已有项目时，从采用的分镜建立逐镜任务。把新做、原画复用、换角、合成和清理分别标出来。复杂镜头可先试做局部，并通过项目首页查看当前关键帧、试剪和工作包。 [分镜规范](mv-script/references/storyboard-format.md)
 
