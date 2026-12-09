@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MV 项目制作进度</title>
+<style>
+  :root {
+    --bg-page: #201f1f;
+    --bg-filter: #232222;
+    --bg-card: #ffffff;
+    --bg-surface: #333333;
+    --bg-surface-hover: #444444;
+    --bg-file: #303030;
+    --bg-file-hover: #3b3a3a;
+    --ink-light: #f7f7f7;
+    --ink-white: #ffffff;
+    --ink-dark: #222222;
+    --ink-muted: #888888;
+    --ink-copyright: #777777;
+    --tag-asset: #eeeeee;
+    --tag-deliverable: #bbbbbb;
+    --tag-kind: #dddddd;
+    --status-done: #24c278;
+    --status-pending: #f5b540;
+    --status-risk: #e5534b;
+    --grid-line: rgba(255, 255, 255, 0.027);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-page);
+    color: var(--ink-light);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--ink-light);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button {
+    font-family: inherit;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* 1. HERO BAND */
+  .hero {
+    position: relative;
+    height: 767px;
+    padding: 16px;
+    background-color: var(--bg-page);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 120px 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    animation: fadeIn 250ms ease-out forwards;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    background-color: var(--ink-white);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-wordmark {
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 700;
+    color: var(--ink-light);
+  }
+
+  .hero-actions-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .verify-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background-color: var(--bg-surface);
+    color: var(--ink-light);
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 400;
+    padding: 7px 12px;
+    border-radius: 6px;
+    transition: background-color 150ms ease, transform 150ms ease;
+  }
+
+  .verify-btn:hover {
+    background-color: var(--bg-surface-hover);
+  }
+
+  .verify-btn:active {
+    transform: translateY(1px);
+  }
+
+  .hero-bottom {
+    margin-bottom: 1px;
+    padding-bottom: 1px;
+  }
+
+  .hero-title-wrap {
+    overflow: hidden;
+  }
+
+  .hero-title {
+    font-size: 34px;
+    line-height: 41px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    color: var(--ink-light);
+  }
+
+  .hero-title-line {
+    display: block;
+    transform: translateY(105%);
+    animation: revealUp 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .hero-title-line:nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .hero-chips {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 16px;
+    gap: 15px;
+  }
+
+  .stage-chip-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background-color: var(--bg-surface-hover);
+    color: var(--ink-light);
+    border-radius: 5px;
+    padding: 7px 9px;
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 400;
+    opacity: 0;
+    transform: translateX(-8px);
+    animation: slideRight 300ms ease-out 180ms forwards;
+  }
+
+  .back-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background-color: var(--bg-surface);
+    color: var(--ink-light);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 400;
+    opacity: 0;
+    transform: translateX(-8px);
+    animation: slideRight 300ms ease-out 280ms forwards;
+    transition: background-color 150ms ease;
+  }
+
+  .back-chip:hover {
+    background-color: var(--bg-surface-hover);
+  }
+
+  /* 2. FILTER BAR */
+  .filter-bar {
+    min-height: 102px;
+    background-color: var(--bg-filter);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .filter-label {
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 400;
+    color: var(--ink-light);
+    white-space: nowrap;
+  }
+
+  .filter-segments {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: nowrap;
+  }
+
+  .segment-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 43px;
+    padding: 14px 16px;
+    border-radius: 5px;
+    background-color: var(--bg-surface);
+    color: var(--ink-light);
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 400;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 180ms ease, transform 120ms ease;
+    opacity: 0;
+    animation: fadeIn 250ms ease-out forwards;
+  }
+
+  .segment-pill:nth-child(1) { animation-delay: 80ms; }
+  .segment-pill:nth-child(2) { animation-delay: 120ms; }
+  .segment-pill:nth-child(3) { animation-delay: 160ms; }
+  .segment-pill:nth-child(4) { animation-delay: 200ms; }
+  .segment-pill:nth-child(5) { animation-delay: 240ms; }
+  .segment-pill:nth-child(6) { animation-delay: 280ms; }
+  .segment-pill:nth-child(7) { animation-delay: 320ms; }
+
+  .segment-pill:hover {
+    background-color: var(--bg-surface-hover);
+  }
+
+  .segment-pill:active {
+    transform: translateY(1px);
+  }
+
+  .segment-pill.is-active {
+    background-color: var(--ink-white);
+    color: var(--ink-dark);
+  }
+
+  /* 3. BOARD */
+  .board {
+    padding: 36px 16px 48px;
+    min-height: 1133px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+
+  .stage-column {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage-header {
+    min-height: 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 13px;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: fadeUp 300ms ease-out forwards;
+  }
+
+  .stage-column:nth-child(1) .stage-header { animation-delay: 60ms; }
+  .stage-column:nth-child(2) .stage-header { animation-delay: 120ms; }
+  .stage-column:nth-child(3) .stage-header { animation-delay: 180ms; }
+  .stage-column:nth-child(4) .stage-header { animation-delay: 240ms; }
+
+  .stage-title {
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    color: var(--ink-light);
+  }
+
+  .stage-desc {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .stage-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .stage-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--bg-surface);
+    color: var(--ink-light);
+    border-radius: 5px;
+    padding: 7px 9px;
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 400;
+  }
+
+  .stage-count {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    line-height: 15px;
+    color: var(--ink-muted);
+  }
+
+  .status-square {
+    width: 5px;
+    height: 5px;
+    border-radius: 4px;
+    display: inline-block;
+    flex-shrink: 0;
+    background-color: var(--bg-page);
+    transition: background-color 220ms ease;
+  }
+
+  .status-square.is-done { background-color: var(--status-done); }
+  .status-square.is-pending { background-color: var(--status-pending); }
+  .status-square.is-risk { background-color: var(--status-risk); }
+
+  .cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .scene-card {
+    background-color: var(--bg-card);
+    color: var(--ink-dark);
+    border-radius: 5px;
+    padding: 12px;
+    min-height: 133px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(6px);
+    animation: cardReveal 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .scene-card.is-hidden {
+    display: none;
+  }
+
+  .scene-title {
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--ink-dark);
+  }
+
+  .scene-desc {
+    margin-top: 5px;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 400;
+    color: var(--ink-dark);
+  }
+
+  .tags-wrap {
+    margin-top: 9px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 3px;
+    padding: 2px 5px;
+    color: var(--ink-dark);
+  }
+
+  .tag-asset {
+    background-color: var(--tag-asset);
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .tag-deliverable {
+    background-color: var(--tag-deliverable);
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .tag-kind {
+    background-color: var(--tag-kind);
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .file-rows {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .file-row {
+    width: 100%;
+    min-height: 30px;
+    background-color: var(--bg-file);
+    border-radius: 5px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink-light);
+    font-size: 11px;
+    line-height: 14px;
+    transition: background-color 150ms ease;
+    text-align: left;
+  }
+
+  .file-row:hover {
+    background-color: var(--bg-file-hover);
+  }
+
+  .file-row-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .file-arrow {
+    transition: transform 150ms ease;
+    flex-shrink: 0;
+  }
+
+  .file-row:hover .file-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  /* 4. FOOTER */
+  .footer {
+    height: 317px;
+    padding: 16px;
+    background-color: var(--bg-page);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .footer-project {
+    font-size: 24px;
+    line-height: 29px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: var(--ink-light);
+  }
+
+  .footer-nav-card {
+    margin-top: 18px;
+    background-color: var(--bg-surface);
+    border-radius: 4px;
+    padding: 15px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 13px;
+    max-width: 420px;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 400;
+    color: var(--ink-light);
+  }
+
+  .footer-link svg {
+    transition: transform 150ms ease;
+  }
+
+  .footer-link:hover svg {
+    transform: translateX(2px);
+  }
+
+  .footer-copy {
+    margin-top: 16px;
+    font-size: 10px;
+    line-height: 12px;
+    font-weight: 400;
+    color: var(--ink-copyright);
+  }
+
+  /* MODAL FOR FILE & CHECK ACTION */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.is-open {
+    display: flex;
+  }
+
+  .modal-panel {
+    background-color: var(--bg-filter);
+    color: var(--ink-light);
+    border-radius: 6px;
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background-color: var(--bg-surface);
+    display: grid;
+    place-items: center;
+  }
+
+  .modal-close:hover {
+    background-color: var(--bg-surface-hover);
+  }
+
+  .modal-body {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--ink-light);
+  }
+
+  .check-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .check-stat {
+    background-color: var(--bg-surface);
+    border-radius: 5px;
+    padding: 10px;
+  }
+
+  .check-stat-num {
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .check-item {
+    background-color: var(--bg-file);
+    border-radius: 5px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  @keyframes revealUp {
+    to { transform: translateY(0); }
+  }
+
+  @keyframes slideRight {
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes fadeUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes cardReveal {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero {
+      height: 560px;
+    }
+    .filter-bar {
+      flex-wrap: wrap;
+      padding: 16px;
+      gap: 10px;
+    }
+    .filter-segments {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .board {
+      min-height: auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 30px;
+    }
+    .file-row {
+      padding: 7px 8px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hero,
+    .filter-bar,
+    .board,
+    .footer {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+    .hero {
+      height: 500px;
+      background-size: 90px 90px;
+    }
+    .hero-title {
+      font-size: 30px;
+      line-height: 36px;
+    }
+    .board {
+      grid-template-columns: 1fr;
+      row-gap: 30px;
+    }
+    .stage-header {
+      gap: 8px;
+    }
+    .stage-title {
+      font-size: 18px;
+      line-height: 22px;
+    }
+    .stage-desc {
+      font-size: 11px;
+      line-height: 14px;
+    }
+    .footer {
+      height: 280px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 120ms !important;
+    }
+    .hero-title-line,
+    .stage-chip-hero,
+    .back-chip,
+    .stage-header,
+    .scene-card,
+    .brand,
+    .segment-pill {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+  dialog.modal-backdrop[open] {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+  }
+
+  .modal-panel { max-height: 90vh; overflow-y: auto; }
+  .file-row-left { min-width: 0; overflow-wrap: anywhere; }
+  .hero-title { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+  <header class="hero" id="top">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" fill="#201f1f"/><rect x="6" y="6" width="4" height="4" fill="#fff"/></svg>
+        </div>
+        <span class="brand-wordmark">MV Script</span>
+      </div>
+      <div class="hero-actions-top">
+        <button type="button" class="verify-btn" id="verifyFiles">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span id="verifyLabel"></span>
+        </button>
+        <input id="folderPicker" type="file" webkitdirectory hidden>
+      </div>
+    </div>
+    <div class="hero-bottom">
+      <div class="hero-title-wrap">
+        <h1 class="hero-title">
+          <span class="hero-title-line" id="projectTitle"></span>
+          <span class="hero-title-line" id="progressTitle"></span>
+        </h1>
+      </div>
+      <div class="hero-chips">
+        <p class="stage-chip-hero" id="overview" aria-live="polite"></p>
+        <p class="stage-desc" id="snapshot"></p>
+        <a href="#filters" class="back-chip" id="jumpToBoard"></a>
+      </div>
+    </div>
+  </header>
+
+  <section class="filter-bar" id="filters" aria-labelledby="filterLabel">
+    <span class="filter-label" id="filterLabel"></span>
+    <div class="filter-segments" id="filterButtons" role="group" aria-labelledby="filterLabel"></div>
+  </section>
+  <main class="board" id="board"></main>
+
+  <footer class="footer">
+    <nav class="footer-nav-card" id="navigation"></nav>
+  </footer>
+
+  <dialog class="modal-backdrop" id="verification" aria-labelledby="verificationTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="verificationTitle"></h2>
+        <form method="dialog">
+          <button class="modal-close" id="closeVerification" autofocus>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </form>
+      </div>
+      <div class="modal-body" id="verificationBody"></div>
+    </div>
+  </dialog>
+
+<script type="application/json" id="project-data">
+{
+  "language": "zh",
+  "project": {"title": "", "folder": "", "updatedAt": ""},
+  "stages": [],
+  "shots": []
+}
+</script>
+<script>
+  "use strict";
+
+  const labels = {
+    zh: {
+      project: "MV 项目", progress: "制作进度", verify: "核对项目文件", close: "关闭",
+      jump: "查看阶段和镜头", filter: "按状态筛选", all: "全部", top: "返回概览",
+      stages: "项目阶段", boards: "镜头分镜", prep: "生成输入与提示词", outputs: "后续输出", shotsMissing: "待补镜头",
+      storyboard: "分镜", inputs: "输入", prompt: "提示词", output: "输出",
+      complete: "已完成", ready: "已有", working: "进行中", review: "待确认",
+      missing: "缺失", pending: "待开始", skipped: "不适用",
+      noStages: "已有交付物会列在这里。", noShots: "建立镜头表后显示逐镜状态。",
+      noMatches: "当前筛选下没有项目。", snapshot: "进度记录",
+      unrecorded: "暂无项目记录", noFiles: "暂无可核对的文件路径。",
+      unsupported: "当前浏览器无法选择文件夹。页面可显示上次保存的状态。",
+      badFolder: "请选择存放此看板的项目根文件夹。", invalidData: "项目进度数据无法读取。",
+      scanned: "已核对文件是否存在。内容审批依据项目记录。",
+      fileExists: "文件存在", fileMissing: "文件缺失"
+    },
+    en: {
+      project: "MV project", progress: "Production progress", verify: "Check project files", close: "Close",
+      jump: "View stages and shots", filter: "Filter by status", all: "All", top: "Back to overview",
+      stages: "Project stages", boards: "Shot storyboards", prep: "Inputs and prompts", outputs: "Later outputs", shotsMissing: "Shots missing files",
+      storyboard: "Storyboard", inputs: "Inputs", prompt: "Prompt", output: "Output",
+      complete: "Complete", ready: "Available", working: "In progress", review: "Awaiting review",
+      missing: "Missing", pending: "Pending", skipped: "Not applicable",
+      noStages: "Saved deliverables appear here.", noShots: "Shot status appears after a shot plan is recorded.",
+      noMatches: "No items match this filter.", snapshot: "Progress recorded",
+      unrecorded: "No project record yet", noFiles: "No file paths to check yet.",
+      unsupported: "Folder selection is unavailable in this browser. The saved snapshot is still available.",
+      badFolder: "Select the project root folder containing this dashboard.", invalidData: "Project progress data could not be read.",
+      scanned: "File presence checked. Approvals follow the project record.",
+      fileExists: "File present", fileMissing: "File missing"
+    }
+  };
+
+  const statuses = {
+    complete: "is-done", ready: "is-done", working: "is-pending", review: "is-pending",
+    missing: "is-risk", pending: "", skipped: ""
+  };
+  const shotFields = ["storyboard", "inputs", "prompt", "output"];
+  const filters = ["all", "ready", "review", "missing", "working", "pending"];
+  const byId = id => document.getElementById(id);
+  let data, parseError = false;
+
+  try {
+    data = JSON.parse(byId("project-data").textContent);
+    if (!data || !data.project || !Array.isArray(data.stages) || !Array.isArray(data.shots)) {
+      throw new Error("Invalid project data");
+    }
+  } catch {
+    data = {language: "zh", project: {}, stages: [], shots: []};
+    parseError = true;
+  }
+
+  const t = data.language === "en" ? labels.en : labels.zh;
+  const project = data.project;
+  const stageEntries = data.stages.filter(Boolean);
+  const shots = data.shots.filter(shot => shot && typeof shot.id === "string");
+  const rootPaths = new Map();
+  let activeFilter = "all";
+  let checkedFiles = null;
+
+  function element(tag, className, content) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (content) node.textContent = content;
+    return node;
+  }
+
+  function safePath(path) {
+    if (typeof path !== "string" || /[\\:\x00-\x1f\x7f]/.test(path)) return false;
+    return path.split("/").every(part => part && part !== "." && part !== "..");
+  }
+
+  function fileEntries(entry) {
+    return (Array.isArray(entry.files) ? entry.files : []).filter(file => file && safePath(file.path));
+  }
+
+  function pathKey(path) {
+    return path.normalize("NFC");
+  }
+
+  function filePresent(file) {
+    return checkedFiles ? checkedFiles.has(pathKey(file.path)) : file.present !== false;
+  }
+
+  function statusOf(entry) {
+    const status = Object.hasOwn(statuses, entry.status) ? entry.status : "pending";
+    if (status === "skipped") return status;
+    const required = fileEntries(entry).filter(file => file.required !== false);
+    if (required.some(file => !filePresent(file))) return "missing";
+    if (checkedFiles && status === "missing" && required.some(file => file.present === false)) return "ready";
+    return status;
+  }
+
+  function statusDot(status) {
+    const dot = element("span", "status-square " + statuses[status]);
+    dot.setAttribute("aria-hidden", "true");
+    return dot;
+  }
+
+  function statusTag(status, prefix) {
+    const tag = element("span", "tag tag-deliverable");
+    tag.append(statusDot(status), document.createTextNode(prefix ? prefix + " · " + t[status] : t[status]));
+    return tag;
+  }
+
+  function fileRow(file) {
+    const present = filePresent(file);
+    const row = element(present ? "a" : "div", "file-row");
+    const label = file.label || file.path.split("/").pop();
+    const left = element("span", "file-row-left");
+    left.append(statusDot(present ? "ready" : "missing"), element("span", "", label));
+    row.append(left, element("span", "file-arrow", present ? "↗" : t.missing));
+    row.title = file.path;
+    if (present) row.href = "./" + file.path.split("/").map(encodeURIComponent).join("/");
+    return row;
+  }
+
+  function card(title, detail, entries) {
+    const container = element("article", "scene-card");
+    container.append(element("h3", "scene-title", title));
+    if (detail) container.append(element("p", "scene-desc", detail));
+
+    const tags = element("div", "tags-wrap");
+    for (const {name, item} of entries) tags.append(statusTag(statusOf(item), name));
+    container.append(tags);
+
+    const files = new Map();
+    for (const {name, item} of entries) {
+      if (item.note) container.append(element("p", "scene-desc", name ? name + " · " + item.note : item.note));
+      for (const file of fileEntries(item)) files.set(pathKey(file.path), file);
+    }
+
+    if (files.size) {
+      const list = element("div", "file-rows");
+      for (const file of files.values()) list.append(fileRow(file));
+      container.append(list);
+    }
+    return container;
+  }
+
+  function matches(entries) {
+    if (activeFilter === "all") return true;
+    const statusList = entries.map(({item}) => statusOf(item));
+    if (activeFilter === "ready") return statusList.some(status => status === "ready" || status === "complete");
+    return statusList.includes(activeFilter);
+  }
+
+  function column(id, title, cards, emptyMessage) {
+    const section = element("section", "stage-column");
+    section.id = id;
+    const header = element("div", "stage-header");
+    const heading = element("h2", "stage-title", title);
+    heading.id = id + "-label";
+    section.setAttribute("aria-labelledby", heading.id);
+    const meta = element("div", "stage-meta");
+    meta.append(element("span", "stage-chip", String(cards.length)));
+    header.append(heading, meta);
+    section.append(header);
+    const stack = element("div", "cards-stack");
+    if (cards.length) stack.append(...cards);
+    else stack.append(element("p", "stage-desc", emptyMessage));
+    section.append(stack);
+    return section;
+  }
+
+  function render() {
+    const stageCards = [];
+    for (const stage of stageEntries) {
+      const entries = [{item: stage}];
+      if (matches(entries)) stageCards.push(card(stage.title || stage.id, "", entries));
+    }
+
+    const board = byId("board");
+    const stageEmpty = stageEntries.length ? t.noMatches : t.noStages;
+    board.replaceChildren(column("stages", t.stages, stageCards, stageEmpty));
+
+    for (const [id, keys] of [["boards", ["storyboard"]], ["prep", ["inputs", "prompt"]], ["outputs", ["output"]]]) {
+      const cards = [];
+      for (const shot of shots) {
+        const entries = keys.map(key => ({name: t[key], item: shot[key] || {status: "pending"}}));
+        const detail = [shot.title, shot.timing, shot.note].filter(Boolean).join(" · ");
+        if (matches(entries)) cards.push(card(shot.id, detail, entries));
+      }
+      board.append(column(id, t[id], cards, shots.length ? t.noMatches : t.noShots));
+    }
+
+    const tracked = stageEntries.map(statusOf).filter(status => status !== "skipped");
+    const complete = tracked.filter(status => status === "complete").length;
+    const incompleteShots = shots.filter(shot => shotFields.some(key => statusOf(shot[key] || {}) === "missing")).length;
+    byId("overview").textContent = tracked.length
+      ? t.stages + " " + complete + "/" + tracked.length + " " + t.complete + " · " + t.shotsMissing + " " + incompleteShots
+      : t.unrecorded;
+  }
+
+  for (const entry of stageEntries) {
+    for (const file of fileEntries(entry)) rootPaths.set(pathKey(file.path), file);
+  }
+  for (const shot of shots) {
+    for (const key of shotFields) {
+      for (const file of fileEntries(shot[key] || {})) rootPaths.set(pathKey(file.path), file);
+    }
+  }
+
+  const verification = byId("verification");
+  const picker = byId("folderPicker");
+  function showVerification(message, paths) {
+    const body = byId("verificationBody");
+    body.replaceChildren(element("p", "", message));
+    if (paths) {
+      const present = paths.filter(filePresent).length;
+      const summary = element("div", "check-summary-grid");
+      for (const [label, value] of [[t.fileExists, present], [t.fileMissing, paths.length - present]]) {
+        const stat = element("div", "check-stat");
+        stat.append(element("p", "", label), element("p", "check-stat-num", String(value)));
+        summary.append(stat);
+      }
+      const list = element("div", "check-list");
+      for (const file of paths) list.append(fileRow(file));
+      body.append(summary, list);
+    }
+    if (!verification.open) verification.showModal();
+  }
+
+  byId("verifyFiles").addEventListener("click", () => {
+    if (!rootPaths.size) showVerification(t.noFiles);
+    else if (!("webkitdirectory" in picker)) showVerification(t.unsupported);
+    else picker.click();
+  });
+
+  picker.addEventListener("change", () => {
+    if (!picker.files.length) return;
+    const paths = new Set();
+    const expected = typeof project.folder === "string" ? pathKey(project.folder) : "";
+    let valid = Boolean(expected);
+    for (const file of picker.files) {
+      const relative = file.webkitRelativePath;
+      const position = relative.indexOf("/");
+      if (position === -1 || pathKey(relative.slice(0, position)) !== expected) {
+        valid = false;
+        break;
+      }
+      paths.add(pathKey(relative.slice(position + 1)));
+    }
+    picker.value = "";
+    if (!valid || !paths.has("project_dashboard.html")) {
+      showVerification(t.badFolder);
+      return;
+    }
+    checkedFiles = paths;
+    render();
+    showVerification(t.scanned, [...rootPaths.values()]);
+  });
+
+  document.documentElement.lang = data.language === "en" ? "en" : "zh-CN";
+  document.title = (project.title || t.project) + " · " + t.progress;
+  byId("projectTitle").textContent = project.title || t.project;
+  byId("progressTitle").textContent = t.progress;
+  byId("verifyLabel").textContent = t.verify;
+  byId("filterLabel").textContent = t.filter;
+  byId("jumpToBoard").textContent = t.jump;
+  byId("verificationTitle").textContent = t.verify;
+  byId("closeVerification").setAttribute("aria-label", t.close);
+  byId("snapshot").textContent = parseError ? t.invalidData : (project.updatedAt ? t.snapshot + " · " + project.updatedAt : "");
+
+  for (const [anchor, label] of [["top", t.top], ["stages", t.stages], ["boards", t.boards], ["prep", t.prep]]) {
+    const link = element("a", "footer-link", label);
+    link.href = "#" + anchor;
+    byId("navigation").append(link);
+  }
+
+  for (const name of filters) {
+    const button = element("button", "segment-pill", t[name]);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(name === activeFilter));
+    if (name === activeFilter) button.classList.add("is-active");
+    button.addEventListener("click", () => {
+      activeFilter = name;
+      for (const other of byId("filterButtons").children) {
+        other.classList.toggle("is-active", other === button);
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+      render();
+    });
+    byId("filterButtons").append(button);
+  }
+
+  render();
+</script>
+</body>
+</html>

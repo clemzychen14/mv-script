@@ -17,6 +17,8 @@ See the [《催眠》 short-cut case study](references/cuimian-case.md) for asse
 
 For a new independent MV task, create a dedicated project folder before analyzing materials or starting any requested production step. Follow [Project organization](references/project-organization.md) and use `mv_project/<project-name>/` under the current workspace by default. Reuse that folder for revisions and follow-up work. Keep adopted copies of inputs, working files, and deliverables within it. Respect the scope of general questions, edits to this skill, and requests for chat-only delivery.
 
+For new writable projects, create a [browser progress dashboard](references/project-dashboard.md) in the project root. Update its stage and shot status when project files or approvals change. For existing projects, create one on request and keep any existing dashboard up to date.
+
 ## Identify the deliverable for this turn
 
 Use the user's latest request and the materials already approved. For an open brief, analyze the available inputs, propose two or three directions, and pause for a choice. A chosen direction, script, shot order, or defined replacement target lets you start at the corresponding stage. A mixed project can combine newly made shots, original footage, character replacements, composites, and cleanups. The full workflow proceeds through script, assets, storyboard, animatic, prompts, and handoff. Reuse existing work that fits.
@@ -24,6 +26,7 @@ Use the user's latest request and the materials already approved. For an open br
 | User intent | Work and stopping point |
 | --- | --- |
 | Organize existing or mixed project folders | Group by project, move authorized files, verify references, and deliver sibling folders and their index |
+| Track project progress | Open or create the project dashboard. Verify actual files, record approvals separately, and link existing deliverables |
 | Analyze only the footage, music, or a character image | Deliver the requested analysis |
 | Start an animated or mixed-media project | Establish the visual style and adopted references at kickoff. Use a few representative frames or test images if the look is open |
 | Establish assets or add turnarounds, face close-ups, props, or environments | Adopt or create the assets needed for the script or requested scope. Record their approved versions and shot uses |
@@ -117,6 +120,7 @@ Save the requested documents, images, and packages in the designated project fol
 | Output | Suggested path |
 | --- | --- |
 | Sources and capabilities | `sources_inventory.md` |
+| Browser progress dashboard | `project_dashboard.html` |
 | Reference footage and art style | `reference_style_bible.md` |
 | Music-to-story mapping | `music_narrative_map.md` |
 | Lyric timing and energy | `lyrics_energy_map.md` or the music narrative map |

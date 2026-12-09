@@ -22,7 +22,7 @@ mv_project/
     storyboard_images/
 ```
 
-A parent `README.md` can link to project entry points. Update an existing working index. Each project's entry point can link the adopted script, asset index, storyboard, animatic, and handoff.
+A parent `README.md` can link to project entry points. Update an existing working index. Each project's entry point can link its [dashboard](project-dashboard.md), adopted script, asset index, storyboard, animatic, and handoff.
 
 ## Adopted versions and shot status
 
