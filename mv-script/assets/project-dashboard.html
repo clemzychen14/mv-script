@@ -1752,7 +1752,7 @@
   function assetRow(file, restore = false) {
     const row = element("div", "asset-item");
     const info = element("div", "asset-info");
-    info.append(restore ? element("span", "file", file.path) : fileRow(file));
+    info.append(restore ? element("span", "file", file.path) : fileRow({...file, role: undefined}));
     const lifecycle = restore ? null : assetLifecycle(file.path);
     const references = assetReferences.get(pathKey(file.path));
     if (lifecycle?.label) info.append(element("span", "note", lifecycle.label));
