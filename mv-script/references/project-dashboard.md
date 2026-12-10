@@ -18,6 +18,18 @@ Refresh affected records after a saved deliverable or decision. Use the adopted 
 
 Verify the new links against the project folder and use a fresh `project.updatedAt` after saving the changes. If no project files or decisions changed, use the existing snapshot and record any verification that is needed.
 
+## Share a read-only LAN preview
+
+Run [share_dashboard.py](../scripts/share_dashboard.py) on the host that owns the project using Python 3.9 or later. Run it from the repository or installed skill directory. From the repository, for example:
+
+```sh
+python3 mv-script/scripts/share_dashboard.py mv_project/my-mv --bind 192.168.1.25 --recorded-media
+```
+
+Replace the example address with the host's IPv4 address on the intended local network. Devices on that network can open the printed link in their browser. The link contains a session-specific access token. Use it with people on the trusted local network. Keep the host running and stop the server with Ctrl+C to revoke the link. The default address `127.0.0.1` is useful for previewing on the host.
+
+By default the session shares the dashboard record. Add `--recorded-media` to include the image, video, and audio files the dashboard records at launch, or repeat `--include` with individual project-relative paths. Use `--include` for selected Markdown, text, PDF, or ZIP files. The server reads the current progress record on each refresh. Restart a session to change the files it shares. Guests can navigate the dashboard and preview the shared files. Use the regular local page on the host for uploads, replacements, and cleanup.
+
 ## Upload, replace, delete, and restore assets
 
 Open the local dashboard in Chrome or Edge and select the folder containing the current dashboard from **Assets**. Grant read and write access to that project folder. The list includes media from `assets/`, `storyboard_images/`, `source_media/`, and project-relative media registered elsewhere in the dashboard. To list additional known assets in the saved snapshot, add an optional top-level `assets` array with the same file records as a stage.

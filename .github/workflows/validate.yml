@@ -27,3 +27,5 @@ jobs:
         run: python validation/check_package.py
       - name: Run local media tests
         run: python validation/test_inspect_media.py
+      - name: Run dashboard sharing tests
+        run: python validation/test_share_dashboard.py

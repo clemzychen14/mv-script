@@ -226,6 +226,7 @@
         <nav class="actions" id="navigation"></nav>
         <div>
           <button type="button" class="button" id="verifyFiles"></button>
+          <span class="meta" id="lanStatus" hidden></span>
           <input id="folderPicker" type="file" webkitdirectory hidden>
         </div>
       </div>
@@ -404,7 +405,8 @@
       imageOpen: "预览图片", original: "打开原文件", imageError: "无法预览这张图片，可尝试打开原文件。",
       previewBack: "返回上一个预览", markdownSelect: "选取此 Markdown 文件",
       markdownHint: "给导演台读取权限后，就能在这里看排版版。可选择项目文件夹，也可以只选这份文档。",
-      markdownWrongFile: "请选择预览标题所对应的 Markdown 文件。"
+      markdownWrongFile: "请选择预览标题所对应的 Markdown 文件。",
+      lanReadonly: "局域网只读预览", lanPrivate: "未共享", lanFileError: "暂时无法读取此共享文件。"
     },
     en: {
       project: "MV project", progress: "Production progress", verify: "Check project files", close: "Close",
@@ -462,7 +464,8 @@
       imageOpen: "Preview image", original: "Open original", imageError: "This image cannot be previewed here. Try opening the original file.",
       previewBack: "Previous preview", markdownSelect: "Select this Markdown file",
       markdownHint: "Grant read access to view the formatted document. Select the project folder or just this document.",
-      markdownWrongFile: "Choose the Markdown file named in this preview."
+      markdownWrongFile: "Choose the Markdown file named in this preview.",
+      lanReadonly: "Read-only LAN preview", lanPrivate: "Not shared", lanFileError: "This shared file is unavailable."
     }
   };
 
@@ -478,6 +481,8 @@
   const projectData = readData();
   const data = projectData.value;
   const t = data.language === "en" ? translations.en : translations.zh;
+  const lanPreview = data.lanPreview === true;
+  const lanPaths = new Set(Array.isArray(data.lanFiles) ? data.lanFiles.filter(safePath).map(pathKey) : []);
   let project = data.project;
   let stages = records(data.stages);
   let versions = data.versions || {};
@@ -531,6 +536,10 @@
     return "./" + encodePath(file.path);
   }
 
+  function canOpenFile(file) {
+    return !lanPreview || lanPaths.has(pathKey(file.path));
+  }
+
   function imagePath(path) {
     return /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(path);
   }
@@ -541,6 +550,7 @@
   let activePreview = null;
 
   function showFilePreview(file, followingLink = false) {
+    if (!canOpenFile(file)) return;
     const dialog = byId("imagePreview");
     if (followingLink && activePreview) previewHistory.push(activePreview);
     activePreview = file;
@@ -567,10 +577,10 @@
 
   async function loadMarkdown(file, selected) {
     try {
-      const source = selected || (assetRoot
+      const source = lanPreview ? await fetch(fileUrl(file)) : selected || (assetRoot
         ? await getProjectFile(assetRoot, file.path)
         : previewFiles.get(pathKey(file.path)));
-      if (!source) throw new Error();
+      if (!source || (lanPreview && !source.ok)) throw new Error();
       const text = await source.text();
       if (activePreview !== file) return;
       const view = byId("documentView");
@@ -581,10 +591,10 @@
       byId("selectPreviewFile").hidden = true;
     } catch {
       if (activePreview !== file) return;
-      byId("imageError").textContent = t.markdownHint;
+      byId("imageError").textContent = lanPreview ? t.lanFileError : t.markdownHint;
       byId("imageError").hidden = false;
-      byId("selectPreviewFolder").hidden = !("webkitdirectory" in byId("folderPicker"));
-      byId("selectPreviewFile").hidden = false;
+      byId("selectPreviewFolder").hidden = lanPreview || !("webkitdirectory" in byId("folderPicker"));
+      byId("selectPreviewFile").hidden = lanPreview;
     }
   }
 
@@ -621,6 +631,10 @@
         continue;
       }
       const file = {path: resolved, label};
+      if (!canOpenFile(file)) {
+        container.append(element("span", "meta", label + " · " + t.lanPrivate));
+        continue;
+      }
       const link = element("a", "", image ? "" : label);
       link.href = fileUrl(file) + suffix;
       if (image && imagePath(resolved)) {
@@ -716,6 +730,7 @@
   }
 
   function filePresent(file) {
+    if (lanPreview) return file.present !== false;
     const key = pathKey(file.path);
     if (checkedFiles) return checkedFiles.has(key);
     return rememberedAssets.get(key) ?? (file.present !== false);
@@ -756,15 +771,17 @@
 
   function fileRow(file, uploadNumber) {
     const present = filePresent(file);
-    const row = element(present ? "a" : "div", "file");
+    const openable = present && canOpenFile(file);
+    const row = element(openable ? "a" : "div", "file");
     const role = file.role === "upload" ? t.upload + " " + uploadNumber
       : file.role === "editing" ? t.editing : file.role === "reference" ? t.reference : "";
     const name = file.label || file.path.split("/").pop();
+    const availability = openable ? t.present + " ↗" : present ? t.lanPrivate : t.absent;
     row.append(element("span", "", [role, name].filter(Boolean).join(" · ")),
-      element("span", "file-state", present ? t.present + " ↗" : t.absent));
+      element("span", "file-state", availability));
     row.dataset.present = String(present);
     row.title = file.path;
-    if (present) {
+    if (openable) {
       row.href = fileUrl(file);
       if (imagePath(file.path) || markdownPath(file.path)) row.addEventListener("click", event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -892,7 +909,7 @@
   function thumbnail(shot) {
     const preview = safePath(shot.thumbnail) ? {path: shot.thumbnail} : null;
     const candidates = [preview, ...fileEntries(shot.entries.get("storyboard"))];
-    const image = candidates.find(file => file && imagePath(file.path) && filePresent(file));
+    const image = candidates.find(file => file && imagePath(file.path) && filePresent(file) && canOpenFile(file));
     if (!image) return null;
     const thumb = element("img", "thumb");
     thumb.alt = "";
@@ -908,7 +925,7 @@
   }
 
   function previewFile() {
-    const files = fileEntries(versions.animatic);
+    const files = fileEntries(versions.animatic).filter(canOpenFile);
     const selected = files.find(file => file.role === "preview") ||
       files.find(file => /\.(mp4|m4v|webm|ogv|mov)$/i.test(file.path));
     return selected && filePresent(selected) ? selected : null;
@@ -1142,7 +1159,7 @@
   const trashDirectory = ".mv-dashboard-trash";
   const assetDirectories = ["assets", "storyboard_images", "source_media"];
   const dashboardName = "project_dashboard.html";
-  const canManageAssets = typeof window.showDirectoryPicker === "function" && typeof crypto.randomUUID === "function";
+  const canManageAssets = !lanPreview && typeof window.showDirectoryPicker === "function" && typeof crypto.randomUUID === "function";
   const assetDialog = byId("assetConfirmation");
   const assetFolder = byId("assetFolder");
   const assetReconnect = byId("assetReconnect");
@@ -1891,7 +1908,7 @@
   function assetCover(file) {
     const extension = baseName(file.path).split(".").pop().toUpperCase();
     const fallback = element("span", "asset-cover meta", extension);
-    if (!imagePath(file.path)) return fallback;
+    if (!imagePath(file.path) || !canOpenFile(file)) return fallback;
     const preview = element("button", "asset-cover");
     preview.type = "button";
     preview.setAttribute("aria-label", t.imageOpen + " · " + (file.label || baseName(file.path)));
@@ -1916,6 +1933,8 @@
     if (lifecycle?.label) info.append(element("span", "note", lifecycle.label));
     if (lifecycle?.reason) info.append(element("span", "note", lifecycle.reason));
     if (references?.size && !restore) info.append(element("span", "note", references.size + " " + (references.size === 1 ? t.assetUseOne : t.assetUseCount)));
+    row.append(info);
+    if (lanPreview) return row;
     const action = element("button", "button" + (restore ? "" : " danger"), restore ? t.assetRestore : t.assetDelete);
     action.type = "button";
     action.disabled = !assetRoot || assetBusy;
@@ -1935,12 +1954,15 @@
       actions.append(replace);
     }
     if (restore || lifecycle.recyclable) actions.append(action);
-    row.append(info, actions);
+    row.append(actions);
     return row;
   }
 
   function renderAssets() {
     const library = new Map(scannedAssets);
+    for (const path of Array.isArray(data.lanFiles) && lanPreview ? data.lanFiles : []) {
+      if (isAsset(path)) library.set(pathKey(path), {path});
+    }
     for (const [key, file] of paths) {
       if (isAsset(file.path)) {
         const asset = assetRecords.get(key);
@@ -2004,7 +2026,7 @@
     assetReconnect.disabled = assetBusy;
     assetUpload.hidden = !canManageAssets;
     assetUpload.disabled = !assetRoot || assetBusy;
-    byId("assetAccess").textContent = canManageAssets
+    byId("assetAccess").textContent = lanPreview ? t.lanReadonly : canManageAssets
       ? assetRoot ? t.connectedAssets : savedAssetRoot ? t.assetPermissionNeeded : t.assetConnectHint
       : t.assetUnsupported;
     byId("assetTrash").hidden = !assetRoot || !deletedAssets.length;
@@ -2146,6 +2168,10 @@
   document.documentElement.lang = data.language === "en" ? "en" : "zh-CN";
   document.title = (project.title || t.project) + " · " + t.progress;
   byId("projectTitle").textContent = project.title || t.project;
+  byId("verifyFiles").hidden = lanPreview;
+  byId("assetFilterLabel").parentElement.hidden = lanPreview;
+  byId("lanStatus").hidden = !lanPreview;
+  byId("lanStatus").textContent = t.lanReadonly;
   for (const [id, label] of [
     ["verifyFiles", "verify"], ["nextLabel", "next"], ["stageTitle", "stages"], ["shotsTitle", "shots"],
     ["versionsTitle", "versions"], ["searchLabel", "search"], ["groupLabel", "group"], ["statusLabel", "status"],

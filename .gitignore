@@ -10,6 +10,7 @@ venv/
 /archives/
 /validation/*
 !/validation/test_inspect_media.py
+!/validation/test_share_dashboard.py
 !/validation/check_package.py
 !/validation/fixtures/
 /validation/fixtures/*

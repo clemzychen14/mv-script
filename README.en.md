@@ -85,6 +85,8 @@ In Chrome or Edge, select the project folder under **Assets** and grant permissi
 
 Open images and Markdown documents in the dashboard's viewer. Grant read access to the project folder or the individual Markdown file. Select **Close** or press Escape to return. [Previewing files](mv-script/references/project-dashboard.md#preview-images-and-markdown)
 
+For a phone or computer on the same local network, start a read-only share on the host and send the generated session link. Choose which media and documents to include. Status refreshes from the project record, and stopping the server revokes the link. [LAN sharing](mv-script/references/project-dashboard.md#share-a-read-only-lan-preview)
+
 ## Visual assets
 
 You can start with a clear photograph, an illustration, or partial views and add materials as you go. Once the script is settled, identify the three-view character sheets, separate face close-ups, key props, and scene images the shots will need. Adopt usable references and create the missing images required by the script.

@@ -134,6 +134,8 @@ python3 install_skill.py --host claude
 
 点开图片或 Markdown 文档会在导演台内预览。Markdown 可通过选择项目文件夹或单份文档取得读取权限。看完点「关闭」或按 Esc，即可返回。 [预览说明](mv-script/references/project-dashboard.md#preview-images-and-markdown)
 
+需要在同一局域网的手机或电脑上查看时，可以在项目所在的电脑启动只读共享，选择要开放的素材，把生成的链接发给参与者。看板刷新时会读取当前项目进度，关闭服务后链接失效。 [局域网共享说明](mv-script/references/project-dashboard.md#share-a-read-only-lan-preview)
+
 ## 从参考图片补充角色与背景
 
 不需要一开始就准备精修的 character sheet。清晰的照片、插画、半身图或几张局部参考都可以起步；人物与场景资料也可以稍后补充。
