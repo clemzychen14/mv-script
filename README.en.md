@@ -79,7 +79,9 @@ The skill creates `project_dashboard.html` at the root of each new project and r
 
 The skill refreshes the dashboard after saving deliverables or recording decisions. **Check project files** verifies recorded paths. Approvals follow the project record. To resume, ask “Open this project's director dashboard and show me the next decision.” [Dashboard workflow and template](mv-script/references/project-dashboard.md)
 
-In Chrome or Edge, select the project folder under **Assets** and filter for **Unused old versions**. Retired files without active references can be moved to the project recycle folder and restored to their original paths. [Asset deletion and restore](mv-script/references/project-dashboard.md#delete-and-restore-assets)
+In Chrome or Edge, select the current project folder under **Assets**. Upload new media or replace an asset and update its shot and expanded handoff links. The dashboard saves a new ZIP when it can rebuild the previous export, or flags the archive for rebuilding. Filter for **Unused old versions** to recycle retired media without active references and restore it if needed. [Asset management](mv-script/references/project-dashboard.md#upload-replace-delete-and-restore-assets)
+
+Open images and Markdown documents in the dashboard's viewer. Grant read access to the project folder or the individual Markdown file. Select **Close** or press Escape to return. [Previewing files](mv-script/references/project-dashboard.md#preview-images-and-markdown)
 
 ## Visual assets
 

@@ -18,15 +18,27 @@ Refresh affected records after a saved deliverable or decision. Use the adopted 
 
 Verify the new links against the project folder and use a fresh `project.updatedAt` after saving the changes. If no project files or decisions changed, use the existing snapshot and record any verification that is needed.
 
-## Delete and restore assets
+## Upload, replace, delete, and restore assets
 
 Open the local dashboard in Chrome or Edge and select the folder containing the current dashboard from **Assets**. Grant read and write access to that project folder. The list includes media from `assets/`, `storyboard_images/`, `source_media/`, and project-relative media registered elsewhere in the dashboard. To list additional known assets in the saved snapshot, add an optional top-level `assets` array with the same file records as a stage.
+
+**Upload assets** copies one or more selected media files into `assets/uploads/` and lists them in the dashboard. **Replace** uses a file of the same media type, and shows the paths and recorded shot references it will update. The new version is saved alongside the previous file. The dashboard updates its shot records, recorded project Markdown links, and the relevant Markdown or text files and media copies in the adopted expanded work package.
+
+Set the optional top-level `handoff` to the active expanded package folder, its optional ZIP, and the source-to-package copies, for example `{"folder":"generation_package_v02","archive":"generation_package_v02.zip","copies":[{"source":"assets/characters/C01.png","path":"generation_package_v02/assets/identity.png"}]}`. Use literal project-relative paths. Register derived crops or different assets as separate sources. For an older dashboard, an expanded-package index under `versions.package.files` locates the package and byte-identical copies can be matched from its contents.
+
+When a replacement updates an expanded package that has an adopted ZIP, the dashboard writes and links a new ZIP, retaining the earlier archive. The browser export uses stored ZIP32 entries and excludes superseded package media listed in `handoff.retiredCopies`. If the expanded folder is unavailable or its export exceeds ZIP32 limits, the dashboard marks `handoff.needsRepack`. Rebuild and verify the ZIP from the current links before handoff, update the archive link, and clear the flag.
+
+### Recycle and restore old asset versions
 
 Use the **Unused old versions** filter in **Assets**. Add `lifecycle` to records in the optional top-level `assets` array, using `current`, `reference`, or `retired`. Record a version as retired after confirming it was superseded. Check the current asset index, storyboard, prompt inputs, and handoff before making it eligible for cleanup. Use `retainReason` when a retired draft is still needed, for example as the image input for recreating the current version. The dashboard offers cleanup for retired files with neither a retention reason nor a recorded active stage, shot, version, or handoff reference. A filename or date on its own establishes neither status nor eligibility.
 
 **Recycle old version** checks that the dashboard record is current, then copies the selected file into `.mv-dashboard-trash/`, verifies the copy, and removes it from the original path. **Restore** returns it to the original path if the path is free. Select the project folder again after reopening the dashboard to load current file and recycle status. Browsers without writable folder selection can still view the saved snapshot and run the supported read-only checks.
 
 On the next project update, reconcile missing files with the dashboard, asset index, and affected handoff records. Treat the dashboard's reference list as the references it has recorded. Markdown source records and relative paths outside the dashboard need their own check before updating them.
+
+## Preview images and Markdown
+
+Click an image or Markdown link to preview it in the dashboard. Use **Close** or Escape to return to the stage or shot. Links opened from within a Markdown preview also have a **Previous preview** button. **Open original** opens the file separately. To render local Markdown, the dashboard needs read access through project folder selection or selection of the specific Markdown file. Common headings, tables, lists, links, and fenced code blocks are rendered in place.
 
 ## Overview and stages
 

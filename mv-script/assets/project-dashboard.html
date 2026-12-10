@@ -160,6 +160,17 @@
   .dialog-path { overflow-wrap: anywhere; font-weight: 650; }
   .dialog-actions { margin-top: 14px; justify-content: flex-end; }
   .asset-uses { padding-left: 20px; margin: 6px 0 0; }
+  #imagePreview { width: min(92vw, 1120px); max-width: none; }
+  #imagePreview .bar { align-items: start; }
+  #imagePreview img { display: block; width: 100%; max-height: 74vh; object-fit: contain; }
+  .preview-trigger { display: inline-flex; padding: 0; border: 0; background: none; }
+  .document-view { padding: 3px 0 14px; overflow-wrap: anywhere; }
+  .document-view > * { margin-block: 8px 12px; }
+  .document-view :is(ul, ol) { padding-left: 23px; }
+  .document-view blockquote { margin-inline: 0; padding-left: 12px; border-left: 3px solid var(--line); }
+  .document-view pre { padding: 10px; background: var(--page); border-radius: 4px; overflow: auto; }
+  .document-view table { min-width: 0; }
+  #imagePreview .document-view img { width: auto; max-width: 100%; max-height: 48vh; }
   dialog {
     max-width: min(90vw, 540px); max-height: 90vh; padding: 16px; overflow: auto;
     color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
@@ -231,7 +242,10 @@
         <header class="section-head">
           <div class="bar">
             <h2 id="assetsTitle"></h2>
-            <button type="button" class="button" id="assetFolder"></button>
+            <div class="actions">
+              <button type="button" class="button" id="assetUpload"></button>
+              <button type="button" class="button" id="assetFolder"></button>
+            </div>
           </div>
           <p class="meta" id="assetAccess"></p>
           <p class="meta" id="assetNotice" role="status"></p>
@@ -241,6 +255,8 @@
           <label><span id="assetFilterLabel"></span><select id="assetFilterMode"></select></label>
         </div>
         <div class="asset-body">
+          <input type="file" id="assetUploadPicker" multiple hidden>
+          <input type="file" id="assetReplacePicker" hidden>
           <p class="meta" id="assetEmpty" hidden></p>
           <div class="asset-list" id="assetList"></div>
           <details class="asset-trash" id="assetTrash" hidden>
@@ -251,6 +267,7 @@
       </section>
       <section class="surface" id="versions" aria-labelledby="versionsTitle">
         <header class="section-head"><h2 id="versionsTitle"></h2></header>
+        <p class="empty warning" id="packageWarning" hidden></p>
         <p class="empty" id="versionEmpty" hidden></p>
         <div class="version-grid" id="versionGrid" hidden></div>
         <div class="preview" id="preview" hidden>
@@ -266,6 +283,22 @@
       <form method="dialog"><button class="button" id="closeVerification" autofocus></button></form>
     </div>
     <div id="verificationBody"></div>
+  </dialog>
+  <dialog id="imagePreview" aria-labelledby="imageTitle">
+    <div class="bar">
+      <h2 class="dialog-path" id="imageTitle"></h2>
+      <div class="actions">
+        <button type="button" class="button" id="previewBack" hidden></button>
+        <a class="button" id="openOriginal" target="_blank" rel="noopener"></a>
+        <form method="dialog"><button class="button" id="closePreview" autofocus></button></form>
+      </div>
+    </div>
+    <p id="imageError" class="meta" hidden></p>
+    <img id="previewImage" alt="" hidden>
+    <div id="documentView" class="document-view" hidden></div>
+    <button class="button" id="selectPreviewFolder" type="button" hidden></button>
+    <input id="previewFilePicker" type="file" accept=".md,.markdown" hidden>
+    <button class="button" id="selectPreviewFile" type="button" hidden></button>
   </dialog>
   <dialog id="assetConfirmation" aria-labelledby="assetDialogTitle" aria-describedby="assetMessage">
     <h2 id="assetDialogTitle"></h2>
@@ -330,7 +363,17 @@
       assetChanged: "素材在操作期间发生了变化，请检查原文件和回收目录。",
       assetCollision: "原路径已有同名文件，请先处理同名文件再恢复。",
       assetCopyError: "副本未通过核对，原文件已保留。",
-      assetCopyBusy: "正在核对并转移文件…"
+      assetCopyBusy: "正在核对并转移文件…",
+      uploadAssets: "上传资产", uploadDone: "已上传", replaceAsset: "替换",
+      replaceTitle: "替换此素材？", replaceWith: "新素材", replaceDone: "已替换",
+      replaceHint: "替换会保存新版素材，并更新镜头和正在使用的工作包引用。旧版素材保留。",
+      replaceAffected: "将同步的文件", replaceBadType: "请选择同类的受支持素材。",
+      replaceReview: "工作包 ZIP 仍是导出时的版本。请使用已更新的展开目录，或重新打包后再交接。",
+      replaceFailed: "替换未完成。旧版文件仍可用，请重新连接项目后检查受影响的链接。",
+      imageOpen: "预览图片", original: "打开原文件", imageError: "无法预览这张图片，可尝试打开原文件。",
+      previewBack: "返回上一个预览", markdownSelect: "选取此 Markdown 文件",
+      markdownHint: "给导演台读取权限后，就能在这里看排版版。可选择项目文件夹，也可以只选这份文档。",
+      markdownWrongFile: "请选择预览标题所对应的 Markdown 文件。"
     },
     en: {
       project: "MV project", progress: "Production progress", verify: "Check project files", close: "Close",
@@ -373,7 +416,17 @@
       assetChanged: "The asset changed during the operation. Check its original location and the recycle folder.",
       assetCollision: "A file already occupies the original path. Resolve the collision before restoring.",
       assetCopyError: "The copy could not be verified. The original was kept.",
-      assetCopyBusy: "Verifying and transferring the file…"
+      assetCopyBusy: "Verifying and transferring the file…",
+      uploadAssets: "Upload assets", uploadDone: "Uploaded", replaceAsset: "Replace",
+      replaceTitle: "Replace this asset?", replaceWith: "New asset", replaceDone: "Replaced",
+      replaceHint: "Save a new version and update the shot and active handoff references. The previous version is kept.",
+      replaceAffected: "Files to update", replaceBadType: "Choose a supported asset of the same media type.",
+      replaceReview: "The ZIP still contains the previous export. Use the updated expanded package or rebuild the ZIP before handoff.",
+      replaceFailed: "Replacement was interrupted. The previous files are still available. Reconnect to the project and check the affected links.",
+      imageOpen: "Preview image", original: "Open original", imageError: "This image cannot be previewed here. Try opening the original file.",
+      previewBack: "Previous preview", markdownSelect: "Select this Markdown file",
+      markdownHint: "Grant read access to view the formatted document. Select the project folder or just this document.",
+      markdownWrongFile: "Choose the Markdown file named in this preview."
     }
   };
 
@@ -389,19 +442,21 @@
   const projectData = readData();
   const data = projectData.value;
   const t = data.language === "en" ? translations.en : translations.zh;
-  const project = data.project;
-  const stages = records(data.stages);
-  const versions = data.versions || {};
-  const next = data.nextAction || {};
-  const shots = records(data.shots).filter(shot => typeof shot.id === "string" && shot.id).map((shot, index) => {
-    const tasks = records(shot.tasks).filter(task => typeof task.id === "string" && task.id);
-    const entries = new Map(shotFields.map(field => [field, {...shot[field], title: t[field]}]));
-    for (const task of tasks) {
-      if (!entries.has(task.id)) entries.set(task.id, task);
-    }
-    const group = shot.group || shot.scene || "";
-    return {...shot, index, group, entries};
-  });
+  let project = data.project;
+  let stages = records(data.stages);
+  let versions = data.versions || {};
+  let next = data.nextAction || {};
+  let shots = shotRecords();
+
+  function shotRecords() {
+    return records(data.shots).filter(shot => typeof shot.id === "string" && shot.id).map((shot, index) => {
+      const entries = new Map(shotFields.map(field => [field, {...shot[field], title: t[field]}]));
+      for (const task of records(shot.tasks)) {
+        if (typeof task.id === "string" && task.id && !entries.has(task.id)) entries.set(task.id, task);
+      }
+      return {...shot, index, group: shot.group || shot.scene || "", entries};
+    });
+  }
 
   let checkedFiles = null;
   let pendingCue = null;
@@ -431,8 +486,189 @@
     return path.split("/").every(part => part && part !== "." && part !== "..");
   }
 
+  function encodePath(path) {
+    return path.split("/").map(part => encodeURIComponent(part)
+      .replace(/[!'()*]/g, char => "%" + char.charCodeAt(0).toString(16).toUpperCase())).join("/");
+  }
+
   function fileUrl(file) {
-    return "./" + file.path.split("/").map(encodeURIComponent).join("/");
+    return "./" + encodePath(file.path);
+  }
+
+  function imagePath(path) {
+    return /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(path);
+  }
+
+  const markdownPath = path => /\.m(?:d|arkdown)$/i.test(path);
+  const previewFiles = new Map();
+  const previewHistory = [];
+  let activePreview = null;
+
+  function showFilePreview(file, followingLink = false) {
+    const dialog = byId("imagePreview");
+    if (followingLink && activePreview) previewHistory.push(activePreview);
+    activePreview = file;
+    const title = file.label || file.path.split("/").pop();
+    byId("imageTitle").textContent = title;
+    byId("openOriginal").href = fileUrl(file);
+    byId("previewBack").hidden = !previewHistory.length;
+    byId("imageError").hidden = true;
+    byId("imageError").textContent = t.imageError;
+    const image = byId("previewImage");
+    image.alt = title;
+    image.hidden = !imagePath(file.path);
+    const view = byId("documentView");
+    view.hidden = true;
+    view.replaceChildren();
+    byId("selectPreviewFolder").hidden = true;
+    byId("selectPreviewFile").hidden = true;
+    if (image.hidden) {
+      image.removeAttribute("src");
+      loadMarkdown(file);
+    } else image.src = fileUrl(file);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  async function loadMarkdown(file, selected) {
+    try {
+      const source = selected || (assetRoot
+        ? await getProjectFile(assetRoot, file.path)
+        : previewFiles.get(pathKey(file.path)));
+      if (!source) throw new Error();
+      const text = await source.text();
+      if (activePreview !== file) return;
+      const view = byId("documentView");
+      view.replaceChildren(renderMarkdown(text, file.path));
+      view.hidden = false;
+      byId("imageError").hidden = true;
+      byId("selectPreviewFolder").hidden = true;
+      byId("selectPreviewFile").hidden = true;
+    } catch {
+      if (activePreview !== file) return;
+      byId("imageError").textContent = t.markdownHint;
+      byId("imageError").hidden = false;
+      byId("selectPreviewFolder").hidden = !("webkitdirectory" in byId("folderPicker"));
+      byId("selectPreviewFile").hidden = false;
+    }
+  }
+
+  function appendMarkdownInline(container, text, documentPath) {
+    const tokens = /(!?)\[([^\]\n]+)\]\((<[^>\n]+>|(?:\\.|[^\s()]|\([^()\r\n]*\))+)(?:\s+["'][^"']*["'])?\)|(\x60[^\x60\n]+\x60|\*\*[^*\n]+\*\*|\*[^*\n]+\*|~~[^~\n]+~~)/g;
+    let end = 0;
+    for (const match of text.matchAll(tokens)) {
+      container.append(text.slice(end, match.index));
+      end = match.index + match[0].length;
+      const [, image, label, raw, styled] = match;
+      if (styled) {
+        const marker = styled.startsWith("**") || styled.startsWith("~~") ? 2 : 1;
+        const tag = styled.startsWith("\x60") ? "code" : styled.startsWith("**") ? "strong" : styled.startsWith("~~") ? "s" : "em";
+        container.append(element(tag, "", styled.slice(marker, -marker)));
+        continue;
+      }
+      const [path, suffix] = linkParts(raw);
+      if (/^https?:\/\//i.test(path)) {
+        const link = element("a", "", label);
+        link.href = path + suffix;
+        link.target = "_blank";
+        link.rel = "noopener";
+        container.append(link);
+        continue;
+      }
+      let resolved;
+      try {
+        resolved = resolveReference(parentPath(documentPath), decodeURIComponent(path.replace(/\\([() ])/g, "$1")));
+      } catch {
+        resolved = "";
+      }
+      if (!safePath(resolved)) {
+        container.append(label);
+        continue;
+      }
+      const file = {path: resolved, label};
+      const link = element("a", "", image ? "" : label);
+      link.href = fileUrl(file) + suffix;
+      if (image && imagePath(resolved)) {
+        const preview = element("img");
+        preview.alt = label;
+        preview.src = link.href;
+        preview.loading = "lazy";
+        link.append(preview);
+      }
+      if (imagePath(resolved) || markdownPath(resolved)) link.addEventListener("click", event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        showFilePreview(file, true);
+      });
+      container.append(link);
+    }
+    container.append(text.slice(end));
+  }
+
+  function renderMarkdown(text, path) {
+    const fragment = document.createDocumentFragment();
+    const lines = text.replace(/\r\n?/g, "\n").split("\n");
+    const cells = line => line.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, "|"));
+    const listMarker = /^ {0,3}([-+*]|\d+[.)])\s+(.*)$/;
+    const inline = (tag, line) => {
+      const node = element(tag);
+      appendMarkdownInline(node, line, path);
+      return node;
+    };
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i++];
+      if (!line.trim()) continue;
+      const fence = line.match(/^ {0,3}(\x60{3,}|~{3,})/);
+      const heading = line.match(/^ {0,3}(#{1,6})\s+(.+)$/);
+      const marker = line.match(listMarker);
+      const delimiter = lines[i] && cells(lines[i]).every(cell => /^:?-{3,}:?$/.test(cell));
+      if (fence) {
+        const block = [];
+        while (i < lines.length && !lines[i].trimStart().startsWith(fence[1])) block.push(lines[i++]);
+        i++;
+        const pre = element("pre");
+        pre.append(element("code", "", block.join("\n")));
+        fragment.append(pre);
+      } else if (heading) {
+        fragment.append(inline("h" + heading[1].length, heading[2].replace(/\s+#+\s*$/, "")));
+      } else if (line.includes("|") && delimiter) {
+        const table = element("table");
+        const head = element("thead");
+        const header = element("tr");
+        const headings = cells(line);
+        header.append(...headings.map(cell => inline("th", cell)));
+        head.append(header);
+        i++;
+        const body = element("tbody");
+        while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+          const row = element("tr");
+          row.append(...cells(lines[i++]).map(cell => inline("td", cell)));
+          body.append(row);
+        }
+        table.append(head, body);
+        const scroll = element("div", "table-scroll");
+        scroll.append(table);
+        fragment.append(scroll);
+      } else if (marker) {
+        const ordered = /^\d/.test(marker[1]);
+        const list = element(ordered ? "ol" : "ul");
+        list.append(inline("li", marker[2]));
+        for (let next = lines[i]?.match(listMarker); next && /^\d/.test(next[1]) === ordered; next = lines[++i]?.match(listMarker)) {
+          list.append(inline("li", next[2]));
+        }
+        fragment.append(list);
+      } else if (/^ {0,3}>/.test(line)) {
+        fragment.append(inline("blockquote", line.replace(/^ {0,3}>\s?/, "")));
+      } else if (/^ {0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+        fragment.append(element("hr"));
+      } else {
+        const paragraph = [line];
+        while (i < lines.length && lines[i].trim() && !/^(?:#+\s|>| {0,3}(?:\x60{3,}|~{3,}))/.test(lines[i]) &&
+               !listMarker.test(lines[i]) && !lines[i].includes("|")) paragraph.push(lines[i++]);
+        fragment.append(inline("p", paragraph.join(" ")));
+      }
+    }
+    return fragment;
   }
 
   function fileEntries(entry) {
@@ -492,7 +728,14 @@
       element("span", "file-state", present ? t.present + " ↗" : t.absent));
     row.dataset.present = String(present);
     row.title = file.path;
-    if (present) row.href = fileUrl(file);
+    if (present) {
+      row.href = fileUrl(file);
+      if (imagePath(file.path) || markdownPath(file.path)) row.addEventListener("click", event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        showFilePreview(file);
+      });
+    }
     return row;
   }
 
@@ -613,14 +856,19 @@
   function thumbnail(shot) {
     const preview = safePath(shot.thumbnail) ? {path: shot.thumbnail} : null;
     const candidates = [preview, ...fileEntries(shot.entries.get("storyboard"))];
-    const image = candidates.find(file => file && /\.(avif|gif|jpe?g|png|webp)$/i.test(file.path) && filePresent(file));
+    const image = candidates.find(file => file && imagePath(file.path) && filePresent(file));
     if (!image) return null;
     const thumb = element("img", "thumb");
     thumb.alt = "";
     thumb.loading = "lazy";
-    thumb.addEventListener("error", () => thumb.remove(), {once: true});
+    const button = element("button", "preview-trigger");
+    button.type = "button";
+    button.setAttribute("aria-label", t.imageOpen + " · " + shot.id);
+    button.addEventListener("click", () => showFilePreview(image));
+    thumb.addEventListener("error", () => button.remove(), {once: true});
     thumb.src = fileUrl(image);
-    return thumb;
+    button.append(thumb);
+    return button;
   }
 
   function previewFile() {
@@ -779,6 +1027,7 @@
   }
 
   function renderVersions() {
+    byId("packageWarning").hidden = !data.handoff?.needsRepack;
     const grid = byId("versionGrid");
     grid.replaceChildren();
     for (const key of versionFields) {
@@ -825,17 +1074,22 @@
       }
     }
   }
-  for (const stage of stages) registerFiles(fileEntries(stage), stage.title || stage.id);
-  registerFiles(fileEntries(next), t.next);
-  registerFiles(fileEntries({files: data.assets}));
-  for (const key of versionFields) registerFiles(fileEntries(versions[key]), t.versions + " · " + t[key]);
-  for (const shot of shots) {
-    for (const [id, entry] of shot.entries) registerFiles(fileEntries(entry), shot.id + " · " + (entry.title || id));
-    if (safePath(shot.thumbnail)) {
-      const file = paths.get(pathKey(shot.thumbnail)) || {path: shot.thumbnail};
-      registerFiles([file], shot.id + " · " + t.storyboard);
+  function indexProjectFiles() {
+    paths.clear();
+    assetReferences.clear();
+    for (const stage of stages) registerFiles(fileEntries(stage), stage.title || stage.id);
+    registerFiles(fileEntries(next), t.next);
+    registerFiles(fileEntries({files: data.assets}));
+    for (const key of versionFields) registerFiles(fileEntries(versions[key]), t.versions + " · " + t[key]);
+    for (const shot of shots) {
+      for (const [id, entry] of shot.entries) registerFiles(fileEntries(entry), shot.id + " · " + (entry.title || id));
+      if (safePath(shot.thumbnail)) {
+        const file = paths.get(pathKey(shot.thumbnail)) || {path: shot.thumbnail};
+        registerFiles([file], shot.id + " · " + t.storyboard);
+      }
     }
   }
+  indexProjectFiles();
 
   const trashDirectory = ".mv-dashboard-trash";
   const assetDirectories = ["assets", "storyboard_images", "source_media"];
@@ -843,6 +1097,8 @@
   const canManageAssets = typeof window.showDirectoryPicker === "function" && typeof crypto.randomUUID === "function";
   const assetDialog = byId("assetConfirmation");
   const assetFolder = byId("assetFolder");
+  const assetUpload = byId("assetUpload");
+  const replacePicker = byId("assetReplacePicker");
   const assetStorageKey = "mv-dashboard-assets:" + window.location.pathname;
   const rememberedAssets = readAssetChanges();
   let assetRoot = null;
@@ -850,11 +1106,18 @@
   let deletedAssets = [];
   let assetAction = null;
   let assetBusy = false;
+  let replacementTarget = null;
 
-  function isAsset(path) {
-    return safePath(path) && !path.startsWith(trashDirectory + "/") &&
-      /\.(avif|bmp|exr|gif|heic|jpe?g|png|psd|svg|tiff?|webp|aac|aiff?|flac|m4a|mp3|ogg|opus|wav|avi|m4v|mkv|mov|mp4|mpeg|mpg|ogv|webm|blend|fbx|glb|gltf|obj|usd[acz]?)$/i.test(path);
+  function assetKind(path) {
+    if (!safePath(path) || path.startsWith(trashDirectory + "/")) return "";
+    if (/\.(avif|bmp|exr|gif|heic|jpe?g|png|psd|svg|tiff?|webp)$/i.test(path)) return "image";
+    if (/\.(aac|aiff?|flac|m4a|mp3|ogg|opus|wav)$/i.test(path)) return "audio";
+    if (/\.(avi|m4v|mkv|mov|mp4|mpeg|mpg|ogv|webm)$/i.test(path)) return "video";
+    if (/\.(blend|fbx|glb|gltf|obj|usd[acz]?)$/i.test(path)) return "model";
+    return "";
   }
+
+  const isAsset = path => Boolean(assetKind(path));
 
   function readAssetChanges() {
     try {
@@ -933,6 +1196,7 @@
     if (savedData?.[1].replace(/\r\n?/g, "\n").trim() !== byId("project-data").textContent.trim()) {
       throw new Error(t.assetCurrentFolder);
     }
+    return contents;
   }
 
   function assetLifecycle(path) {
@@ -1066,6 +1330,344 @@
     await trash.removeEntry(item.id);
   }
 
+  const baseName = path => path.split("/").pop();
+  const parentPath = path => path.split("/").slice(0, -1).join("/");
+
+  async function getProjectFile(root, path) {
+    const {directory, name} = await fileParent(root, path);
+    return (await directory.getFileHandle(name)).getFile();
+  }
+
+  async function fileExistsAt(root, path) {
+    let parent;
+    try {
+      parent = await fileParent(root, path);
+    } catch (error) {
+      if (error.name === "NotFoundError") return false;
+      throw error;
+    }
+    try {
+      await parent.directory.getFileHandle(parent.name);
+      return true;
+    } catch (error) {
+      if (error.name === "TypeMismatchError") return true;
+      if (error.name === "NotFoundError") return false;
+      throw error;
+    }
+  }
+
+  async function availablePath(folder, name, reserved) {
+    const dot = name.lastIndexOf(".");
+    for (let version = 1; ; version++) {
+      const file = version === 1 ? name : name.slice(0, dot) + "_v" + String(version).padStart(2, "0") + name.slice(dot);
+      const path = folder ? folder + "/" + file : file;
+      const key = pathKey(path).toLowerCase();
+      if (!reserved.has(key) && !await fileExistsAt(assetRoot, path)) {
+        reserved.add(key);
+        return path;
+      }
+    }
+  }
+
+  async function inspectPackage() {
+    const packageFiles = fileEntries(versions.package);
+    const index = packageFiles.find(file => /\/(index|readme|media-index|音画素材索引)\.md$/i.test(file.path));
+    const config = data.handoff || {};
+    const folder = config.folder || (index ? parentPath(index.path) : "");
+    const catalog = [];
+    if (safePath(folder) && folder !== trashDirectory && !folder.startsWith(trashDirectory + "/")) {
+      const walk = async (directory, path) => {
+        for await (const [name, handle] of directory.entries()) {
+          const child = path + "/" + name;
+          if (name.startsWith(".") || !safePath(child)) continue;
+          if (handle.kind === "directory") await walk(handle, child);
+          else if (!(path === folder && /\.zip$/i.test(name))) catalog.push(child);
+        }
+      };
+      try {
+        const {directory, name} = await fileParent(assetRoot, folder);
+        await walk(await directory.getDirectoryHandle(name), folder);
+      } catch (error) {
+        if (error.name !== "NotFoundError") throw error;
+      }
+    }
+    const archive = config.archive || packageFiles.find(file => /\.zip$/i.test(file.path))?.path;
+    const copies = records(config.copies).filter(item =>
+      isAsset(item.source) && isAsset(item.path) && folder && item.path.startsWith(folder + "/"));
+    return {folder, archive, copies, catalog};
+  }
+
+  function resolveReference(folder, path) {
+    if (!path || path.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(path)) return "";
+    const parts = folder ? folder.split("/") : [];
+    for (const piece of path.split("/")) {
+      if (!piece || piece === ".") continue;
+      if (piece === "..") {
+        if (!parts.length) return "";
+        parts.pop();
+      } else parts.push(piece);
+    }
+    return parts.join("/");
+  }
+
+  function relativeReference(folder, target) {
+    const from = folder ? folder.split("/") : [];
+    const to = target.split("/");
+    while (from.length && from[0] === to[0]) {
+      from.shift();
+      to.shift();
+    }
+    return [...from.map(() => ".."), ...to].join("/");
+  }
+
+  function linkParts(raw) {
+    const path = raw.startsWith("<") && raw.endsWith(">") ? raw.slice(1, -1) : raw;
+    const index = path.search(/[?#]/);
+    return index < 0 ? [path, ""] : [path.slice(0, index), path.slice(index)];
+  }
+
+  function rewriteAssetLinks(text, documentPath, renames, packageFolder) {
+    const folder = parentPath(documentPath);
+    const retarget = (raw, inlineCode = false) => {
+      const [path, suffix] = linkParts(raw);
+      let decoded;
+      try {
+        decoded = decodeURIComponent(path.replace(/\\([() ])/g, "$1"));
+      } catch {
+        return raw;
+      }
+      const roots = inlineCode ? [...new Set([folder, packageFolder, ""])] : [folder];
+      for (const root of roots) {
+        const target = renames.get(pathKey(resolveReference(root, decoded)));
+        if (!target) continue;
+        const relative = relativeReference(root, target);
+        if (inlineCode) return relative + suffix;
+        if (raw.startsWith("<")) return "<" + relative + suffix + ">";
+        return encodePath(relative) + suffix;
+      }
+      return raw;
+    };
+    return text
+      .replace(/(\]\(\s*)(<[^>\r\n]+>|(?:\\.|[^\s()]|\([^()\r\n]*\))+)(?=\s*(?:["'][^"'\r\n]*["']\s*)?\))/g,
+        (_, prefix, path) => prefix + retarget(path))
+      .replace(/(^[ \t]{0,3}\[[^\]\r\n]+\]:[ \t]*)(<[^>\r\n]+>|[^ \t\r\n]+)/gm,
+        (_, prefix, path) => prefix + retarget(path))
+      .replace(/\x60([^\x60\r\n]+)\x60/g, (_, path) => "\x60" + retarget(path, true) + "\x60");
+  }
+
+  function retargetProject(value, renames) {
+    if (!value || typeof value !== "object") return;
+    for (const [key, child] of Object.entries(value)) {
+      if (["path", "thumbnail", "source"].includes(key) && typeof child === "string") {
+        const target = renames.get(pathKey(child));
+        if (target) {
+          value[key] = target;
+          if (key === "path" && value.label === baseName(child)) value.label = baseName(target);
+        }
+      } else retargetProject(child, renames);
+    }
+  }
+
+  async function buildReplacement(selected, upload) {
+    const handoff = await inspectPackage();
+    let source = handoff.copies.find(copy => pathKey(copy.path) === pathKey(selected.path))?.source || selected.path;
+    if (handoff.folder && source === selected.path && selected.path.startsWith(handoff.folder + "/")) {
+      const candidates = new Map([...scannedAssets, ...paths]);
+      const copy = await getProjectFile(assetRoot, selected.path);
+      const matches = [];
+      for (const file of candidates.values()) {
+        if (file.path.startsWith(handoff.folder + "/") || assetKind(file.path) !== assetKind(selected.path)) continue;
+        if (filePresent(file) && await sameContents(copy, await getProjectFile(assetRoot, file.path))) matches.push(file.path);
+      }
+      if (matches.length === 1) source = matches[0];
+    }
+    const targets = new Set([source, selected.path]);
+    for (const copy of handoff.copies) if (pathKey(copy.source) === pathKey(source)) targets.add(copy.path);
+    const original = await getProjectFile(assetRoot, source);
+    for (const path of handoff.catalog) {
+      if (assetKind(path) === assetKind(source) && await sameContents(original, await getProjectFile(assetRoot, path))) targets.add(path);
+    }
+    const reserved = new Set();
+    const renames = new Map();
+    const files = [];
+    for (const path of targets) {
+      const target = await availablePath(parentPath(path), upload.name, reserved);
+      renames.set(pathKey(path), target);
+      files.push({path: target, contents: upload});
+    }
+    const documents = [];
+    const possible = new Set(["assets/index.md", "mv_storyboard.md", "video_prompts/index.md", ...handoff.catalog]);
+    for (const file of paths.values()) possible.add(file.path);
+    const packageRenames = new Map(renames);
+    let packagePath = files.find(file => handoff.folder && file.path.startsWith(handoff.folder + "/"))?.path;
+    for (const path of possible) {
+      if (!/\.(md|txt)$/i.test(path) || !await hasFile(assetRoot, path)) continue;
+      const before = await (await getProjectFile(assetRoot, path)).text();
+      const inPackage = handoff.folder && path.startsWith(handoff.folder + "/");
+      if (inPackage && !packagePath && rewriteAssetLinks(before, path, renames, handoff.folder) !== before) {
+        packagePath = await availablePath(handoff.folder + "/assets", upload.name, reserved);
+        files.push({path: packagePath, contents: upload});
+      }
+      if (inPackage && packagePath) packageRenames.set(pathKey(source), packagePath);
+      const after = rewriteAssetLinks(before, path, inPackage ? packageRenames : renames, handoff.folder);
+      if (after !== before) documents.push({path, before, after});
+    }
+    const candidate = structuredClone(data);
+    if (handoff.folder) {
+      const knownCopies = new Map(handoff.copies.map(item => [pathKey(item.path), item]));
+      for (const path of targets) {
+        if (path !== source && path.startsWith(handoff.folder + "/")) knownCopies.set(pathKey(path), {source, path});
+      }
+      candidate.handoff = {...candidate.handoff, folder: handoff.folder, copies: [...knownCopies.values()]};
+    }
+    const retired = [...targets].filter(path => handoff.folder && path.startsWith(handoff.folder + "/"));
+    if (retired.length) {
+      const earlier = Array.isArray(candidate.handoff.retiredCopies) ? candidate.handoff.retiredCopies : [];
+      candidate.handoff.retiredCopies = [...new Set([...earlier, ...retired])];
+    }
+    if (handoff.archive) {
+      candidate.handoff = {...candidate.handoff, archive: handoff.archive, needsRepack: true};
+    }
+    retargetProject(candidate, renames);
+    const replacementPaths = new Set(renames.values());
+    for (const file of records(candidate.assets)) {
+      if (replacementPaths.has(file.path) && file.lifecycle === "retired") {
+        delete file.lifecycle;
+        delete file.retainReason;
+      }
+    }
+    const path = renames.get(pathKey(source));
+    if (!Array.isArray(candidate.assets)) candidate.assets = [];
+    if (!candidate.assets.some(file => file?.path === path)) candidate.assets.push({path});
+    if (packagePath && !candidate.handoff.copies.some(copy => copy.path === packagePath)) {
+      candidate.handoff.copies.push({source: path, path: packagePath});
+    }
+    const archive = packagePath && handoff.catalog.length && safePath(handoff.archive) && /\.zip$/i.test(handoff.archive)
+      ? {path: await availablePath(parentPath(handoff.archive), baseName(handoff.archive), reserved), handoff}
+      : null;
+    return {files, documents, candidate, targets, path, archive};
+  }
+
+  const crcTable = Uint32Array.from({length: 256}, (_, value) => {
+    for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0);
+    return value;
+  });
+
+  async function crc32(blob) {
+    let crc = 0xffffffff;
+    for await (const chunk of blob.stream()) {
+      for (const byte of chunk) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  async function zipPackage(plan) {
+    const {folder, catalog} = plan.archive.handoff;
+    const replaced = new Set(plan.candidate.handoff.retiredCopies || []);
+    const rewritten = new Map(plan.documents.map(file => [file.path, new Blob([file.after])]));
+    const members = new Map();
+    for (const path of catalog) {
+      if (!replaced.has(path)) members.set(path, rewritten.get(path) || await getProjectFile(assetRoot, path));
+    }
+    for (const file of plan.files) if (file.path.startsWith(folder + "/")) members.set(file.path, file.contents);
+    // A portable ZIP32 archive with stored UTF-8 entries. Media is usually compressed already.
+    const limit = 0xffffffff;
+    if (members.size >= 0xffff) return null;
+    let offset = 0;
+    let directorySize = 0;
+    const files = [];
+    const directory = [];
+    for (const [path, contents] of members) {
+      const name = new TextEncoder().encode(baseName(folder) + "/" + path.slice(folder.length + 1));
+      if (name.length > 0xffff || offset + contents.size + 30 + name.length >= limit) return null;
+      const crc = await crc32(contents);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true);
+      local.setUint16(12, 33, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, contents.size, true);
+      local.setUint32(22, contents.size, true);
+      local.setUint16(26, name.length, true);
+      const central = new DataView(new ArrayBuffer(46));
+      central.setUint32(0, 0x02014b50, true);
+      central.setUint16(4, 20, true);
+      central.setUint16(6, 20, true);
+      new Uint8Array(central.buffer).set(new Uint8Array(local.buffer, 6, 24), 8);
+      central.setUint32(42, offset, true);
+      files.push(local.buffer, name, contents);
+      directory.push(central.buffer, name);
+      offset += local.byteLength + name.length + contents.size;
+      directorySize += central.byteLength + name.length;
+    }
+    const footer = new DataView(new ArrayBuffer(22));
+    if (offset + directorySize + footer.byteLength >= limit) return null;
+    footer.setUint32(0, 0x06054b50, true);
+    footer.setUint16(8, members.size, true);
+    footer.setUint16(10, members.size, true);
+    footer.setUint32(12, directorySize, true);
+    footer.setUint32(16, offset, true);
+    return new Blob([...files, ...directory, footer.buffer], {type: "application/zip"});
+  }
+
+  async function applyMediaPlan(plan) {
+    const before = await checkDashboardSnapshot(assetRoot);
+    const block = /(<script type="application\/json" id="project-data">)([\s\S]*?)(<\/script>)/;
+    const writes = [...plan.files];
+    if (plan.archive) {
+      const contents = await zipPackage(plan);
+      if (contents) {
+        const {path, handoff} = plan.archive;
+        writes.push({path, contents});
+        retargetProject(plan.candidate, new Map([[pathKey(handoff.archive), path]]));
+        Object.assign(plan.candidate.handoff, {archive: path, needsRepack: false});
+      }
+    }
+    plan.candidate.project.updatedAt = new Date().toISOString();
+    const snapshot = "\n" + JSON.stringify(plan.candidate, null, 2).replace(/</g, "\\u003c") + "\n";
+    const after = before.replace(block, (_, opening, contents, closing) => opening + snapshot + closing);
+    const changes = [...plan.documents, {path: dashboardName, before, after}];
+    const written = [];
+    try {
+      for (const file of writes) {
+        if (await fileExistsAt(assetRoot, file.path)) throw new Error(t.assetCollision);
+        const {directory, name} = await fileParent(assetRoot, file.path, true);
+        const target = await directory.getFileHandle(name, {create: true});
+        if ((await target.getFile()).size) throw new Error(t.assetCollision);
+        await writeVerified(file.contents, target);
+        checkedFiles.add(pathKey(file.path));
+        if (isAsset(file.path)) scannedAssets.set(pathKey(file.path), {path: file.path});
+      }
+      for (const change of changes) {
+        const {directory, name} = await fileParent(assetRoot, change.path);
+        const target = await directory.getFileHandle(name);
+        if (await (await target.getFile()).text() !== change.before) throw new Error(t.assetChanged);
+        written.push({target, ...change});
+        await writeVerified(new Blob([change.after]), target);
+      }
+    } catch (error) {
+      for (const change of written.reverse()) {
+        try {
+          if (await (await change.target.getFile()).text() === change.after) {
+            await writeVerified(new Blob([change.before]), change.target);
+          }
+        } catch {
+          // Keep both sets of media paths available if rollback is interrupted.
+        }
+      }
+      throw error;
+    }
+    Object.assign(data, plan.candidate);
+    ({project} = data);
+    stages = records(data.stages);
+    versions = data.versions || {};
+    next = data.nextAction || {};
+    shots = shotRecords();
+    byId("project-data").textContent = snapshot;
+    indexProjectFiles();
+  }
+
   function openAssetDialog(file, restore) {
     if (!restore && !assetLifecycle(file.path).recyclable) return;
     assetAction = {file, restore};
@@ -1077,6 +1679,74 @@
     confirm.textContent = restore ? t.assetRestore : t.assetDelete;
     confirm.classList.toggle("danger", !restore);
     assetDialog.showModal();
+  }
+
+  async function prepareReplacement(file, upload) {
+    if (!upload.name || upload.name !== baseName(upload.name) || assetKind(upload.name) !== assetKind(file.path)) {
+      byId("assetNotice").textContent = t.replaceBadType;
+      return;
+    }
+    assetBusy = true;
+    renderAssets();
+    try {
+      const plan = await buildReplacement(file, upload);
+      assetAction = {file, plan};
+      byId("assetDialogTitle").textContent = t.replaceTitle;
+      byId("assetPath").textContent = file.path + " → " + plan.path;
+      byId("assetMessage").textContent = t.replaceHint;
+      const uses = byId("assetUses");
+      const references = new Set([dashboardName, ...plan.documents.map(doc => doc.path)]);
+      for (const path of plan.targets) {
+        for (const ref of assetReferences.get(pathKey(path)) || []) references.add(ref);
+      }
+      for (const file of plan.files) references.add(file.path);
+      if (plan.archive) references.add(plan.archive.path);
+      const list = element("ul", "asset-uses");
+      for (const ref of references) list.append(element("li", "", ref));
+      uses.replaceChildren(element("p", "meta", t.replaceAffected), list);
+      const confirm = byId("assetConfirm");
+      confirm.textContent = t.replaceAsset;
+      confirm.classList.remove("danger");
+      assetDialog.showModal();
+    } catch {
+      byId("assetNotice").textContent = t.replaceFailed;
+    } finally {
+      assetBusy = false;
+      renderAssets();
+    }
+  }
+
+  async function uploadAssets(files) {
+    if (!assetRoot || assetBusy || !files.length) return;
+    if (files.some(file => !isAsset(file.name) || baseName(file.name) !== file.name)) {
+      byId("assetNotice").textContent = t.replaceBadType;
+      return;
+    }
+    assetBusy = true;
+    byId("assetNotice").textContent = t.assetCopyBusy;
+    renderAssets();
+    try {
+      const apply = async () => {
+        const reserved = new Set();
+        const candidate = structuredClone(data);
+        if (!Array.isArray(candidate.assets)) candidate.assets = [];
+        const additions = [];
+        for (const file of files) {
+          const path = await availablePath("assets/uploads", file.name, reserved);
+          additions.push({path, contents: file});
+          candidate.assets.push({path});
+        }
+        await applyMediaPlan({candidate, files: additions, documents: []});
+      };
+      if (navigator.locks) await navigator.locks.request(assetStorageKey, apply);
+      else await apply();
+      byId("assetNotice").textContent = t.uploadDone + " · " + files.length;
+    } catch {
+      byId("assetNotice").textContent = t.assetError;
+    } finally {
+      assetBusy = false;
+      render();
+    }
   }
 
   function assetRow(file, restore = false) {
@@ -1094,8 +1764,20 @@
     action.setAttribute("aria-label", action.textContent + " " + file.path);
     if (!assetRoot) action.title = t.assetLocked;
     action.addEventListener("click", () => openAssetDialog(file, restore));
-    row.append(info);
-    if (restore || lifecycle.recyclable) row.append(action);
+    const actions = element("div", "actions");
+    if (!restore) {
+      const replace = element("button", "button", t.replaceAsset);
+      replace.type = "button";
+      replace.disabled = action.disabled;
+      replace.setAttribute("aria-label", t.replaceAsset + " " + file.path);
+      replace.addEventListener("click", () => {
+        replacementTarget = file;
+        replacePicker.click();
+      });
+      actions.append(replace);
+    }
+    if (restore || lifecycle.recyclable) actions.append(action);
+    row.append(info, actions);
     return row;
   }
 
@@ -1118,6 +1800,9 @@
       ? t.assetNoEligible : present.length ? t.assetNoMatches : t.assetEmpty;
     byId("assetFilters").hidden = present.length === 0;
     assetFolder.hidden = !canManageAssets;
+    assetFolder.disabled = assetBusy;
+    assetUpload.hidden = !canManageAssets;
+    assetUpload.disabled = !assetRoot || assetBusy;
     byId("assetAccess").textContent = canManageAssets
       ? assetRoot ? t.connectedAssets : t.assetConnectHint
       : t.assetUnsupported;
@@ -1128,13 +1813,17 @@
 
   async function applyAssetAction() {
     if (assetBusy || !assetRoot || !assetAction) return;
-    const {file, restore} = assetAction;
+    const {file, restore, plan} = assetAction;
     const key = pathKey(file.path);
     assetBusy = true;
     byId("assetCancel").disabled = true;
     byId("assetConfirm").disabled = true;
     byId("assetMessage").textContent = t.assetCopyBusy;
     const apply = async () => {
+      if (plan) {
+        await applyMediaPlan(plan);
+        return;
+      }
       if (restore) {
         await restoreAsset(assetRoot, file);
         checkedFiles.add(key);
@@ -1153,11 +1842,12 @@
       else await apply();
       assetDialog.close();
       render();
-      byId("assetNotice").textContent = (restore ? t.assetRestoreDone : t.assetDeleteDone) + " · " + file.path;
-      if (!restore) byId("assetTrash").open = true;
+      const result = plan ? t.replaceDone : restore ? t.assetRestoreDone : t.assetDeleteDone;
+      byId("assetNotice").textContent = result + " · " + (plan?.path || file.path);
+      if (!restore && !plan) byId("assetTrash").open = true;
     } catch (error) {
       const knownErrors = [t.assetChanged, t.assetCollision, t.assetCopyError, t.assetCurrentFolder, t.assetDeleteBlocked];
-      byId("assetMessage").textContent = knownErrors.includes(error.message) ? error.message : t.assetError;
+      byId("assetMessage").textContent = knownErrors.includes(error.message) ? error.message : plan ? t.replaceFailed : t.assetError;
       deletedAssets = await readDeletedAssets(assetRoot).catch(() => deletedAssets);
       const exists = await hasFile(assetRoot, file.path).catch(() => null);
       if (exists === true) checkedFiles.add(key);
@@ -1173,6 +1863,18 @@
   }
 
   assetFolder.addEventListener("click", connectAssetFolder);
+  assetUpload.addEventListener("click", () => byId("assetUploadPicker").click());
+  byId("assetUploadPicker").addEventListener("change", event => {
+    const files = [...event.target.files];
+    event.target.value = "";
+    uploadAssets(files);
+  });
+  replacePicker.addEventListener("change", () => {
+    const [file] = replacePicker.files;
+    replacePicker.value = "";
+    if (file && replacementTarget) prepareReplacement(replacementTarget, file);
+    replacementTarget = null;
+  });
   const assetFilter = byId("assetFilterMode");
   assetFilter.append(new Option(t.all, "all"), new Option(t.assetEligible, "retired"));
   assetFilter.addEventListener("change", renderAssets);
@@ -1204,6 +1906,7 @@
   picker.addEventListener("change", () => {
     if (!picker.files.length) return;
     const pathsFound = new Set();
+    const readable = new Map();
     const expected = typeof project.folder === "string" ? pathKey(project.folder) : "";
     let valid = Boolean(expected);
     for (const file of picker.files) {
@@ -1212,18 +1915,26 @@
         valid = false;
         break;
       }
-      pathsFound.add(pathKey(parts.join("/")));
+      const path = pathKey(parts.join("/"));
+      pathsFound.add(path);
+      if (markdownPath(path)) readable.set(path, file);
     }
     picker.value = "";
     if (!valid || !pathsFound.has(dashboardName)) {
-      showVerification(t.badFolder);
+      if (activePreview) {
+        byId("imageError").textContent = t.badFolder;
+        byId("imageError").hidden = false;
+      } else showVerification(t.badFolder);
       return;
     }
+    previewFiles.clear();
+    for (const [path, file] of readable) previewFiles.set(path, file);
     checkedFiles = pathsFound;
     for (const key of rememberedAssets.keys()) rememberedAssets.set(key, pathsFound.has(key));
     rememberAssetChanges();
     render();
-    showVerification(t.scanned, [...paths.values()]);
+    if (activePreview && markdownPath(activePreview.path)) loadMarkdown(activePreview);
+    else showVerification(t.scanned, [...paths.values()]);
   });
 
   document.documentElement.lang = data.language === "en" ? "en" : "zh-CN";
@@ -1234,7 +1945,9 @@
     ["versionsTitle", "versions"], ["searchLabel", "search"], ["groupLabel", "group"], ["statusLabel", "status"],
     ["verificationTitle", "verify"], ["closeVerification", "close"], ["versionEmpty", "noVersions"],
     ["assetsTitle", "assets"], ["assetFolder", "connectAssets"], ["assetSearchLabel", "assetSearch"],
-    ["assetCancel", "assetCancel"], ["assetFilterLabel", "assetFilter"]
+    ["assetCancel", "assetCancel"], ["assetFilterLabel", "assetFilter"], ["assetUpload", "uploadAssets"], ["openOriginal", "original"],
+    ["closePreview", "close"], ["imageError", "imageError"], ["packageWarning", "replaceReview"],
+    ["previewBack", "previewBack"], ["selectPreviewFolder", "connectAssets"], ["selectPreviewFile", "markdownSelect"]
   ]) byId(id).textContent = t[label];
 
   for (const label of ["stages", "shots", "assets", "versions"]) {
@@ -1262,6 +1975,30 @@
   statusList.addEventListener("change", renderShots);
   byId("animaticVideo").addEventListener("loadedmetadata", seekToShot);
   byId("animaticVideo").addEventListener("error", () => { byId("previewCue").textContent = t.noPreview; });
+  byId("previewImage").addEventListener("error", () => { byId("imageError").hidden = false; });
+  byId("previewBack").addEventListener("click", () => {
+    const previous = previewHistory.pop();
+    if (previous) showFilePreview(previous);
+  });
+  byId("selectPreviewFolder").addEventListener("click", () => picker.click());
+  const previewFilePicker = byId("previewFilePicker");
+  byId("selectPreviewFile").addEventListener("click", () => previewFilePicker.click());
+  previewFilePicker.addEventListener("change", () => {
+    const [file] = previewFilePicker.files;
+    previewFilePicker.value = "";
+    if (!file || !activePreview) return;
+    if (pathKey(file.name) !== pathKey(baseName(activePreview.path))) {
+      byId("imageError").textContent = t.markdownWrongFile;
+      return;
+    }
+    previewFiles.set(pathKey(activePreview.path), file);
+    loadMarkdown(activePreview, file);
+  });
+  byId("imagePreview").addEventListener("close", () => {
+    activePreview = null;
+    previewHistory.length = 0;
+    byId("previewImage").removeAttribute("src");
+  });
   render();
 </script>
 </body>
