@@ -79,7 +79,7 @@ The skill creates `project_dashboard.html` at the root of each new project and r
 
 The skill refreshes the dashboard after saving deliverables or recording decisions. **Check project files** verifies recorded paths. Approvals follow the project record. To resume, ask “Open this project's director dashboard and show me the next decision.” [Dashboard workflow and template](mv-script/references/project-dashboard.md)
 
-In Chrome or Edge, open the local dashboard and select the current project folder under **Assets**. **Delete** shows recorded asset references before moving the file into the project recycle folder. **Restore** returns it to its original path if that path is free. [Asset deletion and restore](mv-script/references/project-dashboard.md#delete-and-restore-assets)
+In Chrome or Edge, select the project folder under **Assets** and filter for **Unused old versions**. Retired files without active references can be moved to the project recycle folder and restored to their original paths. [Asset deletion and restore](mv-script/references/project-dashboard.md#delete-and-restore-assets)
 
 ## Visual assets
 

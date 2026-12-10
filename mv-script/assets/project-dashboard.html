@@ -238,6 +238,7 @@
         </header>
         <div class="filters" id="assetFilters" hidden>
           <label><span id="assetSearchLabel"></span><input type="search" id="assetSearch"></label>
+          <label><span id="assetFilterLabel"></span><select id="assetFilterMode"></select></label>
         </div>
         <div class="asset-body">
           <p class="meta" id="assetEmpty" hidden></p>
@@ -316,9 +317,12 @@
       assetUnsupported: "此浏览器只能查看素材。可用 Chrome 或 Edge 打开本地看板来删除或恢复。",
       assetCurrentFolder: "请选择当前看板所在的项目根目录。如果项目进度已更新，请刷新页面后再试。",
       assetSearch: "查找素材文件", assetEmpty: "暂无可显示的素材。", assetNoMatches: "没有符合条件的素材。",
-      assetLocked: "选择当前项目文件夹后可删除素材", assetDelete: "删除", assetRestore: "恢复",
-      trash: "项目回收目录", assetDeleteTitle: "删除此素材？", assetRestoreTitle: "恢复此素材？",
-      assetDeleteHint: "素材会移到项目回收目录。现有引用会保留，相关必需素材将标记为缺失。",
+      assetLocked: "选择项目文件夹后可清理旧版", assetDelete: "清理旧版", assetRestore: "恢复",
+      assetFilter: "资产范围", assetEligible: "可清理旧版", assetNoEligible: "暂无可清理的旧版。已确认淘汰且没有使用中的引用时才会显示。",
+      assetCurrent: "当前使用", assetReference: "参考素材", assetRetained: "旧版需保留",
+      assetDeleteBlocked: "该素材未确认淘汰，或仍被当前项目使用。",
+      trash: "项目回收目录", assetDeleteTitle: "将这个旧版移到回收目录？", assetRestoreTitle: "恢复此素材？",
+      assetDeleteHint: "这个版本已淘汰，当前没有登记的使用引用。移到项目回收目录后仍可恢复。",
       assetRestoreHint: "素材会恢复到它原来的项目路径。", assetUses: "导演台记录的引用",
       assetUseCount: "处引用", assetNoUses: "导演台当前没有登记对此文件的引用。",
       assetDeleteDone: "已移到项目回收目录", assetRestoreDone: "已恢复", assetCancel: "取消",
@@ -356,9 +360,12 @@
       assetUnsupported: "This browser can view assets. Open the local dashboard in Chrome or Edge to delete or restore them.",
       assetCurrentFolder: "Select the project root containing this dashboard. If the project record changed, reload this page before trying again.",
       assetSearch: "Find an asset", assetEmpty: "No assets to show.", assetNoMatches: "No matching assets.",
-      assetLocked: "Select the current project folder to delete media", assetDelete: "Delete", assetRestore: "Restore",
-      trash: "Project recycle folder", assetDeleteTitle: "Delete this asset?", assetRestoreTitle: "Restore this asset?",
-      assetDeleteHint: "The asset moves to the project recycle folder. Existing references are kept and required files are marked missing.",
+      assetLocked: "Select the project folder to clean up old versions", assetDelete: "Recycle old version", assetRestore: "Restore",
+      assetFilter: "Asset scope", assetEligible: "Unused old versions", assetNoEligible: "No eligible old versions. Retired assets appear here when they have no active references.",
+      assetCurrent: "In use", assetReference: "Reference asset", assetRetained: "Keep this old version",
+      assetDeleteBlocked: "This asset is still in use or has not been confirmed as retired.",
+      trash: "Project recycle folder", assetDeleteTitle: "Recycle this old version?", assetRestoreTitle: "Restore this asset?",
+      assetDeleteHint: "This retired version has no recorded active references. It moves to the project recycle folder and can be restored.",
       assetRestoreHint: "The asset will return to its original project path.", assetUses: "References recorded in the dashboard",
       assetUseCount: "references", assetNoUses: "The dashboard has no recorded references to this file.",
       assetDeleteDone: "Moved to project recycle folder", assetRestoreDone: "Restored", assetCancel: "Cancel",
@@ -919,6 +926,31 @@
     return items;
   }
 
+  async function checkDashboardSnapshot(root) {
+    const dashboard = await (await root.getFileHandle(dashboardName)).getFile();
+    const contents = await dashboard.text();
+    const savedData = contents.match(/<script type="application\/json" id="project-data">([\s\S]*?)<\/script>/);
+    if (savedData?.[1].replace(/\r\n?/g, "\n").trim() !== byId("project-data").textContent.trim()) {
+      throw new Error(t.assetCurrentFolder);
+    }
+  }
+
+  function assetLifecycle(path) {
+    const key = pathKey(path);
+    const file = records(data.assets).find(asset => safePath(asset.path) && pathKey(asset.path) === key);
+    const inPackage = records(data.handoff?.copies).some(copy =>
+      [copy.source, copy.path].some(path => safePath(path) && pathKey(path) === key));
+    const referenced = assetReferences.has(key) || inPackage;
+    if (file?.lifecycle === "retired") {
+      const reason = typeof file.retainReason === "string" ? file.retainReason.trim() : "";
+      if (referenced || reason) return {label: t.assetRetained, reason, recyclable: false};
+      return {label: t.assetEligible, recyclable: true};
+    }
+    if (referenced || file?.lifecycle === "current") return {label: t.assetCurrent, recyclable: false};
+    if (file?.lifecycle === "reference") return {label: t.assetReference, recyclable: false};
+    return {label: "", recyclable: false};
+  }
+
   async function connectAssetFolder() {
     assetFolder.disabled = true;
     byId("assetNotice").textContent = "";
@@ -927,12 +959,7 @@
       if (typeof project.folder !== "string" || pathKey(root.name) !== pathKey(project.folder)) {
         throw new Error(t.assetCurrentFolder);
       }
-      const dashboard = await (await root.getFileHandle(dashboardName)).getFile();
-      const contents = await dashboard.text();
-      const savedData = contents.match(/<script type="application\/json" id="project-data">([\s\S]*?)<\/script>/);
-      if (savedData?.[1].replace(/\r\n?/g, "\n").trim() !== byId("project-data").textContent.trim()) {
-        throw new Error(t.assetCurrentFolder);
-      }
+      await checkDashboardSnapshot(root);
       const found = new Map();
       for (const name of assetDirectories) {
         let directory;
@@ -990,6 +1017,8 @@
   }
 
   async function recycleAsset(root, path) {
+    if (!assetLifecycle(path).recyclable) throw new Error(t.assetDeleteBlocked);
+    await checkDashboardSnapshot(root);
     const {directory, name} = await fileParent(root, path);
     const original = await directory.getFileHandle(name);
     const before = await original.getFile();
@@ -1004,6 +1033,7 @@
     if (latest.lastModified !== before.lastModified || !await sameContents(latest, await backup.getFile())) {
       throw new Error(t.assetChanged);
     }
+    await checkDashboardSnapshot(root);
     await directory.removeEntry(name);
     return {path, id, size: before.size};
   }
@@ -1037,21 +1067,12 @@
   }
 
   function openAssetDialog(file, restore) {
+    if (!restore && !assetLifecycle(file.path).recyclable) return;
     assetAction = {file, restore};
     byId("assetDialogTitle").textContent = restore ? t.assetRestoreTitle : t.assetDeleteTitle;
     byId("assetPath").textContent = file.path;
     byId("assetMessage").textContent = restore ? t.assetRestoreHint : t.assetDeleteHint;
-    const uses = byId("assetUses");
-    uses.replaceChildren();
-    if (!restore) {
-      const refs = assetReferences.get(pathKey(file.path));
-      uses.append(element("p", "meta", refs?.size ? t.assetUses : t.assetNoUses));
-      if (refs?.size) {
-        const list = element("ul", "asset-uses");
-        for (const ref of refs) list.append(element("li", "", ref));
-        uses.append(list);
-      }
-    }
+    byId("assetUses").replaceChildren();
     const confirm = byId("assetConfirm");
     confirm.textContent = restore ? t.assetRestore : t.assetDelete;
     confirm.classList.toggle("danger", !restore);
@@ -1062,7 +1083,10 @@
     const row = element("div", "asset-item");
     const info = element("div", "asset-info");
     info.append(restore ? element("span", "file", file.path) : fileRow(file));
+    const lifecycle = restore ? null : assetLifecycle(file.path);
     const references = assetReferences.get(pathKey(file.path));
+    if (lifecycle?.label) info.append(element("span", "note", lifecycle.label));
+    if (lifecycle?.reason) info.append(element("span", "note", lifecycle.reason));
     if (references?.size && !restore) info.append(element("span", "note", references.size + " " + t.assetUseCount));
     const action = element("button", "button" + (restore ? "" : " danger"), restore ? t.assetRestore : t.assetDelete);
     action.type = "button";
@@ -1070,7 +1094,8 @@
     action.setAttribute("aria-label", action.textContent + " " + file.path);
     if (!assetRoot) action.title = t.assetLocked;
     action.addEventListener("click", () => openAssetDialog(file, restore));
-    row.append(info, action);
+    row.append(info);
+    if (restore || lifecycle.recyclable) row.append(action);
     return row;
   }
 
@@ -1081,11 +1106,16 @@
     }
     const present = [...library.values()].filter(filePresent).sort((left, right) => left.path.localeCompare(right.path));
     const query = byId("assetSearch").value.trim().toLocaleLowerCase();
-    const matches = present.filter(file => [file.label, file.path].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
+    const cleanup = present.filter(file => assetLifecycle(file.path).recyclable);
+    const scope = byId("assetFilterMode");
+    scope.options[1].textContent = t.assetEligible + " · " + cleanup.length;
+    const pool = scope.value === "retired" ? cleanup : present;
+    const matches = pool.filter(file => [file.label, file.path].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
     byId("assetList").replaceChildren(...matches.map(file => assetRow(file)));
     const noAssets = byId("assetEmpty");
     noAssets.hidden = matches.length > 0;
-    noAssets.textContent = present.length ? t.assetNoMatches : t.assetEmpty;
+    noAssets.textContent = scope.value === "retired" && !cleanup.length
+      ? t.assetNoEligible : present.length ? t.assetNoMatches : t.assetEmpty;
     byId("assetFilters").hidden = present.length === 0;
     assetFolder.hidden = !canManageAssets;
     byId("assetAccess").textContent = canManageAssets
@@ -1126,7 +1156,7 @@
       byId("assetNotice").textContent = (restore ? t.assetRestoreDone : t.assetDeleteDone) + " · " + file.path;
       if (!restore) byId("assetTrash").open = true;
     } catch (error) {
-      const knownErrors = [t.assetChanged, t.assetCollision, t.assetCopyError];
+      const knownErrors = [t.assetChanged, t.assetCollision, t.assetCopyError, t.assetCurrentFolder, t.assetDeleteBlocked];
       byId("assetMessage").textContent = knownErrors.includes(error.message) ? error.message : t.assetError;
       deletedAssets = await readDeletedAssets(assetRoot).catch(() => deletedAssets);
       const exists = await hasFile(assetRoot, file.path).catch(() => null);
@@ -1143,6 +1173,9 @@
   }
 
   assetFolder.addEventListener("click", connectAssetFolder);
+  const assetFilter = byId("assetFilterMode");
+  assetFilter.append(new Option(t.all, "all"), new Option(t.assetEligible, "retired"));
+  assetFilter.addEventListener("change", renderAssets);
   byId("assetSearch").addEventListener("input", renderAssets);
   byId("assetConfirm").addEventListener("click", applyAssetAction);
   assetDialog.addEventListener("cancel", event => {
@@ -1201,7 +1234,7 @@
     ["versionsTitle", "versions"], ["searchLabel", "search"], ["groupLabel", "group"], ["statusLabel", "status"],
     ["verificationTitle", "verify"], ["closeVerification", "close"], ["versionEmpty", "noVersions"],
     ["assetsTitle", "assets"], ["assetFolder", "connectAssets"], ["assetSearchLabel", "assetSearch"],
-    ["assetCancel", "assetCancel"]
+    ["assetCancel", "assetCancel"], ["assetFilterLabel", "assetFilter"]
   ]) byId(id).textContent = t[label];
 
   for (const label of ["stages", "shots", "assets", "versions"]) {

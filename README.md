@@ -128,7 +128,7 @@ python3 install_skill.py --host claude
 
 技能在保存交付物或记录决定后更新导演台。选「核对项目文件」可检查已记录的文件路径；是否采用或验收仍以项目记录为准。需要重新查看时，可以说「打开这个项目的导演台，告诉我下一步需要确认什么」。 [查看导演台流程与模板](mv-script/references/project-dashboard.md)
 
-在 Chrome 或 Edge 打开本地导演台后，进入「资产」并选择当前项目文件夹。点「删除」会先显示导演台记录的素材引用，确认后将文件移到项目回收目录。「恢复」会把它放回原路径；如果原路径已有同名文件，恢复会停下。 [资产删除与恢复](mv-script/references/project-dashboard.md#delete-and-restore-assets)
+在 Chrome 或 Edge 打开本地导演台后，进入「资产」，选择当前项目文件夹，再筛选「可清理旧版」。已确认淘汰且当前没有用途的素材可以移到项目回收目录，也可以从回收目录恢复到原路径。 [资产删除与恢复](mv-script/references/project-dashboard.md#delete-and-restore-assets)
 
 ## 从参考图片补充角色与背景
 
