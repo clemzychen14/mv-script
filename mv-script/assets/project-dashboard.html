@@ -153,6 +153,25 @@
   .asset-list { display: grid; gap: 6px; max-height: 300px; overflow: auto; }
   .asset-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; align-items: center; }
   .asset-info { display: grid; gap: 2px; min-width: 0; }
+  .asset-library { display: grid; gap: 14px; }
+  .asset-group + .asset-group { border-top: 1px solid var(--line); padding-top: 12px; }
+  .asset-group-title { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .asset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 345px), 1fr)); gap: 7px; }
+  .asset-card {
+    grid-template-columns: auto minmax(0, 1fr) auto; padding: 6px; border: 1px solid var(--line);
+    border-radius: 5px; background: var(--page);
+  }
+  .asset-card .file { background: transparent; border: 0; padding: 2px 5px; }
+  .asset-card .file:hover { background: var(--control); }
+  .asset-card .asset-info .note { padding-inline: 5px; }
+  .asset-card .actions { justify-content: flex-end; gap: 4px; }
+  .asset-card .button { padding: 4px 7px; font-size: 12px; }
+  .asset-cover {
+    display: grid; place-items: center; width: 64px; height: 48px; overflow: hidden;
+    background: var(--control); border: 0; border-radius: 4px; padding: 0;
+  }
+  .asset-cover img { width: 100%; height: 100%; object-fit: contain; }
+  .asset-cover.meta { font-size: 10px; }
   .asset-info .note { padding-inline: 8px; }
   .asset-trash { margin-top: 10px; }
   .asset-trash[open] summary { margin-bottom: 8px; }
@@ -186,6 +205,11 @@
     .next, .version-grid { grid-template-columns: 1fr; }
     .filters input { width: 185px; }
     .filters select { max-width: 164px; }
+    #assetFilters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #assetFilters label:first-child { grid-column: 1 / -1; }
+    #assetFilters :is(input, select) { width: 100%; max-width: 100%; }
+    .asset-cover { width: 48px; height: 42px; }
+    .asset-card .actions { max-width: 92px; }
     .shot-detail > td { padding-inline: 7px; }
     .detail-grid { grid-template-columns: 1fr; width: min(320px, 84vw); }
   }
@@ -253,13 +277,14 @@
         </header>
         <div class="filters" id="assetFilters" hidden>
           <label><span id="assetSearchLabel"></span><input type="search" id="assetSearch"></label>
+          <label><span id="assetCategoryLabel"></span><select id="assetCategory"></select></label>
           <label><span id="assetFilterLabel"></span><select id="assetFilterMode"></select></label>
         </div>
         <div class="asset-body">
           <input type="file" id="assetUploadPicker" multiple hidden>
           <input type="file" id="assetReplacePicker" hidden>
           <p class="meta" id="assetEmpty" hidden></p>
-          <div class="asset-list" id="assetList"></div>
+          <div class="asset-library" id="assetList"></div>
           <details class="asset-trash" id="assetTrash" hidden>
             <summary id="assetTrashTitle"></summary>
             <div class="asset-list" id="trashList"></div>
@@ -352,6 +377,9 @@
       assetFolderNotSaved: "本次已连接。当前浏览器无法记住文件夹，重新打开时请再次选择。",
       assetUnsupported: "此浏览器只能查看素材。可用 Chrome 或 Edge 打开本地看板来删除或恢复。",
       assetCurrentFolder: "请选择当前看板所在的项目根目录。如果项目进度已更新，请刷新页面后再试。",
+      assetCategory: "素材类型", allAssetCategories: "全部类型",
+      assetCategories: {characters: "角色", scenes: "场景与背景", props: "道具", storyboards: "分镜",
+        references: "参考素材", audio: "音乐与音频", outputs: "试剪与输出", other: "其他"},
       assetSearch: "查找素材文件", assetEmpty: "暂无可显示的素材。", assetNoMatches: "没有符合条件的素材。",
       assetLocked: "选择项目文件夹后可清理旧版", assetDelete: "清理旧版", assetRestore: "恢复",
       assetFilter: "资产范围", assetEligible: "可清理旧版", assetNoEligible: "暂无可清理的旧版。已确认淘汰且没有使用中的引用时才会显示。",
@@ -360,7 +388,7 @@
       trash: "项目回收目录", assetDeleteTitle: "将这个旧版移到回收目录？", assetRestoreTitle: "恢复此素材？",
       assetDeleteHint: "这个版本已淘汰，当前没有登记的使用引用。移到项目回收目录后仍可恢复。",
       assetRestoreHint: "素材会恢复到它原来的项目路径。", assetUses: "导演台记录的引用",
-      assetUseCount: "处引用", assetNoUses: "导演台当前没有登记对此文件的引用。",
+      assetUseCount: "处引用", assetUseOne: "处引用", assetNoUses: "导演台当前没有登记对此文件的引用。",
       assetDeleteDone: "已移到项目回收目录", assetRestoreDone: "已恢复", assetCancel: "取消",
       assetError: "无法完成文件操作，请重新选择项目文件夹后再试。",
       assetChanged: "素材在操作期间发生了变化，请检查原文件和回收目录。",
@@ -407,6 +435,9 @@
       assetFolderNotSaved: "Connected for this visit. This browser could not remember the folder for next time.",
       assetUnsupported: "This browser can view assets. Open the local dashboard in Chrome or Edge to delete or restore them.",
       assetCurrentFolder: "Select the project root containing this dashboard. If the project record changed, reload this page before trying again.",
+      assetCategory: "Asset type", allAssetCategories: "All types",
+      assetCategories: {characters: "Characters", scenes: "Scenes and backgrounds", props: "Props", storyboards: "Storyboards",
+        references: "References", audio: "Music and audio", outputs: "Previews and outputs", other: "Other"},
       assetSearch: "Find an asset", assetEmpty: "No assets to show.", assetNoMatches: "No matching assets.",
       assetLocked: "Select the project folder to clean up old versions", assetDelete: "Recycle old version", assetRestore: "Restore",
       assetFilter: "Asset scope", assetEligible: "Unused old versions", assetNoEligible: "No eligible old versions. Retired assets appear here when they have no active references.",
@@ -415,7 +446,7 @@
       trash: "Project recycle folder", assetDeleteTitle: "Recycle this old version?", assetRestoreTitle: "Restore this asset?",
       assetDeleteHint: "This retired version has no recorded active references. It moves to the project recycle folder and can be restored.",
       assetRestoreHint: "The asset will return to its original project path.", assetUses: "References recorded in the dashboard",
-      assetUseCount: "references", assetNoUses: "The dashboard has no recorded references to this file.",
+      assetUseCount: "references", assetUseOne: "reference", assetNoUses: "The dashboard has no recorded references to this file.",
       assetDeleteDone: "Moved to project recycle folder", assetRestoreDone: "Restored", assetCancel: "Cancel",
       assetError: "The file operation could not finish. Select the project folder and try again.",
       assetChanged: "The asset changed during the operation. Check its original location and the recycle folder.",
@@ -1069,10 +1100,13 @@
 
   const paths = new Map();
   const assetReferences = new Map();
-  function registerFiles(files, reference) {
+  const assetRecords = new Map();
+  const assetUse = new Map();
+  function registerFiles(files, reference, category) {
     for (const file of files) {
       const key = pathKey(file.path);
       if (!paths.has(key) || file.present !== false) paths.set(key, file);
+      if (typeof category === "string" && !assetUse.has(key)) assetUse.set(key, category);
       if (reference) {
         if (!assetReferences.has(key)) assetReferences.set(key, new Set());
         assetReferences.get(key).add(reference);
@@ -1082,15 +1116,24 @@
   function indexProjectFiles() {
     paths.clear();
     assetReferences.clear();
-    for (const stage of stages) registerFiles(fileEntries(stage), stage.title || stage.id);
+    assetRecords.clear();
+    assetUse.clear();
+    const assets = fileEntries({files: data.assets});
+    for (const file of assets) assetRecords.set(pathKey(file.path), file);
+    const useTypes = {storyboard: "storyboards", images: "storyboards", animatic: "outputs", output: "outputs"};
+    for (const stage of stages) {
+      registerFiles(fileEntries(stage), stage.title || stage.id, useTypes[stage.id]);
+    }
     registerFiles(fileEntries(next), t.next);
-    registerFiles(fileEntries({files: data.assets}));
-    for (const key of versionFields) registerFiles(fileEntries(versions[key]), t.versions + " · " + t[key]);
+    registerFiles(assets);
+    for (const key of versionFields) registerFiles(fileEntries(versions[key]), t.versions + " · " + t[key], useTypes[key]);
     for (const shot of shots) {
-      for (const [id, entry] of shot.entries) registerFiles(fileEntries(entry), shot.id + " · " + (entry.title || id));
+      for (const [id, entry] of shot.entries) {
+        registerFiles(fileEntries(entry), shot.id + " · " + (entry.title || id), useTypes[id]);
+      }
       if (safePath(shot.thumbnail)) {
         const file = paths.get(pathKey(shot.thumbnail)) || {path: shot.thumbnail};
-        registerFiles([file], shot.id + " · " + t.storyboard);
+        registerFiles([file], shot.id + " · " + t.storyboard, "storyboards");
       }
     }
   }
@@ -1235,7 +1278,7 @@
 
   function assetLifecycle(path) {
     const key = pathKey(path);
-    const file = records(data.assets).find(asset => safePath(asset.path) && pathKey(asset.path) === key);
+    const file = assetRecords.get(key);
     const inPackage = records(data.handoff?.copies).some(copy =>
       [copy.source, copy.path].some(path => safePath(path) && pathKey(path) === key));
     const referenced = assetReferences.has(key) || inPackage;
@@ -1824,15 +1867,55 @@
     }
   }
 
+  function inferAssetCategory(file) {
+    const key = pathKey(file.path);
+    const recorded = assetRecords.get(key)?.category || file.category;
+    if (Object.hasOwn(t.assetCategories, recorded)) return recorded;
+
+    const folders = file.path.toLowerCase().split("/").slice(0, -1);
+    const folderTypes = {
+      characters: "characters", cast: "characters", scenes: "scenes", backgrounds: "scenes", environments: "scenes",
+      props: "props", storyboard: "storyboards", storyboards: "storyboards", storyboard_images: "storyboards",
+      references: "references", audio: "audio", music: "audio",
+      animatic: "outputs", still_edit: "outputs", outputs: "outputs", renders: "outputs"
+    };
+    for (const folder of folders) {
+      if (Object.hasOwn(folderTypes, folder)) return folderTypes[folder];
+    }
+    if (assetKind(file.path) === "audio") return "audio";
+    if (folders.includes("source_media")) return "references";
+    if (assetUse.has(key)) return assetUse.get(key);
+    return file.role === "reference" ? "references" : "other";
+  }
+
+  function assetCover(file) {
+    const extension = baseName(file.path).split(".").pop().toUpperCase();
+    const fallback = element("span", "asset-cover meta", extension);
+    if (!imagePath(file.path)) return fallback;
+    const preview = element("button", "asset-cover");
+    preview.type = "button";
+    preview.setAttribute("aria-label", t.imageOpen + " · " + (file.label || baseName(file.path)));
+    const image = element("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.addEventListener("error", () => preview.replaceWith(fallback), {once: true});
+    image.src = fileUrl(file);
+    preview.append(image);
+    preview.addEventListener("click", () => showFilePreview(file));
+    return preview;
+  }
+
   function assetRow(file, restore = false) {
-    const row = element("div", "asset-item");
+    const row = element("div", restore ? "asset-item" : "asset-item asset-card");
+    if (!restore) row.append(assetCover(file));
     const info = element("div", "asset-info");
     info.append(restore ? element("span", "file", file.path) : fileRow({...file, role: undefined}));
     const lifecycle = restore ? null : assetLifecycle(file.path);
     const references = assetReferences.get(pathKey(file.path));
     if (lifecycle?.label) info.append(element("span", "note", lifecycle.label));
     if (lifecycle?.reason) info.append(element("span", "note", lifecycle.reason));
-    if (references?.size && !restore) info.append(element("span", "note", references.size + " " + t.assetUseCount));
+    if (references?.size && !restore) info.append(element("span", "note", references.size + " " + (references.size === 1 ? t.assetUseOne : t.assetUseCount)));
     const action = element("button", "button" + (restore ? "" : " danger"), restore ? t.assetRestore : t.assetDelete);
     action.type = "button";
     action.disabled = !assetRoot || assetBusy;
@@ -1859,18 +1942,59 @@
   function renderAssets() {
     const library = new Map(scannedAssets);
     for (const [key, file] of paths) {
-      if (isAsset(file.path)) library.set(key, file);
+      if (isAsset(file.path)) {
+        const asset = assetRecords.get(key);
+        library.set(key, {...file, label: asset?.label || file.label});
+      }
     }
-    const present = [...library.values()].filter(filePresent).sort((left, right) => left.path.localeCompare(right.path));
+    const order = new Intl.Collator(data.language === "en" ? "en" : "zh", {numeric: true});
+    const present = [...library.values()].filter(filePresent)
+      .sort((left, right) => order.compare(left.label || baseName(left.path), right.label || baseName(right.path)));
     const query = byId("assetSearch").value.trim().toLocaleLowerCase();
     const cleanup = present.filter(file => assetLifecycle(file.path).recyclable);
     const scope = byId("assetFilterMode");
+    const categoryFilter = byId("assetCategory");
     scope.options[1].textContent = t.assetEligible + " · " + cleanup.length;
     const pool = scope.value === "retired" ? cleanup : present;
-    const matches = pool.filter(file => [file.label, file.path].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
-    byId("assetList").replaceChildren(...matches.map(file => assetRow(file)));
+    const packageSources = new Map();
+    for (const copy of records(data.handoff?.copies)) {
+      if (safePath(copy.path) && safePath(copy.source)) packageSources.set(pathKey(copy.path), copy.source);
+    }
+    const groups = new Map(Object.keys(t.assetCategories).map(category => [category, []]));
+    const counts = new Map();
+    for (const file of pool) {
+      const source = packageSources.get(pathKey(file.path));
+      const category = assetRecords.get(pathKey(file.path))?.category;
+      const type = source && !Object.hasOwn(t.assetCategories, category)
+        ? inferAssetCategory(library.get(pathKey(source)) || {path: source})
+        : inferAssetCategory(file);
+      counts.set(type, (counts.get(type) || 0) + 1);
+      if (categoryFilter.value !== "all" && categoryFilter.value !== type) continue;
+      if (query && ![file.label, file.path, t.assetCategories[type]].filter(Boolean).join(" ").toLocaleLowerCase().includes(query)) continue;
+      groups.get(type).push(file);
+    }
+    for (const option of categoryFilter.options) {
+      const all = option.value === "all";
+      option.textContent = (all ? t.allAssetCategories : t.assetCategories[option.value]) +
+        " · " + (all ? pool.length : counts.get(option.value) || 0);
+    }
+    const visible = [];
+    for (const [category, files] of groups) {
+      if (!files.length) continue;
+      const group = element("section", "asset-group");
+      const heading = element("h3", "asset-group-title", t.assetCategories[category]);
+      heading.id = "asset-group-" + category;
+      heading.setAttribute("aria-label", t.assetCategories[category] + " " + files.length);
+      heading.append(element("span", "meta", String(files.length)));
+      group.setAttribute("aria-labelledby", heading.id);
+      const grid = element("div", "asset-grid");
+      grid.append(...files.map(file => assetRow(file)));
+      group.append(heading, grid);
+      visible.push(group);
+    }
+    byId("assetList").replaceChildren(...visible);
     const noAssets = byId("assetEmpty");
-    noAssets.hidden = matches.length > 0;
+    noAssets.hidden = visible.length > 0;
     noAssets.textContent = scope.value === "retired" && !cleanup.length
       ? t.assetNoEligible : present.length ? t.assetNoMatches : t.assetEmpty;
     byId("assetFilters").hidden = present.length === 0;
@@ -1956,6 +2080,10 @@
   const assetFilter = byId("assetFilterMode");
   assetFilter.append(new Option(t.all, "all"), new Option(t.assetEligible, "retired"));
   assetFilter.addEventListener("change", renderAssets);
+  const categoryFilter = byId("assetCategory");
+  categoryFilter.append(new Option(t.allAssetCategories, "all"));
+  for (const [key, label] of Object.entries(t.assetCategories)) categoryFilter.append(new Option(label, key));
+  categoryFilter.addEventListener("change", renderAssets);
   byId("assetSearch").addEventListener("input", renderAssets);
   byId("assetConfirm").addEventListener("click", applyAssetAction);
   assetDialog.addEventListener("cancel", event => {
@@ -2023,7 +2151,7 @@
     ["versionsTitle", "versions"], ["searchLabel", "search"], ["groupLabel", "group"], ["statusLabel", "status"],
     ["verificationTitle", "verify"], ["closeVerification", "close"], ["versionEmpty", "noVersions"],
     ["assetsTitle", "assets"], ["assetFolder", "connectAssets"], ["assetSearchLabel", "assetSearch"],
-    ["assetCancel", "assetCancel"], ["assetFilterLabel", "assetFilter"], ["assetUpload", "uploadAssets"], ["openOriginal", "original"],
+    ["assetCategoryLabel", "assetCategory"], ["assetCancel", "assetCancel"], ["assetFilterLabel", "assetFilter"], ["assetUpload", "uploadAssets"], ["openOriginal", "original"],
     ["closePreview", "close"], ["imageError", "imageError"], ["packageWarning", "replaceReview"],
     ["previewBack", "previewBack"], ["selectPreviewFolder", "connectAssets"], ["selectPreviewFile", "markdownSelect"]
   ]) byId(id).textContent = t[label];
