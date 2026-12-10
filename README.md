@@ -128,7 +128,7 @@ python3 install_skill.py --host claude
 
 技能在保存交付物或记录决定后更新导演台。选「核对项目文件」可检查已记录的文件路径；是否采用或验收仍以项目记录为准。需要重新查看时，可以说「打开这个项目的导演台，告诉我下一步需要确认什么」。 [查看导演台流程与模板](mv-script/references/project-dashboard.md)
 
-在 Chrome 或 Edge 打开本地导演台，进入「资产」并选择当前项目文件夹。可以直接上传新素材，也可以替换选定素材并同步镜头和展开工作包的链接。工作包已有 ZIP 时会另存新版，无法重新导出时会显示提示。筛选「可清理旧版」即可找到已确认淘汰且当前没有用途的素材，将它们移到项目回收目录后仍可恢复。 [资产管理](mv-script/references/project-dashboard.md#upload-replace-delete-and-restore-assets)
+在 Chrome 或 Edge 打开本地导演台，首次在「资产」中选择项目文件夹并授权。之后用同一浏览器打开，权限有效时会自动连接，失效时可对已记住的文件夹重新授权。可以直接上传新素材，也可以替换选定素材并同步镜头和展开工作包的链接。工作包已有 ZIP 时会另存新版，无法重新导出时会显示提示。筛选「可清理旧版」即可找到已确认淘汰且当前没有用途的素材，将它们移到项目回收目录后仍可恢复。 [资产管理](mv-script/references/project-dashboard.md#upload-replace-delete-and-restore-assets)
 
 点开图片或 Markdown 文档会在导演台内预览。Markdown 可通过选择项目文件夹或单份文档取得读取权限。看完点「关闭」或按 Esc，即可返回。 [预览说明](mv-script/references/project-dashboard.md#preview-images-and-markdown)
 

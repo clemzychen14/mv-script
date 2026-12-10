@@ -244,6 +244,7 @@
             <h2 id="assetsTitle"></h2>
             <div class="actions">
               <button type="button" class="button" id="assetUpload"></button>
+              <button type="button" class="button" id="assetReconnect" hidden></button>
               <button type="button" class="button" id="assetFolder"></button>
             </div>
           </div>
@@ -347,6 +348,8 @@
       seconds: "秒", missingShots: "镜头缺文件", blockedShots: "镜头等前序",
       assets: "资产", connectAssets: "选择项目文件夹", connectedAssets: "已连接项目文件夹",
       assetConnectHint: "选择当前看板所在的项目文件夹，即可管理其素材。",
+      reconnectAssets: "重新授权", assetPermissionNeeded: "已记住项目文件夹。请重新授权后继续管理素材。",
+      assetFolderNotSaved: "本次已连接。当前浏览器无法记住文件夹，重新打开时请再次选择。",
       assetUnsupported: "此浏览器只能查看素材。可用 Chrome 或 Edge 打开本地看板来删除或恢复。",
       assetCurrentFolder: "请选择当前看板所在的项目根目录。如果项目进度已更新，请刷新页面后再试。",
       assetSearch: "查找素材文件", assetEmpty: "暂无可显示的素材。", assetNoMatches: "没有符合条件的素材。",
@@ -400,6 +403,8 @@
       seconds: "s", missingShots: "Shots missing files", blockedShots: "Shots waiting on prior work",
       assets: "Assets", connectAssets: "Select project folder", connectedAssets: "Project folder connected",
       assetConnectHint: "Select the folder containing this dashboard to manage its media.",
+      reconnectAssets: "Renew permission", assetPermissionNeeded: "The project folder is remembered. Renew its permission to manage assets.",
+      assetFolderNotSaved: "Connected for this visit. This browser could not remember the folder for next time.",
       assetUnsupported: "This browser can view assets. Open the local dashboard in Chrome or Edge to delete or restore them.",
       assetCurrentFolder: "Select the project root containing this dashboard. If the project record changed, reload this page before trying again.",
       assetSearch: "Find an asset", assetEmpty: "No assets to show.", assetNoMatches: "No matching assets.",
@@ -1097,16 +1102,45 @@
   const canManageAssets = typeof window.showDirectoryPicker === "function" && typeof crypto.randomUUID === "function";
   const assetDialog = byId("assetConfirmation");
   const assetFolder = byId("assetFolder");
+  const assetReconnect = byId("assetReconnect");
   const assetUpload = byId("assetUpload");
   const replacePicker = byId("assetReplacePicker");
   const assetStorageKey = "mv-dashboard-assets:" + window.location.pathname;
+  const assetPermission = {mode: "readwrite"};
   const rememberedAssets = readAssetChanges();
+  let savedAssetRoot = null;
   let assetRoot = null;
   let scannedAssets = new Map();
   let deletedAssets = [];
   let assetAction = null;
   let assetBusy = false;
   let replacementTarget = null;
+
+  function projectFolderRecord(mode, operation) {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open("mv-script-dashboard", 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("folders");
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const database = open.result;
+        try {
+          const transaction = database.transaction("folders", mode);
+          const result = operation(transaction.objectStore("folders"), assetStorageKey);
+          transaction.oncomplete = () => {
+            database.close();
+            resolve(result.result);
+          };
+          transaction.onabort = () => {
+            database.close();
+            reject(transaction.error);
+          };
+        } catch (error) {
+          database.close();
+          reject(error);
+        }
+      };
+    });
+  }
 
   function assetKind(path) {
     if (!safePath(path) || path.startsWith(trashDirectory + "/")) return "";
@@ -1215,48 +1249,89 @@
     return {label: "", recyclable: false};
   }
 
-  async function connectAssetFolder() {
-    assetFolder.disabled = true;
+  function isProjectFolder(root) {
+    return root?.kind === "directory" && typeof project.folder === "string" &&
+      pathKey(root.name) === pathKey(project.folder);
+  }
+
+  async function loadAssetFolder(root) {
+    if (!isProjectFolder(root)) throw new Error(t.assetCurrentFolder);
+    await checkDashboardSnapshot(root);
+    const found = new Map();
+    for (const name of assetDirectories) {
+      let directory;
+      try {
+        directory = await root.getDirectoryHandle(name);
+      } catch (error) {
+        if (["NotFoundError", "TypeMismatchError"].includes(error.name)) continue;
+        throw error;
+      }
+      await scanAssets(directory, name, found);
+    }
+    const files = new Set(found.keys());
+    const known = new Map([...rememberedAssets.keys()].map(path => [path, path]));
+    for (const [key, file] of paths) known.set(key, file.path);
+    for (const [key, path] of known) {
+      if (!files.has(key) && await hasFile(root, path)) files.add(key);
+    }
+    const trash = await readDeletedAssets(root);
+    assetRoot = root;
+    checkedFiles = files;
+    scannedAssets = found;
+    deletedAssets = trash;
+    for (const {path} of trash) rememberedAssets.set(pathKey(path), files.has(pathKey(path)));
+    for (const key of rememberedAssets.keys()) rememberedAssets.set(key, files.has(key));
+    rememberAssetChanges();
+  }
+
+  function showAssetConnectionError(error) {
+    if (error.name === "AbortError") return;
+    const wrongFolder = error.message === t.assetCurrentFolder || error.name === "NotFoundError";
+    byId("assetNotice").textContent = wrongFolder ? t.assetCurrentFolder : t.assetError;
+  }
+
+  async function connectAssetFolder(renewPermission = false) {
+    if (assetBusy) return;
+    assetBusy = true;
     byId("assetNotice").textContent = "";
+    renderAssets();
     try {
-      const root = await window.showDirectoryPicker({mode: "readwrite"});
-      if (typeof project.folder !== "string" || pathKey(root.name) !== pathKey(project.folder)) {
-        throw new Error(t.assetCurrentFolder);
-      }
-      await checkDashboardSnapshot(root);
-      const found = new Map();
-      for (const name of assetDirectories) {
-        let directory;
+      const root = renewPermission ? savedAssetRoot : await window.showDirectoryPicker(assetPermission);
+      if (renewPermission && (await root.requestPermission(assetPermission)) !== "granted") return;
+      await loadAssetFolder(root);
+      savedAssetRoot = root;
+      if (!renewPermission) {
         try {
-          directory = await root.getDirectoryHandle(name);
-        } catch (error) {
-          if (["NotFoundError", "TypeMismatchError"].includes(error.name)) continue;
-          throw error;
+          await projectFolderRecord("readwrite", (folders, key) => folders.put(root, key));
+        } catch {
+          byId("assetNotice").textContent = t.assetFolderNotSaved;
         }
-        await scanAssets(directory, name, found);
       }
-      const files = new Set(found.keys());
-      const known = new Map([...rememberedAssets.keys()].map(path => [path, path]));
-      for (const [key, file] of paths) known.set(key, file.path);
-      for (const [key, path] of known) {
-        if (!files.has(key) && await hasFile(root, path)) files.add(key);
-      }
-      const trash = await readDeletedAssets(root);
-      assetRoot = root;
-      checkedFiles = files;
-      scannedAssets = found;
-      deletedAssets = trash;
-      for (const {path} of trash) rememberedAssets.set(pathKey(path), files.has(pathKey(path)));
-      for (const key of rememberedAssets.keys()) rememberedAssets.set(key, files.has(key));
-      rememberAssetChanges();
-      render();
     } catch (error) {
-      if (error.name !== "AbortError") {
-        byId("assetNotice").textContent = error.message === t.assetCurrentFolder || error.name === "NotFoundError"
-          ? t.assetCurrentFolder : t.assetError;
+      showAssetConnectionError(error);
+    } finally {
+      assetBusy = false;
+      render();
+    }
+  }
+
+  async function restoreAssetFolder() {
+    if (!canManageAssets || !project.folder) return;
+    assetBusy = true;
+    renderAssets();
+    try {
+      const root = await projectFolderRecord("readonly", (folders, key) => folders.get(key)).catch(() => null);
+      if (!isProjectFolder(root) || typeof root.queryPermission !== "function") return;
+      savedAssetRoot = root;
+      if ((await root.queryPermission(assetPermission)) === "granted") await loadAssetFolder(root);
+    } catch (error) {
+      if (error.name !== "NotAllowedError") {
+        savedAssetRoot = null;
+        showAssetConnectionError(error);
       }
     } finally {
-      assetFolder.disabled = false;
+      assetBusy = false;
+      render();
     }
   }
 
@@ -1801,10 +1876,12 @@
     byId("assetFilters").hidden = present.length === 0;
     assetFolder.hidden = !canManageAssets;
     assetFolder.disabled = assetBusy;
+    assetReconnect.hidden = !canManageAssets || !savedAssetRoot || Boolean(assetRoot);
+    assetReconnect.disabled = assetBusy;
     assetUpload.hidden = !canManageAssets;
     assetUpload.disabled = !assetRoot || assetBusy;
     byId("assetAccess").textContent = canManageAssets
-      ? assetRoot ? t.connectedAssets : t.assetConnectHint
+      ? assetRoot ? t.connectedAssets : savedAssetRoot ? t.assetPermissionNeeded : t.assetConnectHint
       : t.assetUnsupported;
     byId("assetTrash").hidden = !assetRoot || !deletedAssets.length;
     byId("assetTrashTitle").textContent = t.trash + " · " + deletedAssets.length;
@@ -1862,7 +1939,8 @@
     }
   }
 
-  assetFolder.addEventListener("click", connectAssetFolder);
+  assetFolder.addEventListener("click", () => connectAssetFolder());
+  assetReconnect.addEventListener("click", () => connectAssetFolder(true));
   assetUpload.addEventListener("click", () => byId("assetUploadPicker").click());
   byId("assetUploadPicker").addEventListener("change", event => {
     const files = [...event.target.files];
@@ -1999,7 +2077,9 @@
     previewHistory.length = 0;
     byId("previewImage").removeAttribute("src");
   });
+  assetReconnect.textContent = t.reconnectAssets;
   render();
+  restoreAssetFolder();
 </script>
 </body>
 </html>
