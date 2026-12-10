@@ -49,6 +49,7 @@ class ShareDashboardTests(unittest.TestCase):
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         self.addCleanup(self.stop, process)
+        self.process = process
         header = process.stdout.readline()
         if not header:
             self.fail(process.stderr.read())
@@ -127,6 +128,42 @@ class ShareDashboardTests(unittest.TestCase):
         self.assertEqual(body, b'')
         headers, _ = self.request('sample.mp4', status=416, headers={'Range': 'bytes=15-'})
         self.assertEqual(headers['Content-Range'], 'bytes */10')
+
+    def test_followed_categories_update_without_changing_the_link(self):
+        character = 'assets/characters/lead.png'
+        reference = 'assets/uploads/new-reference.webp'
+        scene = 'assets/scenes/stage.png'
+        voice = 'assets/characters/lead.wav'
+        for path in (character, reference, scene, voice):
+            file = self.root / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b'test media')
+        self.record['assets'] = [{'path': character}, {'path': voice}]
+        self.save_project()
+        link = self.start('--follow-category', 'characters', '--follow-category', 'references')
+        self.assertEqual(self.snapshot()['lanFiles'], [character])
+        self.request(reference, status=404)
+        self.request(voice, status=404)
+
+        self.record['assets'].extend([{'path': reference, 'category': 'references'}, {'path': scene}])
+        self.save_project()
+        self.assertEqual(self.request(reference, base=link)[1], b'test media')
+        self.assertEqual(self.snapshot()['lanFiles'], sorted([character, reference]))
+        self.request(scene, status=404)
+
+        self.record['assets'][0]['category'] = 'other'
+        self.save_project()
+        self.request(character, status=404)
+        self.assertEqual(self.snapshot()['lanFiles'], [reference])
+
+    def test_existing_session_record_reuses_the_same_link(self):
+        link = self.start()
+        self.process.terminate()
+        self.process.wait(timeout=4)
+        session = self.root / '.session.json'
+        session.write_text(json.dumps({'project': str(self.root.resolve()), 'link': link}), encoding='utf-8')
+        self.assertEqual(self.start('--resume-session', str(session), '--follow-category', 'characters'), link)
+        self.assertEqual(self.snapshot()['project']['title'], 'Room preview')
 
 
 if __name__ == '__main__':

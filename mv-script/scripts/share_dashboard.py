@@ -9,7 +9,7 @@ import re
 import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 DASHBOARD = 'project_dashboard.html'
 TEMPLATE = Path(__file__).resolve().parents[1] / 'assets' / 'project-dashboard.html'
@@ -17,8 +17,23 @@ DATA = re.compile(r'(<script type="application/json" id="project-data">)(.*?)(</
 PRIVATE_NETWORKS = tuple(ipaddress.IPv4Network(prefix) for prefix in (
     '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16',
 ))
-MEDIA = frozenset('avif bmp gif jpeg jpg png svg webp aac aif aiff flac m4a mp3 ogg opus wav m4v mov mp4 ogv webm'.split())
+IMAGES = frozenset('avif bmp gif jpeg jpg png svg webp'.split())
+AUDIO = frozenset('aac aif aiff flac m4a mp3 ogg opus wav'.split())
+VIDEO = frozenset('m4v mov mp4 ogv webm'.split())
+MEDIA = IMAGES | AUDIO | VIDEO
 OTHER_FILES = frozenset('csv md markdown pdf srt txt vtt zip'.split())
+FOLLOW_CATEGORIES = ('characters', 'references')
+ASSET_CATEGORIES = frozenset((
+    'characters', 'scenes', 'props', 'storyboards', 'references', 'audio', 'outputs', 'other',
+))
+ASSET_FOLDERS = {
+    'characters': 'characters', 'cast': 'characters',
+    'scenes': 'scenes', 'backgrounds': 'scenes', 'environments': 'scenes',
+    'props': 'props', 'storyboard': 'storyboards', 'storyboards': 'storyboards',
+    'storyboard_images': 'storyboards', 'references': 'references',
+    'audio': 'audio', 'music': 'audio', 'animatic': 'outputs', 'still_edit': 'outputs',
+    'outputs': 'outputs', 'renders': 'outputs',
+}
 DASHBOARD_POLICY = (
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data:; media-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
@@ -97,8 +112,42 @@ def shared_files(root, initial, include, recorded_media):
     return frozenset(allowed)
 
 
-def render_dashboard(root, template, allowed):
+def followed_media(record, categories):
+    """Share only currently registered media in the opted-in categories."""
+    if not categories:
+        return set()
+    assets = record.get('assets')
+    explicit = {}
+    for entry in assets if isinstance(assets, list) else ():
+        if not isinstance(entry, dict) or not valid_path(entry.get('path')):
+            continue
+        category = entry.get('category')
+        if isinstance(category, str) and category in ASSET_CATEGORIES:
+            explicit[entry['path']] = category
+
+    allowed = set()
+    for entry in file_records(record):
+        path = entry.get('path')
+        if not valid_path(path):
+            continue
+        suffix = extension(path)
+        if suffix not in MEDIA:
+            continue
+        category = explicit.get(path, entry.get('category'))
+        if not isinstance(category, str) or category not in ASSET_CATEGORIES:
+            folders = path.lower().split('/')[:-1]
+            category = next((ASSET_FOLDERS[part] for part in folders if part in ASSET_FOLDERS), None)
+            if category is None and suffix not in AUDIO:
+                if 'source_media' in folders or entry.get('role') == 'reference':
+                    category = 'references'
+        if category in categories and (category != 'characters' or suffix in IMAGES):
+            allowed.add(path)
+    return allowed
+
+
+def render_dashboard(root, template, allowed, categories):
     record = read_project(root)
+    allowed = allowed | followed_media(record, categories)
     record['lanPreview'] = True
     record['lanFiles'] = sorted(path for path in allowed if project_file(root, path) is not None)
     for entry in file_records(record):
@@ -147,7 +196,7 @@ class ShareHandler(BaseHTTPRequestHandler):
             return
         if path in ('', DASHBOARD):
             try:
-                body = render_dashboard(self.server.root, self.server.template, self.server.allowed)
+                body = render_dashboard(self.server.root, self.server.template, self.server.allowed, self.server.categories)
             except (OSError, ValueError):
                 self.send_error(503, 'The project dashboard is unavailable.')
                 return
@@ -157,7 +206,7 @@ class ShareHandler(BaseHTTPRequestHandler):
                 self.write_body(body)
             return
 
-        source = project_file(self.server.root, path) if path in self.server.allowed else None
+        source = self.shared_path(path)
         if source is None:
             self.send_error(404)
             return
@@ -195,6 +244,19 @@ class ShareHandler(BaseHTTPRequestHandler):
                         break
                     remaining -= len(chunk)
 
+    def shared_path(self, path):
+        if path in self.server.allowed:
+            return project_file(self.server.root, path)
+        categories = self.server.categories
+        if not categories or not valid_path(path) or extension(path) not in MEDIA:
+            return None
+        try:
+            if path not in followed_media(read_project(self.server.root), categories):
+                return None
+        except (OSError, ValueError):
+            return None
+        return project_file(self.server.root, path)
+
     def headers_for(self, media_type, length, policy="default-src 'none'; sandbox"):
         self.send_header('Content-Type', media_type)
         self.send_header('Content-Length', str(length))
@@ -212,6 +274,21 @@ class ShareHandler(BaseHTTPRequestHandler):
         return True
 
 
+def resumed_link(path, root, address):
+    record = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(record, dict) or record.get('project') != str(root):
+        raise ValueError('The session record belongs to a different project.')
+    raw_link = record.get('link')
+    if not isinstance(raw_link, str):
+        raise ValueError('The session record does not contain a valid link.')
+    link = urlsplit(raw_link)
+    match = re.fullmatch(r'/([A-Za-z0-9_-]{32})/', link.path)
+    if (link.scheme != 'http' or link.netloc != f'{address}:{link.port}' or not link.port
+            or link.query or link.fragment or not match):
+        raise ValueError('The session record does not match the selected host address.')
+    return link.port, match[1]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project', type=Path, help='Project folder containing project_dashboard.html')
@@ -219,6 +296,10 @@ def main():
     parser.add_argument('--port', type=int, default=8765, help='Listening port (default: 8765)')
     parser.add_argument('--recorded-media', action='store_true', help='Also share image, audio, and video files recorded on launch')
     parser.add_argument('--include', action='append', default=[], metavar='PROJECT_PATH', help='Share one project-relative file; repeat for more')
+    parser.add_argument('--follow-category', action='append', choices=FOLLOW_CATEGORIES, default=[],
+                        help='Share currently registered media in this category; repeat for more')
+    parser.add_argument('--resume-session', type=Path, metavar='SESSION_JSON',
+                        help='Reuse the link in a local session record after stopping its previous server')
     args = parser.parse_args()
     try:
         address = ipaddress.IPv4Address(args.bind)
@@ -230,7 +311,10 @@ def main():
         initial = read_project(root)
         template = TEMPLATE.read_text(encoding='utf-8')
         allowed = shared_files(root, initial, args.include, args.recorded_media)
-        server = ThreadingHTTPServer((str(address), args.port), ShareHandler)
+        categories = frozenset(args.follow_category)
+        port, token = resumed_link(args.resume_session, root, address) if args.resume_session \
+            else (args.port, secrets.token_urlsafe(24))
+        server = ThreadingHTTPServer((str(address), port), ShareHandler)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 
@@ -238,8 +322,11 @@ def main():
         server.root = root
         server.template = template
         server.allowed = allowed
-        server.token = secrets.token_urlsafe(24)
-        print(f'Read-only dashboard ({len(allowed)} shared files):', flush=True)
+        server.categories = categories
+        server.token = token
+        current = allowed | followed_media(initial, categories)
+        count = sum(project_file(root, path) is not None for path in current)
+        print(f'Read-only dashboard ({count} shared files):', flush=True)
         print(f'http://{address}:{server.server_port}/{server.token}/', flush=True)
         print('Press Ctrl+C to stop sharing.', flush=True)
         try:

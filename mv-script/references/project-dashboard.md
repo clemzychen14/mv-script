@@ -28,7 +28,9 @@ python3 mv-script/scripts/share_dashboard.py mv_project/my-mv --bind 192.168.1.2
 
 Replace the example address with the host's IPv4 address on the intended local network. Devices on that network can open the printed link in their browser. The link contains a session-specific access token. Use it with people on the trusted local network. Keep the host running and stop the server with Ctrl+C to revoke the link. The default address `127.0.0.1` is useful for previewing on the host.
 
-By default the session shares the dashboard record. Add `--recorded-media` to include the image, video, and audio files the dashboard records at launch, or repeat `--include` with individual project-relative paths. Use `--include` for selected Markdown, text, PDF, or ZIP files. The server reads the current progress record on each refresh. Restart a session to change the files it shares. Guests can navigate the dashboard and preview the shared files. Use the regular local page on the host for uploads, replacements, and cleanup.
+By default the session shares the dashboard record. Add `--recorded-media` to include the image, video, and audio files the dashboard records at launch, or repeat `--include` with individual project-relative paths. Use `--include` for selected Markdown, text, PDF, or ZIP files. The server reads the current progress record on each refresh. Guests can navigate the dashboard and preview the shared files. Use the regular local page on the host for uploads, replacements, and cleanup.
+
+Use `--follow-category characters --follow-category references` when new character images and reference media should be shared on the same link as they are registered. The scope follows the current dashboard records. It supports explicit asset categories and the usual project folders. Files removed from these categories stop being shared unless they were included separately. Refresh the viewer to see newly shared assets. For a managed local session, `--resume-session <session.json>` can reuse its link after the previous server stops if the host IP is still the same.
 
 ## Upload, replace, delete, and restore assets
 
