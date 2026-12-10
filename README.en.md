@@ -79,6 +79,8 @@ The skill creates `project_dashboard.html` at the root of each new project and r
 
 The skill refreshes the dashboard after saving deliverables or recording decisions. **Check project files** verifies recorded paths. Approvals follow the project record. To resume, ask “Open this project's director dashboard and show me the next decision.” [Dashboard workflow and template](mv-script/references/project-dashboard.md)
 
+In Chrome or Edge, open the local dashboard and select the current project folder under **Assets**. **Delete** shows recorded asset references before moving the file into the project recycle folder. **Restore** returns it to its original path if that path is free. [Asset deletion and restore](mv-script/references/project-dashboard.md#delete-and-restore-assets)
+
 ## Visual assets
 
 You can start with a clear photograph, an illustration, or partial views and add materials as you go. Once the script is settled, identify the three-view character sheets, separate face close-ups, key props, and scene images the shots will need. Adopt usable references and create the missing images required by the script.

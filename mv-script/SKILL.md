@@ -29,6 +29,7 @@ Use the user's latest request and the materials already approved. For an open br
 | --- | --- |
 | Organize existing or mixed project folders | Group by project, move authorized files, verify references, and deliver sibling folders and their index |
 | Track project progress or open the director dashboard | Open, create, or refresh the project's browser dashboard from actual files and approval records. Link it with the current next action and any blockers |
+| Manage an asset in the director dashboard | Use the dashboard's asset list and project recycle folder. Resolve affected shot and handoff references when the project resumes |
 | Analyze only the footage, music, or a character image | Deliver the requested analysis |
 | Start an animated or mixed-media project | Establish the visual style and adopted references at kickoff. Use a few representative frames or test images if the look is open |
 | Establish assets or add turnarounds, face close-ups, props, or environments | Adopt or create the assets needed for the script or requested scope. Record their approved versions and shot uses |

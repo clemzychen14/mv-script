@@ -58,6 +58,8 @@
     font-size: 13px; text-decoration: none;
   }
   .button:hover, .file:hover { background: var(--hover); }
+  .button:disabled { cursor: default; opacity: .55; }
+  .button.danger { color: #ffb2a9; }
   .next {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 300px);
     align-items: center; gap: 16px; padding: 14px 16px; border-radius: 5px;
@@ -147,6 +149,17 @@
   .preview { padding: 0 12px 12px; }
   .preview .meta { margin-bottom: 8px; }
   video { width: 100%; max-height: 60vh; background: #121212; border-radius: 4px; }
+  .asset-body { padding: 0 14px 14px; }
+  .asset-list { display: grid; gap: 6px; max-height: 300px; overflow: auto; }
+  .asset-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; align-items: center; }
+  .asset-info { display: grid; gap: 2px; min-width: 0; }
+  .asset-info .note { padding-inline: 8px; }
+  .asset-trash { margin-top: 10px; }
+  .asset-trash[open] summary { margin-bottom: 8px; }
+  #assetNotice:not(:empty), #assetMessage:not(:empty) { margin-top: 7px; }
+  .dialog-path { overflow-wrap: anywhere; font-weight: 650; }
+  .dialog-actions { margin-top: 14px; justify-content: flex-end; }
+  .asset-uses { padding-left: 20px; margin: 6px 0 0; }
   dialog {
     max-width: min(90vw, 540px); max-height: 90vh; padding: 16px; overflow: auto;
     color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
@@ -214,6 +227,27 @@
           <table id="shotTable" aria-labelledby="shotsTitle"><thead id="shotHead"></thead></table>
         </div>
       </section>
+      <section class="surface" id="assets" aria-labelledby="assetsTitle">
+        <header class="section-head">
+          <div class="bar">
+            <h2 id="assetsTitle"></h2>
+            <button type="button" class="button" id="assetFolder"></button>
+          </div>
+          <p class="meta" id="assetAccess"></p>
+          <p class="meta" id="assetNotice" role="status"></p>
+        </header>
+        <div class="filters" id="assetFilters" hidden>
+          <label><span id="assetSearchLabel"></span><input type="search" id="assetSearch"></label>
+        </div>
+        <div class="asset-body">
+          <p class="meta" id="assetEmpty" hidden></p>
+          <div class="asset-list" id="assetList"></div>
+          <details class="asset-trash" id="assetTrash" hidden>
+            <summary id="assetTrashTitle"></summary>
+            <div class="asset-list" id="trashList"></div>
+          </details>
+        </div>
+      </section>
       <section class="surface" id="versions" aria-labelledby="versionsTitle">
         <header class="section-head"><h2 id="versionsTitle"></h2></header>
         <p class="empty" id="versionEmpty" hidden></p>
@@ -231,6 +265,16 @@
       <form method="dialog"><button class="button" id="closeVerification" autofocus></button></form>
     </div>
     <div id="verificationBody"></div>
+  </dialog>
+  <dialog id="assetConfirmation" aria-labelledby="assetDialogTitle" aria-describedby="assetMessage">
+    <h2 id="assetDialogTitle"></h2>
+    <p class="dialog-path" id="assetPath"></p>
+    <p class="meta" id="assetMessage"></p>
+    <div id="assetUses"></div>
+    <form method="dialog" class="actions dialog-actions">
+      <button class="button" id="assetCancel" autofocus></button>
+      <button type="button" class="button" id="assetConfirm"></button>
+    </form>
   </dialog>
 <script type="application/json" id="project-data">
 {
@@ -266,7 +310,23 @@
       scanned: "已核对文件是否存在。审批仍以项目记录为准。",
       seek: "定位到试剪", cue: "定位镜头", noPreview: "浏览器无法预览此文件，可以点开上方的试剪文件。",
       durationWarning: "生成时长低于该模型的最低要求", minimum: "最低生成时长",
-      seconds: "秒", missingShots: "镜头缺文件", blockedShots: "镜头等前序"
+      seconds: "秒", missingShots: "镜头缺文件", blockedShots: "镜头等前序",
+      assets: "资产", connectAssets: "选择项目文件夹", connectedAssets: "已连接项目文件夹",
+      assetConnectHint: "选择当前看板所在的项目文件夹，即可管理其素材。",
+      assetUnsupported: "此浏览器只能查看素材。可用 Chrome 或 Edge 打开本地看板来删除或恢复。",
+      assetCurrentFolder: "请选择当前看板所在的项目根目录。如果项目进度已更新，请刷新页面后再试。",
+      assetSearch: "查找素材文件", assetEmpty: "暂无可显示的素材。", assetNoMatches: "没有符合条件的素材。",
+      assetLocked: "选择当前项目文件夹后可删除素材", assetDelete: "删除", assetRestore: "恢复",
+      trash: "项目回收目录", assetDeleteTitle: "删除此素材？", assetRestoreTitle: "恢复此素材？",
+      assetDeleteHint: "素材会移到项目回收目录。现有引用会保留，相关必需素材将标记为缺失。",
+      assetRestoreHint: "素材会恢复到它原来的项目路径。", assetUses: "导演台记录的引用",
+      assetUseCount: "处引用", assetNoUses: "导演台当前没有登记对此文件的引用。",
+      assetDeleteDone: "已移到项目回收目录", assetRestoreDone: "已恢复", assetCancel: "取消",
+      assetError: "无法完成文件操作，请重新选择项目文件夹后再试。",
+      assetChanged: "素材在操作期间发生了变化，请检查原文件和回收目录。",
+      assetCollision: "原路径已有同名文件，请先处理同名文件再恢复。",
+      assetCopyError: "副本未通过核对，原文件已保留。",
+      assetCopyBusy: "正在核对并转移文件…"
     },
     en: {
       project: "MV project", progress: "Production progress", verify: "Check project files", close: "Close",
@@ -290,7 +350,23 @@
       scanned: "File presence checked. Approvals follow the project record.",
       seek: "Go to animatic", cue: "Jumped to shot", noPreview: "This file cannot be previewed here. Open the animatic file above.",
       durationWarning: "Generation duration is below the model minimum", minimum: "Minimum generation duration",
-      seconds: "s", missingShots: "Shots missing files", blockedShots: "Shots waiting on prior work"
+      seconds: "s", missingShots: "Shots missing files", blockedShots: "Shots waiting on prior work",
+      assets: "Assets", connectAssets: "Select project folder", connectedAssets: "Project folder connected",
+      assetConnectHint: "Select the folder containing this dashboard to manage its media.",
+      assetUnsupported: "This browser can view assets. Open the local dashboard in Chrome or Edge to delete or restore them.",
+      assetCurrentFolder: "Select the project root containing this dashboard. If the project record changed, reload this page before trying again.",
+      assetSearch: "Find an asset", assetEmpty: "No assets to show.", assetNoMatches: "No matching assets.",
+      assetLocked: "Select the current project folder to delete media", assetDelete: "Delete", assetRestore: "Restore",
+      trash: "Project recycle folder", assetDeleteTitle: "Delete this asset?", assetRestoreTitle: "Restore this asset?",
+      assetDeleteHint: "The asset moves to the project recycle folder. Existing references are kept and required files are marked missing.",
+      assetRestoreHint: "The asset will return to its original project path.", assetUses: "References recorded in the dashboard",
+      assetUseCount: "references", assetNoUses: "The dashboard has no recorded references to this file.",
+      assetDeleteDone: "Moved to project recycle folder", assetRestoreDone: "Restored", assetCancel: "Cancel",
+      assetError: "The file operation could not finish. Select the project folder and try again.",
+      assetChanged: "The asset changed during the operation. Check its original location and the recycle folder.",
+      assetCollision: "A file already occupies the original path. Resolve the collision before restoring.",
+      assetCopyError: "The copy could not be verified. The original was kept.",
+      assetCopyBusy: "Verifying and transferring the file…"
     }
   };
 
@@ -361,7 +437,9 @@
   }
 
   function filePresent(file) {
-    return checkedFiles ? checkedFiles.has(pathKey(file.path)) : file.present !== false;
+    const key = pathKey(file.path);
+    if (checkedFiles) return checkedFiles.has(key);
+    return rememberedAssets.get(key) ?? (file.present !== false);
   }
 
   function recordedStatus(entry) {
@@ -387,7 +465,7 @@
 
     const required = fileEntries(entry).filter(file => file.required !== false);
     if (required.some(file => !filePresent(file))) return {status: "missing", blockers};
-    if (checkedFiles && saved === "missing" && required.some(file => file.present === false)) {
+    if (saved === "missing" && required.some(file => file.present === false && filePresent(file))) {
       return {status: "review", blockers};
     }
     return {status: saved, blockers};
@@ -725,20 +803,351 @@
     renderStages();
     renderVersions();
     renderShots();
+    renderAssets();
   }
 
   const paths = new Map();
-  function registerFiles(files) {
+  const assetReferences = new Map();
+  function registerFiles(files, reference) {
     for (const file of files) {
       const key = pathKey(file.path);
       if (!paths.has(key) || file.present !== false) paths.set(key, file);
+      if (reference) {
+        if (!assetReferences.has(key)) assetReferences.set(key, new Set());
+        assetReferences.get(key).add(reference);
+      }
     }
   }
-  for (const entry of [...stages, next, ...versionFields.map(key => versions[key])]) registerFiles(fileEntries(entry));
+  for (const stage of stages) registerFiles(fileEntries(stage), stage.title || stage.id);
+  registerFiles(fileEntries(next), t.next);
+  registerFiles(fileEntries({files: data.assets}));
+  for (const key of versionFields) registerFiles(fileEntries(versions[key]), t.versions + " · " + t[key]);
   for (const shot of shots) {
-    for (const entry of shot.entries.values()) registerFiles(fileEntries(entry));
-    if (safePath(shot.thumbnail) && !paths.has(pathKey(shot.thumbnail))) registerFiles([{path: shot.thumbnail}]);
+    for (const [id, entry] of shot.entries) registerFiles(fileEntries(entry), shot.id + " · " + (entry.title || id));
+    if (safePath(shot.thumbnail)) {
+      const file = paths.get(pathKey(shot.thumbnail)) || {path: shot.thumbnail};
+      registerFiles([file], shot.id + " · " + t.storyboard);
+    }
   }
+
+  const trashDirectory = ".mv-dashboard-trash";
+  const assetDirectories = ["assets", "storyboard_images", "source_media"];
+  const dashboardName = "project_dashboard.html";
+  const canManageAssets = typeof window.showDirectoryPicker === "function" && typeof crypto.randomUUID === "function";
+  const assetDialog = byId("assetConfirmation");
+  const assetFolder = byId("assetFolder");
+  const assetStorageKey = "mv-dashboard-assets:" + window.location.pathname;
+  const rememberedAssets = readAssetChanges();
+  let assetRoot = null;
+  let scannedAssets = new Map();
+  let deletedAssets = [];
+  let assetAction = null;
+  let assetBusy = false;
+
+  function isAsset(path) {
+    return safePath(path) && !path.startsWith(trashDirectory + "/") &&
+      /\.(avif|bmp|exr|gif|heic|jpe?g|png|psd|svg|tiff?|webp|aac|aiff?|flac|m4a|mp3|ogg|opus|wav|avi|m4v|mkv|mov|mp4|mpeg|mpg|ogv|webm|blend|fbx|glb|gltf|obj|usd[acz]?)$/i.test(path);
+  }
+
+  function readAssetChanges() {
+    try {
+      const entries = JSON.parse(localStorage.getItem(assetStorageKey) || "[]");
+      return new Map(entries.filter(([path, exists]) => isAsset(path) && typeof exists === "boolean"));
+    } catch {
+      return new Map();
+    }
+  }
+
+  function rememberAssetChanges() {
+    try {
+      localStorage.setItem(assetStorageKey, JSON.stringify([...rememberedAssets]));
+    } catch {
+      // File URLs may have no browser storage. The project folder is still authoritative.
+    }
+  }
+
+  async function fileParent(root, path, create = false) {
+    const parts = path.split("/");
+    const name = parts.pop();
+    let directory = root;
+    for (const part of parts) directory = await directory.getDirectoryHandle(part, {create});
+    return {directory, name};
+  }
+
+  async function hasFile(root, path) {
+    try {
+      const {directory, name} = await fileParent(root, path);
+      await directory.getFileHandle(name);
+      return true;
+    } catch (error) {
+      if (["NotFoundError", "TypeMismatchError"].includes(error.name)) return false;
+      throw error;
+    }
+  }
+
+  async function scanAssets(directory, path, found) {
+    for await (const [name, handle] of directory.entries()) {
+      if (name.startsWith(".")) continue;
+      const child = path + "/" + name;
+      if (handle.kind === "directory" && safePath(child)) await scanAssets(handle, child, found);
+      if (handle.kind === "file" && isAsset(child)) found.set(pathKey(child), {path: child});
+    }
+  }
+
+  async function readDeletedAssets(root) {
+    const items = [];
+    let trash;
+    try {
+      trash = await root.getDirectoryHandle(trashDirectory);
+    } catch (error) {
+      if (error.name === "NotFoundError") return items;
+      throw error;
+    }
+    for await (const [id, entry] of trash.entries()) {
+      if (entry.kind !== "directory" || !/^[a-f0-9-]{36}$/.test(id)) continue;
+      try {
+        const manifest = await (await entry.getFileHandle("entry.json")).getFile();
+        const item = JSON.parse(await manifest.text());
+        if (!isAsset(item?.path) || !Number.isSafeInteger(item.size) || item.size < 0) continue;
+        const name = item.path.split("/").pop();
+        const copy = await (await entry.getFileHandle(name)).getFile();
+        if (copy.size === item.size) items.push({...item, id});
+      } catch (error) {
+        if (!["NotFoundError", "TypeMismatchError", "SyntaxError"].includes(error.name)) throw error;
+      }
+    }
+    return items;
+  }
+
+  async function connectAssetFolder() {
+    assetFolder.disabled = true;
+    byId("assetNotice").textContent = "";
+    try {
+      const root = await window.showDirectoryPicker({mode: "readwrite"});
+      if (typeof project.folder !== "string" || pathKey(root.name) !== pathKey(project.folder)) {
+        throw new Error(t.assetCurrentFolder);
+      }
+      const dashboard = await (await root.getFileHandle(dashboardName)).getFile();
+      const contents = await dashboard.text();
+      const savedData = contents.match(/<script type="application\/json" id="project-data">([\s\S]*?)<\/script>/);
+      if (savedData?.[1].replace(/\r\n?/g, "\n").trim() !== byId("project-data").textContent.trim()) {
+        throw new Error(t.assetCurrentFolder);
+      }
+      const found = new Map();
+      for (const name of assetDirectories) {
+        let directory;
+        try {
+          directory = await root.getDirectoryHandle(name);
+        } catch (error) {
+          if (["NotFoundError", "TypeMismatchError"].includes(error.name)) continue;
+          throw error;
+        }
+        await scanAssets(directory, name, found);
+      }
+      const files = new Set(found.keys());
+      const known = new Map([...rememberedAssets.keys()].map(path => [path, path]));
+      for (const [key, file] of paths) known.set(key, file.path);
+      for (const [key, path] of known) {
+        if (!files.has(key) && await hasFile(root, path)) files.add(key);
+      }
+      const trash = await readDeletedAssets(root);
+      assetRoot = root;
+      checkedFiles = files;
+      scannedAssets = found;
+      deletedAssets = trash;
+      for (const {path} of trash) rememberedAssets.set(pathKey(path), files.has(pathKey(path)));
+      for (const key of rememberedAssets.keys()) rememberedAssets.set(key, files.has(key));
+      rememberAssetChanges();
+      render();
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        byId("assetNotice").textContent = error.message === t.assetCurrentFolder || error.name === "NotFoundError"
+          ? t.assetCurrentFolder : t.assetError;
+      }
+    } finally {
+      assetFolder.disabled = false;
+    }
+  }
+
+  async function sameContents(left, right) {
+    if (left.size !== right.size) return false;
+    const chunkBytes = 1024 * 1024;
+    for (let start = 0; start < left.size; start += chunkBytes) {
+      const end = start + chunkBytes;
+      const [leftChunk, rightChunk] = await Promise.all([
+        left.slice(start, end).arrayBuffer(), right.slice(start, end).arrayBuffer()
+      ]);
+      const rightBytes = new Uint8Array(rightChunk);
+      const same = new Uint8Array(leftChunk).every((value, index) => value === rightBytes[index]);
+      if (!same) return false;
+    }
+    return true;
+  }
+
+  async function writeVerified(file, handle) {
+    await file.stream().pipeTo(await handle.createWritable());
+    if (!await sameContents(file, await handle.getFile())) throw new Error(t.assetCopyError);
+  }
+
+  async function recycleAsset(root, path) {
+    const {directory, name} = await fileParent(root, path);
+    const original = await directory.getFileHandle(name);
+    const before = await original.getFile();
+    const trash = await root.getDirectoryHandle(trashDirectory, {create: true});
+    const id = crypto.randomUUID();
+    const entry = await trash.getDirectoryHandle(id, {create: true});
+    const backup = await entry.getFileHandle(name, {create: true});
+    await writeVerified(before, backup);
+    const manifest = await entry.getFileHandle("entry.json", {create: true});
+    await new Blob([JSON.stringify({path, size: before.size})]).stream().pipeTo(await manifest.createWritable());
+    const latest = await original.getFile();
+    if (latest.lastModified !== before.lastModified || !await sameContents(latest, await backup.getFile())) {
+      throw new Error(t.assetChanged);
+    }
+    await directory.removeEntry(name);
+    return {path, id, size: before.size};
+  }
+
+  async function restoreAsset(root, item) {
+    const {directory, name} = await fileParent(root, item.path, true);
+    try {
+      await directory.getFileHandle(name);
+      throw new Error(t.assetCollision);
+    } catch (error) {
+      if (error.name === "TypeMismatchError") throw new Error(t.assetCollision);
+      if (error.name !== "NotFoundError") throw error;
+    }
+    const trash = await root.getDirectoryHandle(trashDirectory);
+    const entry = await trash.getDirectoryHandle(item.id);
+    const file = await (await entry.getFileHandle(name)).getFile();
+    if (file.size !== item.size) throw new Error(t.assetChanged);
+    const target = await directory.getFileHandle(name, {create: true});
+    const placeholder = await target.getFile();
+    if (placeholder.size) throw new Error(t.assetCollision);
+    try {
+      await writeVerified(file, target);
+    } catch (error) {
+      const current = await target.getFile();
+      if (!current.size && current.lastModified === placeholder.lastModified) await directory.removeEntry(name);
+      throw error;
+    }
+    await entry.removeEntry(name);
+    await entry.removeEntry("entry.json");
+    await trash.removeEntry(item.id);
+  }
+
+  function openAssetDialog(file, restore) {
+    assetAction = {file, restore};
+    byId("assetDialogTitle").textContent = restore ? t.assetRestoreTitle : t.assetDeleteTitle;
+    byId("assetPath").textContent = file.path;
+    byId("assetMessage").textContent = restore ? t.assetRestoreHint : t.assetDeleteHint;
+    const uses = byId("assetUses");
+    uses.replaceChildren();
+    if (!restore) {
+      const refs = assetReferences.get(pathKey(file.path));
+      uses.append(element("p", "meta", refs?.size ? t.assetUses : t.assetNoUses));
+      if (refs?.size) {
+        const list = element("ul", "asset-uses");
+        for (const ref of refs) list.append(element("li", "", ref));
+        uses.append(list);
+      }
+    }
+    const confirm = byId("assetConfirm");
+    confirm.textContent = restore ? t.assetRestore : t.assetDelete;
+    confirm.classList.toggle("danger", !restore);
+    assetDialog.showModal();
+  }
+
+  function assetRow(file, restore = false) {
+    const row = element("div", "asset-item");
+    const info = element("div", "asset-info");
+    info.append(restore ? element("span", "file", file.path) : fileRow(file));
+    const references = assetReferences.get(pathKey(file.path));
+    if (references?.size && !restore) info.append(element("span", "note", references.size + " " + t.assetUseCount));
+    const action = element("button", "button" + (restore ? "" : " danger"), restore ? t.assetRestore : t.assetDelete);
+    action.type = "button";
+    action.disabled = !assetRoot || assetBusy;
+    action.setAttribute("aria-label", action.textContent + " " + file.path);
+    if (!assetRoot) action.title = t.assetLocked;
+    action.addEventListener("click", () => openAssetDialog(file, restore));
+    row.append(info, action);
+    return row;
+  }
+
+  function renderAssets() {
+    const library = new Map(scannedAssets);
+    for (const [key, file] of paths) {
+      if (isAsset(file.path)) library.set(key, file);
+    }
+    const present = [...library.values()].filter(filePresent).sort((left, right) => left.path.localeCompare(right.path));
+    const query = byId("assetSearch").value.trim().toLocaleLowerCase();
+    const matches = present.filter(file => [file.label, file.path].filter(Boolean).join(" ").toLocaleLowerCase().includes(query));
+    byId("assetList").replaceChildren(...matches.map(file => assetRow(file)));
+    const noAssets = byId("assetEmpty");
+    noAssets.hidden = matches.length > 0;
+    noAssets.textContent = present.length ? t.assetNoMatches : t.assetEmpty;
+    byId("assetFilters").hidden = present.length === 0;
+    assetFolder.hidden = !canManageAssets;
+    byId("assetAccess").textContent = canManageAssets
+      ? assetRoot ? t.connectedAssets : t.assetConnectHint
+      : t.assetUnsupported;
+    byId("assetTrash").hidden = !assetRoot || !deletedAssets.length;
+    byId("assetTrashTitle").textContent = t.trash + " · " + deletedAssets.length;
+    byId("trashList").replaceChildren(...deletedAssets.map(file => assetRow(file, true)));
+  }
+
+  async function applyAssetAction() {
+    if (assetBusy || !assetRoot || !assetAction) return;
+    const {file, restore} = assetAction;
+    const key = pathKey(file.path);
+    assetBusy = true;
+    byId("assetCancel").disabled = true;
+    byId("assetConfirm").disabled = true;
+    byId("assetMessage").textContent = t.assetCopyBusy;
+    const apply = async () => {
+      if (restore) {
+        await restoreAsset(assetRoot, file);
+        checkedFiles.add(key);
+        scannedAssets.set(key, {path: file.path});
+        deletedAssets = deletedAssets.filter(entry => entry.id !== file.id);
+      } else {
+        const item = await recycleAsset(assetRoot, file.path);
+        checkedFiles.delete(key);
+        deletedAssets.push(item);
+      }
+      rememberedAssets.set(key, restore);
+      rememberAssetChanges();
+    };
+    try {
+      if (navigator.locks) await navigator.locks.request(assetStorageKey, apply);
+      else await apply();
+      assetDialog.close();
+      render();
+      byId("assetNotice").textContent = (restore ? t.assetRestoreDone : t.assetDeleteDone) + " · " + file.path;
+      if (!restore) byId("assetTrash").open = true;
+    } catch (error) {
+      const knownErrors = [t.assetChanged, t.assetCollision, t.assetCopyError];
+      byId("assetMessage").textContent = knownErrors.includes(error.message) ? error.message : t.assetError;
+      deletedAssets = await readDeletedAssets(assetRoot).catch(() => deletedAssets);
+      const exists = await hasFile(assetRoot, file.path).catch(() => null);
+      if (exists === true) checkedFiles.add(key);
+      if (exists === false) checkedFiles.delete(key);
+      render();
+    } finally {
+      assetBusy = false;
+      byId("assetCancel").disabled = false;
+      byId("assetConfirm").disabled = false;
+      renderAssets();
+      if (!assetDialog.open) assetFolder.focus({preventScroll: true});
+    }
+  }
+
+  assetFolder.addEventListener("click", connectAssetFolder);
+  byId("assetSearch").addEventListener("input", renderAssets);
+  byId("assetConfirm").addEventListener("click", applyAssetAction);
+  assetDialog.addEventListener("cancel", event => {
+    if (assetBusy) event.preventDefault();
+  });
 
   function showVerification(message, files) {
     const modal = byId("verification");
@@ -773,11 +1182,13 @@
       pathsFound.add(pathKey(parts.join("/")));
     }
     picker.value = "";
-    if (!valid || !pathsFound.has("project_dashboard.html")) {
+    if (!valid || !pathsFound.has(dashboardName)) {
       showVerification(t.badFolder);
       return;
     }
     checkedFiles = pathsFound;
+    for (const key of rememberedAssets.keys()) rememberedAssets.set(key, pathsFound.has(key));
+    rememberAssetChanges();
     render();
     showVerification(t.scanned, [...paths.values()]);
   });
@@ -788,10 +1199,12 @@
   for (const [id, label] of [
     ["verifyFiles", "verify"], ["nextLabel", "next"], ["stageTitle", "stages"], ["shotsTitle", "shots"],
     ["versionsTitle", "versions"], ["searchLabel", "search"], ["groupLabel", "group"], ["statusLabel", "status"],
-    ["verificationTitle", "verify"], ["closeVerification", "close"], ["versionEmpty", "noVersions"]
+    ["verificationTitle", "verify"], ["closeVerification", "close"], ["versionEmpty", "noVersions"],
+    ["assetsTitle", "assets"], ["assetFolder", "connectAssets"], ["assetSearchLabel", "assetSearch"],
+    ["assetCancel", "assetCancel"]
   ]) byId(id).textContent = t[label];
 
-  for (const label of ["stages", "shots", "versions"]) {
+  for (const label of ["stages", "shots", "assets", "versions"]) {
     const link = element("a", "button", t[label]);
     link.href = "#" + label;
     byId("navigation").append(link);

@@ -18,6 +18,14 @@ Refresh affected records after a saved deliverable or decision. Use the adopted 
 
 Verify the new links against the project folder and use a fresh `project.updatedAt` after saving the changes. If no project files or decisions changed, use the existing snapshot and record any verification that is needed.
 
+## Delete and restore assets
+
+Open the local dashboard in Chrome or Edge and select the folder containing the current dashboard from **Assets**. Grant read and write access to that project folder. The list includes media from `assets/`, `storyboard_images/`, `source_media/`, and project-relative media registered elsewhere in the dashboard. To list additional known assets in the saved snapshot, add an optional top-level `assets` array with the same file records as a stage.
+
+**Delete** shows the original path and lists references known to the dashboard. Confirming copies the file into the project's `.mv-dashboard-trash/`, verifies the copy, then removes it from the original path. Required dashboard references show the file as missing. Use **Restore** in the recycle folder to put the file back at its original path. Restore stops if that path is occupied. Select the project folder again after reopening the dashboard to load current file and recycle status. Browsers without writable folder selection can still view the saved snapshot and run the supported read-only checks.
+
+On the next project update, reconcile missing files with the dashboard, asset index, and affected handoff records. Treat the dashboard's reference list as the references it has recorded. Markdown source records and relative paths outside the dashboard need their own check before updating them.
+
 ## Overview and stages
 
 Set `language` to `zh` or `en`. Use the actual project directory basename in `project.folder` and an ISO date or timestamp in `project.updatedAt`. Add `nextAction` when there is a specific decision or deliverable the user should open next. Give it a short action title, an optional note, and the relevant links. Its optional `stage` is a stage ID used for fallback notes and links. Remove or replace the next action once it is resolved.
