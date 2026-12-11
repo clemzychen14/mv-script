@@ -2010,10 +2010,13 @@
     if (!restore) row.append(assetCover(file));
     const info = element("div", "asset-info");
     info.append(restore ? element("span", "file", file.path) : fileRow({...file, role: undefined}));
+    const key = pathKey(file.path);
     const lifecycle = restore ? null : assetLifecycle(file.path);
-    const references = assetReferences.get(pathKey(file.path));
+    const note = restore ? null : assetRecords.get(key)?.note;
+    const references = assetReferences.get(key);
     if (lifecycle?.label) info.append(element("span", "note", lifecycle.label));
     if (lifecycle?.reason) info.append(element("span", "note", lifecycle.reason));
+    if (typeof note === "string" && note.trim()) info.append(element("span", "note", note));
     if (references?.size && !restore) info.append(element("span", "note", references.size + " " + (references.size === 1 ? t.assetUseOne : t.assetUseCount)));
     row.append(info);
     if (lanPreview) return row;
