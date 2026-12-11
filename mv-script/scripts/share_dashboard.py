@@ -9,6 +9,7 @@ import re
 import secrets
 import signal
 import tempfile
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -98,15 +99,15 @@ def read_project(root):
     return record
 
 
-def shared_files(root, initial, include, recorded_media):
-    allowed = set()
-    if recorded_media:
-        candidates = [record.get('path') for record in file_records(initial)]
-        for shot in initial.get('shots', []):
-            if isinstance(shot, dict):
-                candidates.append(shot.get('thumbnail'))
-        allowed.update(path for path in candidates if valid_path(path) and extension(path) in MEDIA
-                       and project_file(root, path) is not None)
+def media_paths(record):
+    candidates = {entry.get('path') for entry in file_records(record) if valid_path(entry.get('path'))}
+    candidates.update(shot['thumbnail'] for shot in record['shots']
+                      if isinstance(shot, dict) and valid_path(shot.get('thumbnail')))
+    return {path for path in candidates if extension(path) in MEDIA}
+
+
+def shared_files(root, existing_media, include, recorded_media):
+    allowed = set(existing_media) if recorded_media else set()
     for path in include:
         if not valid_path(path) or extension(path) not in MEDIA | OTHER_FILES or project_file(root, path) is None:
             raise ValueError('Cannot share this path: ' + path)
@@ -147,9 +148,16 @@ def followed_media(record, categories):
     return allowed
 
 
-def render_dashboard(root, template, allowed, categories):
+def live_media(record, categories, baseline):
+    paths = followed_media(record, categories)
+    if baseline is not None:
+        paths.update(media_paths(record) - baseline)
+    return paths
+
+
+def render_dashboard(root, template, allowed, categories, baseline):
     record = read_project(root)
-    allowed = allowed | followed_media(record, categories)
+    allowed = allowed | live_media(record, categories, baseline)
     record['lanPreview'] = True
     record['lanFiles'] = sorted(path for path in allowed if project_file(root, path) is not None)
     for entry in file_records(record):
@@ -198,7 +206,8 @@ class ShareHandler(BaseHTTPRequestHandler):
             return
         if path in ('', DASHBOARD):
             try:
-                body = render_dashboard(self.server.root, self.server.template, self.server.allowed, self.server.categories)
+                body = render_dashboard(self.server.root, self.server.template, self.server.allowed,
+                                        self.server.categories, self.server.baseline)
             except (OSError, ValueError):
                 self.send_error(503, 'The project dashboard is unavailable.')
                 return
@@ -250,10 +259,11 @@ class ShareHandler(BaseHTTPRequestHandler):
         if path in self.server.allowed:
             return project_file(self.server.root, path)
         categories = self.server.categories
-        if not categories or not valid_path(path) or extension(path) not in MEDIA:
+        baseline = self.server.baseline
+        if (not categories and baseline is None) or not valid_path(path) or extension(path) not in MEDIA:
             return None
         try:
-            if path not in followed_media(read_project(self.server.root), categories):
+            if path not in live_media(read_project(self.server.root), categories, baseline):
                 return None
         except (OSError, ValueError):
             return None
@@ -291,22 +301,47 @@ def resumed_link(path, root, address):
     return link.port, match[1]
 
 
-def publish_local_link(root, url):
-    directory = root / '.lan-share'
+def write_private_text(path, contents):
+    directory = path.parent
     directory.mkdir(mode=0o700, exist_ok=True)
     if directory.is_symlink():
         raise OSError('The local share folder must be inside the project.')
-    path = directory / 'dashboard-link.html'
-    payload = json.dumps({'type': 'mv-local-share', 'url': url, 'pid': os.getpid()}).replace('<', r'\u003c')
-    markup = f'<!doctype html><meta charset="utf-8"><script>parent.postMessage({payload}, "*")</script>\n'
     with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=directory, delete=False) as stream:
         temporary = Path(stream.name)
         try:
-            stream.write(markup)
+            stream.write(contents)
             stream.close()
             temporary.replace(path)
         finally:
             temporary.unlink(missing_ok=True)
+
+
+def baseline_path(root, token):
+    return root / '.lan-share' / f'baseline-{sha256(token.encode()).hexdigest()}.json'
+
+
+def share_baseline(root, token, existing_media):
+    path = baseline_path(root, token)
+    if path.is_symlink() or path.parent.is_symlink():
+        raise ValueError('The local share baseline must be inside the project.')
+    try:
+        saved = json.loads(path.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        try:
+            write_private_text(path, json.dumps(sorted(existing_media)))
+        except OSError as error:
+            print(f'Could not save the media baseline for resuming this share: {error}', file=sys.stderr)
+        return existing_media
+    if not isinstance(saved, list) or not all(valid_path(item) and extension(item) in MEDIA for item in saved):
+        raise ValueError('The local share media baseline is invalid.')
+    return frozenset(saved)
+
+
+def publish_local_link(root, url):
+    path = root / '.lan-share' / 'dashboard-link.html'
+    payload = json.dumps({'type': 'mv-local-share', 'url': url, 'pid': os.getpid()}).replace('<', r'\u003c')
+    markup = f'<!doctype html><meta charset="utf-8"><script>parent.postMessage({payload}, "*")</script>\n'
+    write_private_text(path, markup)
     return path, markup
 
 
@@ -323,6 +358,8 @@ def main():
     parser.add_argument('--include', action='append', default=[], metavar='PROJECT_PATH', help='Share one project-relative file; repeat for more')
     parser.add_argument('--follow-category', action='append', choices=FOLLOW_CATEGORIES, default=[],
                         help='Share currently registered media in this category; repeat for more')
+    parser.add_argument('--follow-new', action=argparse.BooleanOptionalAction,
+                        help='Share new registered media across categories (default when no category filter is set)')
     parser.add_argument('--resume-session', type=Path, metavar='SESSION_JSON',
                         help='Reuse the link in a local session record after stopping its previous server')
     args = parser.parse_args()
@@ -335,10 +372,13 @@ def main():
         root = args.project.resolve(strict=True)
         initial = read_project(root)
         template = TEMPLATE.read_text(encoding='utf-8')
-        allowed = shared_files(root, initial, args.include, args.recorded_media)
+        existing_media = frozenset(path for path in media_paths(initial) if project_file(root, path) is not None)
+        allowed = shared_files(root, existing_media, args.include, args.recorded_media)
         categories = frozenset(args.follow_category)
         port, token = resumed_link(args.resume_session, root, address) if args.resume_session \
             else (args.port, secrets.token_urlsafe(24))
+        follow_new = args.follow_new if args.follow_new is not None else not categories
+        baseline = share_baseline(root, token, existing_media) if follow_new else None
         server = ThreadingHTTPServer((str(address), port), ShareHandler)
     except (OSError, ValueError) as error:
         parser.error(str(error))
@@ -348,8 +388,9 @@ def main():
         server.template = template
         server.allowed = allowed
         server.categories = categories
+        server.baseline = baseline
         server.token = token
-        current = allowed | followed_media(initial, categories)
+        current = allowed | live_media(initial, categories, baseline)
         count = sum(project_file(root, path) is not None for path in current)
         url = f'http://{address}:{server.server_port}/{server.token}/'
         local_link = None

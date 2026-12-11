@@ -29,7 +29,7 @@ Use the user's latest request and the materials already approved. For an open br
 | --- | --- |
 | Organize existing or mixed project folders | Group by project, move authorized files, verify references, and deliver sibling folders and their index |
 | Track project progress or open the director dashboard | Open, create, or refresh the project's browser dashboard from actual files and approval records. Link it with the current next action and any blockers |
-| Share the director dashboard on a local network | Use the [read-only LAN viewer](references/project-dashboard.md#share-a-read-only-lan-preview). Follow the user's sharing scope, then provide the address and how to stop the session |
+| Share the director dashboard on a local network | Use the [read-only LAN viewer](references/project-dashboard.md#share-a-read-only-lan-preview). Follow the user's scope for existing files and newly registered media, then provide the address and how to stop sharing |
 | Manage an asset in the director dashboard | Upload, replace, or restore assets. Follow the [old-version deletion rules](references/project-dashboard.md#delete-unused-old-versions-and-restore-previously-recycled-files). Keep comparison notes separate from protection for production dependencies. Synchronize shot and handoff links after replacement and rebuild a stale handoff export before delivery |
 | Analyze only the footage, music, or a character image | Deliver the requested analysis |
 | Start an animated or mixed-media project | Establish the visual style and adopted references at kickoff. Use a few representative frames or test images if the look is open |

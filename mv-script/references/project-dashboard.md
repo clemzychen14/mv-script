@@ -23,14 +23,14 @@ Verify the new links against the project folder and use a fresh `project.updated
 Run [share_dashboard.py](../scripts/share_dashboard.py) on the host that owns the project using Python 3.9 or later. Run it from the repository or installed skill directory. From the repository, for example:
 
 ```sh
-python3 mv-script/scripts/share_dashboard.py mv_project/my-mv --bind 192.168.1.25 --recorded-media
+python3 mv-script/scripts/share_dashboard.py mv_project/my-mv --bind 192.168.1.25
 ```
 
 Replace the example address with the host's IPv4 address on the intended local network. Devices on that network can open the printed link in their browser. On the host, reload the local `project_dashboard.html` and use **LAN sharing** to copy the current link. The link contains a session-specific access token. Use it with people on the trusted local network and keep `.lan-share/` out of work packages and version control. Keep the host running and stop the server with Ctrl+C to revoke the link. The default address `127.0.0.1` is useful for previewing on the host.
 
-By default the session shares the dashboard record. Add `--recorded-media` to include the image, video, and audio files the dashboard records at launch, or repeat `--include` with individual project-relative paths. Use `--include` for selected Markdown, text, PDF, or ZIP files. The server reads the current progress record on each refresh. Guests can navigate the dashboard and preview the shared files. Use the regular local page on the host for uploads, replacements, and cleanup.
+By default the session shares the dashboard record and automatically previews new image, video, and audio files registered in the dashboard after sharing starts. Uploads become eligible once the dashboard saves their record. Refresh the shared page on the same link to see them. Add `--recorded-media` to include the media recorded and available at launch, or repeat `--include` for individual existing files, including selected Markdown, text, PDF, or ZIP files. Use `--no-follow-new` to disable automatic sharing of new media. Use the regular local page on the host for uploads, replacements, and deletion.
 
-Use `--follow-category characters --follow-category references` when new character images and reference media should be shared on the same link as they are registered. The scope follows the current dashboard records. It supports explicit asset categories and the usual project folders. Files removed from these categories stop being shared unless they were included separately. Refresh the viewer to see newly shared assets. For a managed local session, `--resume-session <session.json>` can reuse its link after the previous server stops if the host IP is still the same.
+Use `--follow-category characters --follow-category references` to continuously share existing and new media in those categories. Combine it with `--follow-new` to also share newly registered media in other categories while keeping existing files outside the selected categories private. Automatically shared media becomes unavailable if it is removed from the dashboard record or project folder, unless a separate explicit file grant still applies. For a managed local session, `--resume-session <session.json>` can reuse its link after the previous server stops if the host IP is still the same. The private media baseline lets that link continue sharing files added during the same session after a restart.
 
 ## Upload, replace, delete, and restore assets
 

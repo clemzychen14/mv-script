@@ -80,7 +80,7 @@ class ShareDashboardTests(unittest.TestCase):
         self.assertEqual(headers['Cache-Control'], 'no-store')
         return json.loads(TOKEN_PATTERN.search(body.decode('utf-8'))[1])
 
-    def test_dashboard_only_is_the_default_and_tracks_saved_status(self):
+    def test_default_starts_with_existing_media_private_and_tracks_saved_status(self):
         self.start()
         self.assertEqual(self.snapshot()['lanFiles'], [])
         self.assertTrue(self.snapshot()['lanPreview'])
@@ -93,7 +93,7 @@ class ShareDashboardTests(unittest.TestCase):
         self.assertFalse(states['missing.jpg'])
 
     def test_link_exposes_only_explicit_and_initial_recorded_media(self):
-        self.start('--recorded-media', '--include', 'read.md')
+        self.start('--recorded-media', '--include', 'read.md', '--no-follow-new')
         self.assertEqual(self.snapshot()['lanFiles'], ['read.md', 'sample.mp4', '分镜 看板.png'])
         self.assertEqual(self.request(quote('分镜 看板.png'))[1], b'board image')
         self.assertEqual(self.request('read.md')[1], b'# Shared notes')
@@ -166,6 +166,48 @@ class ShareDashboardTests(unittest.TestCase):
         self.save_project()
         self.request(character, status=404)
         self.assertEqual(self.snapshot()['lanFiles'], [reference])
+
+    def test_new_registered_media_is_shared_and_unregistered_files_stay_private(self):
+        link = self.start()
+        media = 'storyboard_images/new board.png'
+        file = self.root / media
+        file.parent.mkdir()
+        file.write_bytes(b'new board')
+        self.request(quote(media), status=404)
+        self.record['shots'].append({'id': 'S1', 'thumbnail': media})
+        self.record['stages'][0]['files'].append({'path': 'read.md'})
+        (self.root / 'missing.jpg').write_bytes(b'now available')
+        self.save_project()
+        self.assertEqual(self.request(quote(media), base=link)[1], b'new board')
+        self.assertEqual(self.request('missing.jpg')[1], b'now available')
+        self.assertEqual(self.snapshot()['lanFiles'], ['missing.jpg', media])
+        self.request('read.md', status=404)
+        self.request('sample.mp4', status=404)
+        self.record['shots'].clear()
+        self.save_project()
+        self.request(quote(media), status=404)
+        self.assertEqual(self.snapshot()['lanFiles'], ['missing.jpg'])
+
+    def test_follow_new_can_extend_existing_categories_and_survives_restart(self):
+        self.record['assets'] = [{'path': 'unregistered.png', 'category': 'characters'}]
+        self.save_project()
+        flags = ('--follow-category', 'characters', '--follow-new')
+        link = self.start(*flags)
+        self.assertEqual(self.snapshot()['lanFiles'], ['unregistered.png'])
+        self.record['assets'].append({'path': 'new.mp4', 'category': 'outputs'})
+        (self.root / 'new.mp4').write_bytes(b'new animatic')
+        self.save_project()
+        self.assertEqual(self.snapshot()['lanFiles'], ['new.mp4', 'unregistered.png'])
+        self.process.terminate()
+        self.process.wait(timeout=4)
+        session = self.root / '.session.json'
+        session.write_text(json.dumps({'project': str(self.root.resolve()), 'link': link}), encoding='utf-8')
+        self.assertEqual(self.start('--resume-session', str(session), *flags), link)
+        self.assertEqual(self.request('new.mp4')[1], b'new animatic')
+        self.assertEqual(self.snapshot()['lanFiles'], ['new.mp4', 'unregistered.png'])
+        self.request('sample.mp4', status=404)
+        baseline = next((self.root / '.lan-share').glob('baseline-*.json'))
+        self.request('.lan-share/' + baseline.name, status=404)
 
     def test_existing_session_record_reuses_the_same_link(self):
         link = self.start()
