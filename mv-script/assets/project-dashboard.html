@@ -112,11 +112,20 @@
   .group th { background: var(--control); font-size: 12px; }
   .shot-row td { vertical-align: middle; }
   .shot-row td:nth-child(2) { min-width: 110px; }
-  .shot-cell { display: flex; align-items: center; gap: 8px; min-width: 130px; }
-  .thumb {
-    width: 52px; height: 34px; flex: 0 0 auto; object-fit: contain; border-radius: 4px;
-    background: var(--control); color: var(--muted);
+  .shot-cell { display: grid; gap: 5px; justify-items: start; min-width: 110px; }
+  .shot-comparison { display: flex; align-items: start; gap: 8px; }
+  .shot-edits { display: grid; gap: 6px; }
+  .shot-image-group { display: grid; gap: 3px; }
+  .shot-image-group > span { color: var(--muted); font-size: 11px; }
+  .shot-images { display: flex; flex-wrap: wrap; gap: 4px; max-width: 156px; }
+  .shot-frame {
+    display: grid; place-items: center; width: 76px; height: 56px; overflow: hidden;
+    border-radius: 4px; background: var(--control);
   }
+  .shot-frame > img { width: 100%; height: 100%; object-fit: contain; }
+  .panel-crop { display: block; position: relative; overflow: hidden; width: 100%; aspect-ratio: var(--panel-ratio, 1.3333); }
+  .panel-crop > img { position: absolute; max-width: none; max-height: none; }
+  .shot-frame .panel-crop { max-width: calc(56px * var(--panel-ratio, 1.3333)); }
   .shot-toggle {
     padding: 3px 4px; border: 0; background: transparent; text-align: left;
     font-weight: 720; text-decoration: underline; text-underline-offset: .2em;
@@ -185,7 +194,9 @@
   .asset-uses { padding-left: 20px; margin: 6px 0 0; }
   #imagePreview { width: min(92vw, 1120px); max-width: none; }
   #imagePreview .bar { align-items: start; }
-  #imagePreview img { display: block; width: 100%; max-height: 74vh; object-fit: contain; }
+  #previewImage { display: block; width: 100%; max-height: 74vh; object-fit: contain; }
+  #panelPreview { width: min(76vw, 760px); margin-inline: auto; }
+  #panelPreview .panel-crop { max-width: calc(66vh * var(--panel-ratio, 1.3333)); margin-inline: auto; }
   .preview-trigger { display: inline-flex; padding: 0; border: 0; background: none; }
   .document-view { padding: 3px 0 14px; overflow-wrap: anywhere; }
   .document-view > * { margin-block: 8px 12px; }
@@ -193,7 +204,7 @@
   .document-view blockquote { margin-inline: 0; padding-left: 12px; border-left: 3px solid var(--line); }
   .document-view pre { padding: 10px; background: var(--page); border-radius: 4px; overflow: auto; }
   .document-view table { min-width: 0; }
-  #imagePreview .document-view img { width: auto; max-width: 100%; max-height: 48vh; }
+  #imagePreview .document-view img { display: block; width: auto; max-width: 100%; max-height: 48vh; object-fit: contain; }
   dialog {
     max-width: min(90vw, 540px); max-height: 90vh; padding: 16px; overflow: auto;
     color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
@@ -335,6 +346,7 @@
     </div>
     <p id="imageError" class="meta" hidden></p>
     <img id="previewImage" alt="" hidden>
+    <div id="panelPreview" hidden></div>
     <div id="documentView" class="document-view" hidden></div>
     <button class="button" id="selectPreviewFolder" type="button" hidden></button>
     <input id="previewFilePicker" type="file" accept=".md,.markdown" hidden>
@@ -371,6 +383,7 @@
       noMatches: "没有符合条件的镜头。", all: "全部", group: "场景或音乐段落",
       ungrouped: "未分组", search: "查找镜号或镜头", status: "按状态筛选",
       shot: "镜号", action: "画面 / 行动", timing: "时间码", shotDuration: "镜头时长",
+      sourceFrame: "原片帧", editBoard: "本版分镜", alternateBoard: "备选分镜",
       scriptDuration: "剧本总时长", shotTotal: "分镜合计", durationPending: "待确认", sourceDuration: "原片取材时长",
       generation: "生成", storyboard: "分镜", inputs: "输入", prompt: "提示词", output: "输出",
       animatic: "静帧试剪", package: "工作包", tasks: "生成步骤",
@@ -433,6 +446,7 @@
       noMatches: "No shots match these filters.", all: "All", group: "Scene or music section",
       ungrouped: "Ungrouped", search: "Find a shot by ID or action", status: "Filter by status",
       shot: "Shot", action: "Frame / action", timing: "Timecode", shotDuration: "Shot duration",
+      sourceFrame: "Reference frame", editBoard: "Project storyboard", alternateBoard: "Alternate storyboard",
       scriptDuration: "Script runtime", shotTotal: "Shot durations combined", durationPending: "Pending", sourceDuration: "Selected source footage",
       generation: "Generation", storyboard: "Storyboard", inputs: "Inputs", prompt: "Prompt", output: "Output",
       animatic: "Animatic", package: "Handoff", tasks: "Generation steps",
@@ -569,7 +583,7 @@
   const previewHistory = [];
   let activePreview = null;
 
-  function showFilePreview(file, followingLink = false) {
+  function showFilePreview(file, followingLink = false, panel = null) {
     if (!canOpenFile(file)) return;
     const dialog = byId("imagePreview");
     if (followingLink && activePreview) previewHistory.push(activePreview);
@@ -581,15 +595,25 @@
     byId("imageError").hidden = true;
     byId("imageError").textContent = t.imageError;
     const image = byId("previewImage");
+    const panelPreview = byId("panelPreview");
+    panelPreview.hidden = !panel;
+    panelPreview.replaceChildren();
     image.alt = title;
-    image.hidden = !imagePath(file.path);
+    const isImage = imagePath(file.path);
+    image.hidden = !isImage || Boolean(panel);
     const view = byId("documentView");
     view.hidden = true;
     view.replaceChildren();
     byId("selectPreviewFolder").hidden = true;
     byId("selectPreviewFile").hidden = true;
-    if (image.hidden) {
-      image.removeAttribute("src");
+    if (image.hidden) image.removeAttribute("src");
+    if (panel) {
+      const frame = element("img");
+      frame.alt = title;
+      frame.addEventListener("error", () => { byId("imageError").hidden = false; }, {once: true});
+      panelPreview.append(panelCrop(frame, panel));
+      frame.src = fileUrl(file);
+    } else if (!isImage) {
       loadMarkdown(file);
     } else image.src = fileUrl(file);
     if (!dialog.open) dialog.showModal();
@@ -988,22 +1012,78 @@
     panel.append(frame);
   }
 
-  function thumbnail(shot) {
-    const preview = safePath(shot.thumbnail) ? {path: shot.thumbnail} : null;
-    const candidates = [preview, ...fileEntries(shot.entries.get("storyboard"))];
-    const image = candidates.find(file => file && imagePath(file.path) && filePresent(file) && canOpenFile(file));
-    if (!image) return null;
-    const thumb = element("img", "thumb");
-    thumb.alt = "";
-    thumb.loading = "lazy";
-    const button = element("button", "preview-trigger");
-    button.type = "button";
-    button.setAttribute("aria-label", t.imageOpen + " · " + shot.id);
-    button.addEventListener("click", () => showFilePreview(image));
-    thumb.addEventListener("error", () => button.remove(), {once: true});
-    thumb.src = fileUrl(image);
-    button.append(thumb);
-    return button;
+  function validPanel(panel) {
+    if (!Array.isArray(panel) || panel.length !== 4 || !panel.every(number)) return false;
+    const [x, y, width, height] = panel;
+    return width > 0 && height > 0 && x + width <= 1.000001 && y + height <= 1.000001;
+  }
+
+  function panelCrop(image, panel) {
+    const [x, y, width, height] = panel;
+    const crop = element("span", "panel-crop");
+    image.style.width = 100 / width + "%";
+    image.style.height = 100 / height + "%";
+    image.style.left = -100 * x / width + "%";
+    image.style.top = -100 * y / height + "%";
+    image.addEventListener("load", () => {
+      crop.style.setProperty("--panel-ratio", (image.naturalWidth * width) / (image.naturalHeight * height));
+    }, {once: true});
+    crop.append(image);
+    return crop;
+  }
+
+  function shotImageGroup(shot, label, files) {
+    const group = element("div", "shot-image-group");
+    const frames = element("div", "shot-images");
+    for (const file of files.filter(file => filePresent(file) && canOpenFile(file))) {
+      const panels = Array.isArray(file.panels) ? file.panels.filter(validPanel) : [];
+      const previews = panels.length ? panels : [null];
+      for (const [index, panel] of previews.entries()) {
+        const button = element("button", "preview-trigger");
+        button.type = "button";
+        const title = [shot.id, label, file.label, previews.length > 1 ? index + 1 : null].filter(Boolean).join(" · ");
+        button.setAttribute("aria-label", t.imageOpen + " · " + title);
+        const frame = element("span", "shot-frame");
+        const image = element("img");
+        image.alt = "";
+        image.loading = "lazy";
+        image.addEventListener("error", () => {
+          button.remove();
+          if (!frames.childElementCount) group.remove();
+        }, {once: true});
+        frame.append(panel ? panelCrop(image, panel) : image);
+        button.append(frame);
+        button.addEventListener("click", () => showFilePreview({...file, label: title}, false, panel));
+        frames.append(button);
+        image.src = fileUrl(file);
+      }
+    }
+    if (!frames.childElementCount) return null;
+    group.append(element("span", "", label), frames);
+    return group;
+  }
+
+  function shotComparison(shot) {
+    const files = fileEntries(shot.entries.get("storyboard")).filter(file => imagePath(file.path));
+    const source = files.find(file => file.role === "reference" && file.path === shot.thumbnail)
+      || files.find(file => file.role === "reference");
+    const named = files.filter(file => file.role === "storyboard");
+    const alternate = files.filter(file => file.role === "storyboard-alternate");
+    const candidates = files.filter(file => !["reference", "storyboard-alternate"].includes(file.role));
+    const legacy = candidates.find(file => file.path !== shot.thumbnail) || candidates[0];
+    const board = named.length ? named : legacy ? [legacy] : [];
+    const duplicate = [...board, ...alternate].some(file => file.path === shot.thumbnail);
+    const original = source || (safePath(shot.thumbnail) && !duplicate ? {path: shot.thumbnail} : null);
+    const comparison = element("div", "shot-comparison");
+    const reference = original && shotImageGroup(shot, t.sourceFrame, [original]);
+    if (reference) comparison.append(reference);
+    const edits = element("div", "shot-edits");
+    const storyboard = shotImageGroup(shot, t.editBoard, board);
+    const alternative = shotImageGroup(shot, t.alternateBoard, alternate);
+    if (storyboard) edits.append(storyboard);
+    if (alternative) edits.append(alternative);
+    if (edits.childElementCount) comparison.append(edits);
+    return comparison;
   }
 
   function previewFile() {
@@ -1083,8 +1163,6 @@
 
     const cell = element("td");
     const shotCell = element("div", "shot-cell");
-    const thumb = thumbnail(shot);
-    if (thumb) shotCell.append(thumb);
     const button = element("button", "shot-toggle", shot.id);
     button.type = "button";
     button.setAttribute("aria-controls", detail.id);
@@ -1100,6 +1178,8 @@
       }
     });
     shotCell.append(button);
+    const comparison = shotComparison(shot);
+    if (comparison.childElementCount) shotCell.append(comparison);
     cell.append(shotCell);
     const cut = cutDuration(shot);
     const duration = element("td", "time", cut === null ? "—" : durationLabel(cut));
@@ -2321,6 +2401,7 @@
     activePreview = null;
     previewHistory.length = 0;
     byId("previewImage").removeAttribute("src");
+    byId("panelPreview").replaceChildren();
   });
   assetReconnect.textContent = t.reconnectAssets;
   render();

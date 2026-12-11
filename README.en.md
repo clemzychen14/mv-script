@@ -74,7 +74,7 @@ The skill creates `project_dashboard.html` at the root of each new project and r
 | --- | --- |
 | Analysis and direction | Saved song analysis, lyric timing, and reference comparisons. Open decisions about the main reference, concept, or visual style appear under **Next up**. |
 | Script and visual assets | The current script, adopted character and scene references, and assets that are missing or awaiting review. |
-| Storyboard and animatic | Filter shots by ID, section, or status and open the frames. Once an animatic is adopted, jump to a shot's playback position. |
+| Storyboard and animatic | Filter shots by ID, section, or status. Compare the reference frame and the current storyboard panels in the same row, and click to enlarge. Once an animatic is adopted, jump to a shot's playback position. |
 | Prompts and handoff | See edit and generation durations, linked files in upload order, prompts, prerequisites, the package, and its media index. |
 
 The skill refreshes the dashboard after saving deliverables or recording decisions. **Check project files** verifies recorded paths. Approvals follow the project record. To resume, ask “Open this project's director dashboard and show me the next decision.” [Dashboard workflow and template](mv-script/references/project-dashboard.md)

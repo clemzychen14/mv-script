@@ -38,7 +38,7 @@ Use the user's latest request and the materials already approved. For an open br
 | Follow an existing shot order, replace specific subjects, or adapt a storyboard | Identify the adopted version and map what to keep, change, and use for each shot. Continue from the requested stage |
 | Expand a chosen concept or write a script directly | Deliver a complete scene-level script. Add a shot list when requested |
 | Make a director's storyboard | Work from the approved script or a draft the user explicitly authorized. If the story is still open and creation was not requested, first present a scene outline for approval |
-| Generate storyboard images | Generate actual images for the approved or user-designated shots. Complete an authorized set without repeated page approvals |
+| Generate storyboard images | Generate actual images for the approved or user-designated shots. Complete an authorized set without repeated page approvals, then register the corresponding storyboard panels and reference frames in the shot table |
 | Make a still-frame animatic or continue the full workflow after storyboards | Edit stills against the new song, deliver a playable preview and timing sheet, and update the storyboard with adopted cuts |
 | Test complex shots with existing assets | Make focused comparisons, motion timing tests, or layered previews. Record the range tested and any timing differences |
 | Write video prompts | Identify the target model and deliver complete prompts and reference inputs for the requested clips |
