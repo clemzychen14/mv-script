@@ -85,7 +85,7 @@ In Chrome or Edge, select the project folder under **Assets** and grant permissi
 
 Open images and Markdown documents in the dashboard's viewer. Grant read access to the project folder or the individual Markdown file. Select **Close** or press Escape to return. [Previewing files](mv-script/references/project-dashboard.md#preview-images-and-markdown)
 
-For a phone or computer on the same local network, start a read-only share on the host and send the generated session link. Choose which files to share, or follow newly registered character images and reference media on the same link. Refresh the page for current content. Stopping the server revokes the link. [LAN sharing](mv-script/references/project-dashboard.md#share-a-read-only-lan-preview)
+The dashboard shows the current script runtime and each shot's duration, with model clip lengths shown separately. For a phone or computer on the same local network, start a read-only share and copy its link from **LAN sharing** on the host's local dashboard. Choose which files to share, or follow newly registered character images and reference media on the same link. Refresh the page for current content. Stopping the server revokes the link. [LAN sharing](mv-script/references/project-dashboard.md#share-a-read-only-lan-preview)
 
 ## Visual assets
 

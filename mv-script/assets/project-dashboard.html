@@ -51,6 +51,10 @@
   .title-row { margin-block: 20px 14px; }
   .subtitle, .meta, .empty { color: var(--muted); font-size: 13px; }
   .subtitle { margin-top: 7px; }
+  .runtime { margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .runtime .meta { margin-inline-start: 8px; }
+  .lan-share { display: grid; gap: 6px; margin-bottom: 14px; padding: 10px 12px; }
+  .lan-share a { min-width: 0; overflow-wrap: anywhere; }
   .actions { flex-wrap: wrap; }
   .button {
     display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
@@ -233,7 +237,16 @@
       <div class="title-row">
         <h1 id="projectTitle"></h1>
         <p class="subtitle" id="overview" aria-live="polite"></p>
+        <p class="runtime"><strong id="scriptDuration"></strong><span class="meta" id="scriptDurationNote" hidden></span></p>
       </div>
+      <section class="surface lan-share" id="localShare" aria-labelledby="localShareTitle" hidden>
+        <h2 id="localShareTitle"></h2>
+        <div class="actions" id="localShareActions" hidden>
+          <a id="localShareLink" target="_blank" rel="noreferrer"></a>
+          <button type="button" class="button" id="copyLocalShare"></button>
+        </div>
+        <p class="meta" id="localShareStatus" role="status"></p>
+      </section>
       <section class="next" id="next" aria-labelledby="nextTitle" hidden>
         <div>
           <p class="eyebrow" id="nextLabel"></p>
@@ -357,7 +370,8 @@
       noVersions: "分镜、静帧试剪和工作包有采用版本后，会在这里显示。",
       noMatches: "没有符合条件的镜头。", all: "全部", group: "场景或音乐段落",
       ungrouped: "未分组", search: "查找镜号或镜头", status: "按状态筛选",
-      shot: "镜号", action: "画面 / 行动", timing: "剪辑时间", cut: "成片",
+      shot: "镜号", action: "画面 / 行动", timing: "时间码", shotDuration: "镜头时长",
+      scriptDuration: "剧本总时长", shotTotal: "分镜合计", durationPending: "待确认", sourceDuration: "原片取材时长",
       generation: "生成", storyboard: "分镜", inputs: "输入", prompt: "提示词", output: "输出",
       animatic: "静帧试剪", package: "工作包", tasks: "生成步骤",
       complete: "已完成", ready: "就绪", working: "进行中", review: "待验收",
@@ -406,7 +420,9 @@
       previewBack: "返回上一个预览", markdownSelect: "选取此 Markdown 文件",
       markdownHint: "给导演台读取权限后，就能在这里看排版版。可选择项目文件夹，也可以只选这份文档。",
       markdownWrongFile: "请选择预览标题所对应的 Markdown 文件。",
-      lanReadonly: "局域网只读预览", lanPrivate: "未共享", lanFileError: "暂时无法读取此共享文件。"
+      lanReadonly: "局域网只读预览", lanPrivate: "未共享", lanFileError: "暂时无法读取此共享文件。",
+      localShare: "局域网共享", sharePending: "开启局域网共享后，刷新此页查看网址。",
+      copyShare: "复制链接", shareCopied: "已复制链接。", shareSelected: "链接已选中，可手动复制。"
     },
     en: {
       project: "MV project", progress: "Production progress", verify: "Check project files", close: "Close",
@@ -416,7 +432,8 @@
       noVersions: "Adopted storyboard, animatic, and handoff versions will appear here.",
       noMatches: "No shots match these filters.", all: "All", group: "Scene or music section",
       ungrouped: "Ungrouped", search: "Find a shot by ID or action", status: "Filter by status",
-      shot: "Shot", action: "Frame / action", timing: "Edit timecode", cut: "Cut",
+      shot: "Shot", action: "Frame / action", timing: "Timecode", shotDuration: "Shot duration",
+      scriptDuration: "Script runtime", shotTotal: "Shot durations combined", durationPending: "Pending", sourceDuration: "Selected source footage",
       generation: "Generation", storyboard: "Storyboard", inputs: "Inputs", prompt: "Prompt", output: "Output",
       animatic: "Animatic", package: "Handoff", tasks: "Generation steps",
       complete: "Complete", ready: "Ready", working: "In progress", review: "Awaiting review",
@@ -465,11 +482,14 @@
       previewBack: "Previous preview", markdownSelect: "Select this Markdown file",
       markdownHint: "Grant read access to view the formatted document. Select the project folder or just this document.",
       markdownWrongFile: "Choose the Markdown file named in this preview.",
-      lanReadonly: "Read-only LAN preview", lanPrivate: "Not shared", lanFileError: "This shared file is unavailable."
+      lanReadonly: "Read-only LAN preview", lanPrivate: "Not shared", lanFileError: "This shared file is unavailable.",
+      localShare: "LAN sharing", sharePending: "Start sharing and refresh this page to see the link.",
+      copyShare: "Copy link", shareCopied: "Link copied.", shareSelected: "Link selected for manual copying."
     }
   };
 
   const shotFields = ["storyboard", "inputs", "prompt", "output"];
+  const shotColumns = ["shot", "action", "timing", "shotDuration", ...shotFields, "tasks"];
   const versionFields = ["storyboard", "animatic", "package"];
   const tones = {
     complete: "done", ready: "done", working: "attention", review: "attention", decision: "attention",
@@ -889,6 +909,7 @@
     if (checkedFiles) summary.push(t.checked);
     if (projectData.invalid) summary.unshift(t.invalidData);
     byId("overview").textContent = summary.join(" · ");
+    renderScriptDuration();
   }
 
   function number(value) {
@@ -899,11 +920,72 @@
     return value + (data.language === "en" ? " " : "") + t.seconds;
   }
 
-  function durations(shot) {
-    const text = [];
-    if (number(shot.cutSeconds)) text.push(t.cut + " " + seconds(shot.cutSeconds));
-    if (number(shot.generationSeconds)) text.push(t.generation + " " + seconds(shot.generationSeconds));
-    return text.join(" · ");
+  function cutDuration(shot) {
+    if (number(shot.cutSeconds)) return shot.cutSeconds;
+    const range = typeof shot.timing === "string" && shot.timing.match(
+      /^\s*((?:\d+:)?\d+:[0-5]\d(?:\.\d+)?)\s*(?:至|to|[-–—→])\s*((?:\d+:)?\d+:[0-5]\d(?:\.\d+)?)(?:\s*·[^\n]*)?\s*$/i
+    );
+    if (!range) return null;
+    const [start, end] = range.slice(1).map(time => time.split(":").reduce((value, part) => value * 60 + Number(part), 0));
+    return number(end - start) ? end - start : null;
+  }
+
+  function durationLabel(value) {
+    return value.toFixed(3) + " " + t.seconds;
+  }
+
+  function renderScriptDuration() {
+    let label = t.scriptDuration + " · " + t.durationPending;
+    let note = "";
+    if (number(project.scriptDurationSeconds)) {
+      label = t.scriptDuration + " · " + durationLabel(project.scriptDurationSeconds);
+      note = project.scriptDurationNote || (project.scriptDurationBasis === "source" ? t.sourceDuration : "");
+    } else if (shots.length) {
+      const cuts = shots.map(cutDuration);
+      if (cuts.every(number)) label = t.shotTotal + " · " + durationLabel(cuts.reduce((total, cut) => total + cut, 0));
+    }
+    byId("scriptDuration").textContent = label;
+    byId("scriptDurationNote").textContent = note;
+    byId("scriptDurationNote").hidden = !note;
+  }
+
+  function initLocalShare() {
+    if (lanPreview || location.protocol !== "file:") return;
+    const panel = byId("localShare");
+    const status = byId("localShareStatus");
+    const link = byId("localShareLink");
+    const frame = element("iframe");
+    frame.hidden = true;
+    frame.title = t.localShare;
+    frame.setAttribute("sandbox", "allow-scripts");
+    panel.hidden = false;
+    status.textContent = t.sharePending;
+    window.addEventListener("message", event => {
+      if (event.source !== frame.contentWindow || event.data?.type !== "mv-local-share") return;
+      let url;
+      try { url = new URL(event.data.url); } catch { return; }
+      if (url.protocol !== "http:" || !url.port || url.username || url.password || url.search || url.hash ||
+          !/^\/[A-Za-z0-9_-]{32}\/$/.test(url.pathname)) return;
+      link.href = url.href;
+      link.textContent = url.href;
+      status.textContent = "";
+      byId("localShareActions").hidden = false;
+    });
+    byId("copyLocalShare").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(link.href);
+        status.textContent = t.shareCopied;
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = t.shareSelected;
+      }
+    });
+    frame.src = "./.lan-share/dashboard-link.html";
+    panel.append(frame);
   }
 
   function thumbnail(shot) {
@@ -996,7 +1078,7 @@
     detail.id = "shot-detail-" + shot.index;
     detail.hidden = !openShots.has(shot.index);
     const detailCell = element("td");
-    detailCell.colSpan = 8;
+    detailCell.colSpan = shotColumns.length;
     detail.append(detailCell);
 
     const cell = element("td");
@@ -1019,10 +1101,10 @@
     });
     shotCell.append(button);
     cell.append(shotCell);
-    const timing = element("td", "time");
-    if (shot.timing) timing.append(element("p", "", shot.timing));
-    if (durations(shot)) timing.append(element("p", "note", durations(shot)));
-    summary.append(cell, element("td", "", shot.title || "—"), timing);
+    const cut = cutDuration(shot);
+    const duration = element("td", "time", cut === null ? "—" : durationLabel(cut));
+    if (number(shot.generationSeconds)) duration.append(element("p", "note", t.generation + " " + seconds(shot.generationSeconds)));
+    summary.append(cell, element("td", "", shot.title || "—"), element("td", "time", shot.timing || "—"), duration);
     for (const id of shotFields) {
       const cell = element("td");
       cell.append(statusTag(states.get(id).status));
@@ -1064,7 +1146,7 @@
       if (group || grouped.size > 1) {
         const banner = element("tr", "group");
         const title = element("th", "", group || t.ungrouped);
-        title.colSpan = 8;
+        title.colSpan = shotColumns.length;
         title.scope = "rowgroup";
         banner.append(title);
         body.append(banner);
@@ -2179,8 +2261,10 @@
     ["assetsTitle", "assets"], ["assetFolder", "connectAssets"], ["assetSearchLabel", "assetSearch"],
     ["assetCategoryLabel", "assetCategory"], ["assetCancel", "assetCancel"], ["assetFilterLabel", "assetFilter"], ["assetUpload", "uploadAssets"], ["openOriginal", "original"],
     ["closePreview", "close"], ["imageError", "imageError"], ["packageWarning", "replaceReview"],
-    ["previewBack", "previewBack"], ["selectPreviewFolder", "connectAssets"], ["selectPreviewFile", "markdownSelect"]
+    ["previewBack", "previewBack"], ["selectPreviewFolder", "connectAssets"], ["selectPreviewFile", "markdownSelect"],
+    ["localShareTitle", "localShare"], ["copyLocalShare", "copyShare"]
   ]) byId(id).textContent = t[label];
+  initLocalShare();
 
   for (const label of ["stages", "shots", "assets", "versions"]) {
     const link = element("a", "button", t[label]);
@@ -2196,7 +2280,7 @@
     statusList.append(new Option(t[status], status));
   }
   const headings = element("tr");
-  for (const column of ["shot", "action", "timing", ...shotFields, "tasks"]) {
+  for (const column of shotColumns) {
     const cell = element("th", "", t[column]);
     cell.scope = "col";
     headings.append(cell);

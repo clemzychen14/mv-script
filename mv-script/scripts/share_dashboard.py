@@ -7,6 +7,8 @@ import mimetypes
 import os
 import re
 import secrets
+import signal
+import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -289,6 +291,29 @@ def resumed_link(path, root, address):
     return link.port, match[1]
 
 
+def publish_local_link(root, url):
+    directory = root / '.lan-share'
+    directory.mkdir(mode=0o700, exist_ok=True)
+    if directory.is_symlink():
+        raise OSError('The local share folder must be inside the project.')
+    path = directory / 'dashboard-link.html'
+    payload = json.dumps({'type': 'mv-local-share', 'url': url, 'pid': os.getpid()}).replace('<', r'\u003c')
+    markup = f'<!doctype html><meta charset="utf-8"><script>parent.postMessage({payload}, "*")</script>\n'
+    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=directory, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(markup)
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return path, markup
+
+
+def stop_on_signal(signum, frame):
+    raise KeyboardInterrupt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project', type=Path, help='Project folder containing project_dashboard.html')
@@ -326,13 +351,29 @@ def main():
         server.token = token
         current = allowed | followed_media(initial, categories)
         count = sum(project_file(root, path) is not None for path in current)
-        print(f'Read-only dashboard ({count} shared files):', flush=True)
-        print(f'http://{address}:{server.server_port}/{server.token}/', flush=True)
-        print('Press Ctrl+C to stop sharing.', flush=True)
+        url = f'http://{address}:{server.server_port}/{server.token}/'
+        local_link = None
+        signal.signal(signal.SIGTERM, stop_on_signal)
         try:
+            if not address.is_loopback:
+                try:
+                    local_link = publish_local_link(root, url)
+                except OSError as error:
+                    print(f'Could not update the local dashboard link: {error}', file=sys.stderr)
+            print(f'Read-only dashboard ({count} shared files):', flush=True)
+            print(url, flush=True)
+            print('Press Ctrl+C to stop sharing.', flush=True)
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            if local_link:
+                path, markup = local_link
+                try:
+                    if path.read_text(encoding='utf-8') == markup:
+                        path.unlink(missing_ok=True)
+                except FileNotFoundError:
+                    pass
 
 
 if __name__ == '__main__':

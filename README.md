@@ -134,7 +134,7 @@ python3 install_skill.py --host claude
 
 点开图片或 Markdown 文档会在导演台内预览。Markdown 可通过选择项目文件夹或单份文档取得读取权限。看完点「关闭」或按 Esc，即可返回。 [预览说明](mv-script/references/project-dashboard.md#preview-images-and-markdown)
 
-需要在同一局域网的手机或电脑上查看时，可以在项目所在的电脑启动只读共享，选择要开放的素材。开启自动跟随后，新登记的角色图和参考素材会通过同一链接共享。刷新页面查看最新内容，关闭服务后链接失效。 [局域网共享说明](mv-script/references/project-dashboard.md#share-a-read-only-lan-preview)
+导演台首页显示当前剧本总时长，分镜表逐镜显示镜头时长，并另外标注模型生成时长。需要在同一局域网的手机或电脑上查看时，可以在项目所在的电脑启动只读共享，选择要开放的素材，然后在本地导演台的「局域网共享」中复制网址。开启自动跟随后，新登记的角色图和参考素材会通过同一链接共享。刷新页面查看最新内容，关闭服务后链接失效。 [局域网共享说明](mv-script/references/project-dashboard.md#share-a-read-only-lan-preview)
 
 ## 从参考图片补充角色与背景
 

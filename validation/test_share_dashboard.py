@@ -129,6 +129,17 @@ class ShareDashboardTests(unittest.TestCase):
         headers, _ = self.request('sample.mp4', status=416, headers={'Range': 'bytes=15-'})
         self.assertEqual(headers['Content-Range'], 'bytes */10')
 
+    def test_local_dashboard_link_stays_private(self):
+        directory = self.root / '.lan-share'
+        directory.mkdir()
+        path = '.lan-share/dashboard-link.html'
+        local_url = 'http://192.168.1.25:8765/' + 'x' * 32 + '/'
+        (self.root / path).write_text(local_url, encoding='utf-8')
+        self.start()
+        self.assertNotIn(local_url.encode(), self.request()[1])
+        self.request(path, status=404)
+        self.request('%2elan-share/dashboard-link.html', status=404)
+
     def test_followed_categories_update_without_changing_the_link(self):
         character = 'assets/characters/lead.png'
         reference = 'assets/uploads/new-reference.webp'
