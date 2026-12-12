@@ -167,6 +167,13 @@
   .asset-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; align-items: center; }
   .asset-info { display: grid; gap: 2px; min-width: 0; }
   .asset-library { display: grid; gap: 14px; }
+  .package-list { display: grid; gap: 10px; padding: 0 14px 14px; }
+  .package-row { padding: 12px; background: var(--control); border-radius: 5px; min-width: 0; }
+  .package-row h3 { overflow-wrap: anywhere; }
+  .package-row .actions { margin-top: 8px; }
+  .package-row .button { background: var(--page); }
+  .package-row .button:hover { background: var(--hover); }
+  .deletion-list { max-height: 30vh; overflow: auto; margin-block: 8px; overflow-wrap: anywhere; }
   .asset-group + .asset-group { border-top: 1px solid var(--line); padding-top: 12px; }
   .asset-group-title { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
   .asset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 345px), 1fr)); gap: 7px; }
@@ -292,6 +299,7 @@
           <div class="bar">
             <h2 id="assetsTitle"></h2>
             <div class="actions">
+              <button type="button" class="button danger" id="deleteOldAssets" hidden></button>
               <button type="button" class="button" id="assetUpload"></button>
               <button type="button" class="button" id="assetReconnect" hidden></button>
               <button type="button" class="button" id="assetFolder"></button>
@@ -315,6 +323,13 @@
             <div class="asset-list" id="trashList"></div>
           </details>
         </div>
+      </section>
+      <section class="surface" id="packages" aria-labelledby="packagesTitle">
+        <header class="section-head">
+          <h2 id="packagesTitle"></h2>
+          <p class="meta" id="packageNotice" role="status"></p>
+        </header>
+        <div class="package-list" id="packageList"></div>
       </section>
       <section class="surface" id="versions" aria-labelledby="versionsTitle">
         <header class="section-head"><h2 id="versionsTitle"></h2></header>
@@ -418,6 +433,14 @@
       assetRestoreHint: "素材会恢复到它原来的项目路径。", assetUses: "导演台记录的引用",
       assetUseCount: "处引用", assetUseOne: "处引用", assetNoUses: "导演台当前没有登记对此文件的引用。",
       assetDeleteDone: "已永久删除", assetDeleting: "正在永久删除…", assetRestoreDone: "已恢复", assetCancel: "取消",
+      deleteOldAssets: "一键删除旧资产", deleteBatch: "永久删除以下旧资产？",
+      batchHint: "仅删除列出的旧文件。此操作无法撤销，历史对照链接会失效。",
+      packages: "工作包", noPackages: "暂无已登记的工作包。", packageIndex: "音画素材索引",
+      deleteZip: "仅删除 ZIP", deletePackage: "删除整个工作包", confirmPackage: "永久删除这个工作包？",
+      confirmZip: "永久删除这个 ZIP？", zipHint: "仅删除列出的 ZIP 文件。此操作无法撤销。",
+      packageHint: "将永久删除下列目录内的全部文件和列出的压缩包，移除导演台中的对应链接。此操作无法撤销。",
+      packageShots: "关联镜头", packageFiles: "文件数", packageReview: "工作包已删除，需重新核对相关交付物。",
+      deletionStopped: "操作中止，已删除文件数", packageChanged: "工作包目录或文件已变化，请重新核对后再试。",
       assetError: "无法完成文件操作，请重新选择项目文件夹后再试。",
       assetChanged: "素材在操作期间发生了变化，请重新核对文件。",
       assetCollision: "原路径已有同名文件，请先处理同名文件再恢复。",
@@ -481,6 +504,14 @@
       assetRestoreHint: "The asset will return to its original project path.", assetUses: "References recorded in the dashboard",
       assetUseCount: "references", assetUseOne: "reference", assetNoUses: "The dashboard has no recorded references to this file.",
       assetDeleteDone: "Permanently deleted", assetDeleting: "Deleting permanently…", assetRestoreDone: "Restored", assetCancel: "Cancel",
+      deleteOldAssets: "Delete unused old assets", deleteBatch: "Permanently delete these old assets?",
+      batchHint: "Only the listed files will be deleted. This cannot be undone. Historical links will stop working.",
+      packages: "Work packages", noPackages: "No work packages registered yet.", packageIndex: "Media index",
+      deleteZip: "Delete ZIP only", deletePackage: "Delete entire package", confirmPackage: "Permanently delete this package?",
+      confirmZip: "Permanently delete this ZIP?", zipHint: "Only the listed ZIP will be removed. This cannot be undone.",
+      packageHint: "All files inside the listed folder and the listed archive will be permanently deleted. Dashboard links will be removed. This cannot be undone.",
+      packageShots: "Linked shots", packageFiles: "Files", packageReview: "Package deleted. Review the affected deliverables.",
+      deletionStopped: "Operation stopped. Files deleted", packageChanged: "The package or files changed. Check them again before retrying.",
       assetError: "The file operation could not finish. Select the project folder and try again.",
       assetChanged: "The asset changed during the operation. Check the file again.",
       assetCollision: "A file already occupies the original path. Resolve the collision before restoring.",
@@ -1305,6 +1336,16 @@
     }
     registerFiles(fileEntries(next), t.next);
     registerFiles(assets);
+    for (const pack of packageRecords(data)) {
+      for (const copy of records(pack.copies)) {
+        for (const path of [copy.source, copy.path]) {
+          if (!safePath(path)) continue;
+          const key = pathKey(path);
+          if (!assetReferences.has(key)) assetReferences.set(key, new Set());
+          assetReferences.get(key).add(pack.folder || t.packages);
+        }
+      }
+    }
     for (const key of versionFields) registerFiles(fileEntries(versions[key]), t.versions + " · " + t[key], useTypes[key]);
     for (const shot of shots) {
       for (const [id, entry] of shot.entries) {
@@ -1333,6 +1374,7 @@
   let savedAssetRoot = null;
   let assetRoot = null;
   let scannedAssets = new Map();
+  let scannedPackages = [];
   let deletedAssets = [];
   let assetAction = null;
   let assetBusy = false;
@@ -1458,9 +1500,7 @@
   function assetLifecycle(path) {
     const key = pathKey(path);
     const file = assetRecords.get(key);
-    const inPackage = records(data.handoff?.copies).some(copy =>
-      [copy.source, copy.path].some(path => safePath(path) && pathKey(path) === key));
-    const referenced = assetReferences.has(key) || inPackage;
+    const referenced = assetReferences.has(key);
     if (file?.lifecycle === "retired") {
       const reason = typeof file.retainReason === "string" ? file.retainReason.trim() : "";
       if (referenced || reason) return {label: t.assetRetained, reason, deletable: false};
@@ -1491,8 +1531,20 @@
       await scanAssets(directory, name, found);
     }
     const files = new Set(found.keys());
+    const packages = [];
+    for await (const [name, handle] of root.entries()) {
+      if (handle.kind !== "directory" || !packageFolder(name)) continue;
+      const index = name + "/音画素材索引.md";
+      if (await hasFile(root, index)) {
+        const archive = await hasFile(root, name + ".zip") ? name + ".zip" : "";
+        packages.push({folder: name, index, archive});
+      }
+    }
     const known = new Map([...rememberedAssets.keys()].map(path => [path, path]));
     for (const [key, file] of paths) known.set(key, file.path);
+    for (const pack of workPackages(packages)) {
+      for (const path of [pack.archive, pack.index]) if (path) known.set(pathKey(path), path);
+    }
     for (const [key, path] of known) {
       if (!files.has(key) && await hasFile(root, path)) files.add(key);
     }
@@ -1500,6 +1552,7 @@
     assetRoot = root;
     checkedFiles = files;
     scannedAssets = found;
+    scannedPackages = packages;
     deletedAssets = trash;
     for (const {path} of trash) rememberedAssets.set(pathKey(path), files.has(pathKey(path)));
     for (const key of rememberedAssets.keys()) rememberedAssets.set(key, files.has(key));
@@ -1677,7 +1730,8 @@
         if (error.name !== "NotFoundError") throw error;
       }
     }
-    const archive = config.archive || packageFiles.find(file => /\.zip$/i.test(file.path))?.path;
+    const archive = config.archive || packageFiles.find(file =>
+      /\.zip$/i.test(file.path) && folder && pathKey(file.path) === pathKey(folder + ".zip"))?.path;
     const copies = records(config.copies).filter(item =>
       isAsset(item.source) && isAsset(item.path) && folder && item.path.startsWith(folder + "/"));
     return {folder, archive, copies, catalog};
@@ -1744,7 +1798,7 @@
   function retargetProject(value, renames) {
     if (!value || typeof value !== "object") return;
     for (const [key, child] of Object.entries(value)) {
-      if (["path", "thumbnail", "source"].includes(key) && typeof child === "string") {
+      if (["path", "thumbnail", "source", "archive"].includes(key) && typeof child === "string") {
         const target = renames.get(pathKey(child));
         if (target) {
           value[key] = target;
@@ -2171,6 +2225,12 @@
         " · " + (all ? pool.length : counts.get(option.value) || 0);
     }
     const visible = [];
+    const eligible = [...groups.values()].flat().filter(file => assetLifecycle(file.path).deletable);
+    const batch = byId("deleteOldAssets");
+    batch.hidden = !canManageAssets || !eligible.length;
+    batch.disabled = assetBusy;
+    batch.textContent = t.deleteOldAssets + " · " + eligible.length;
+    batch.onclick = () => prepareDeletion({assets: eligible});
     for (const [category, files] of groups) {
       if (!files.length) continue;
       const group = element("section", "asset-group");
@@ -2202,10 +2262,301 @@
     byId("assetTrash").hidden = !assetRoot || !deletedAssets.length;
     byId("assetTrashTitle").textContent = t.trash + " · " + deletedAssets.length;
     byId("trashList").replaceChildren(...deletedAssets.map(file => assetRow(file, true)));
+    renderPackages();
+  }
+
+  function packageRecords(record) {
+    return records([record.handoff, record.motionRevision, ...records(record.handoffHistory)]);
+  }
+
+  function packageFolder(path) {
+    return safePath(path) && !path.split("/").some(part => part.startsWith(".")) &&
+      !/^(assets|source_media|analysis|storyboard_images|still_edit|video_prompts)(\/|$)/i.test(path);
+  }
+
+  function workPackages(discovered = scannedPackages) {
+    const packages = new Map();
+    const archives = new Set();
+    function add(folder, archive, index) {
+      if (!packageFolder(folder)) return;
+      const key = pathKey(folder);
+      const pack = packages.get(key) || {folder};
+      if (packageFolder(archive) && /\.zip$/i.test(archive)) {
+        if (!pack.archive) pack.archive = archive;
+        archives.add(archive);
+      }
+      if (index && (!pack.index || index.endsWith("/音画素材索引.md"))) pack.index = index;
+      packages.set(key, pack);
+    }
+    for (const pack of packageRecords(data)) {
+      add(pack.folder, pack.archive);
+      if (packageFolder(pack.archive) && /\.zip$/i.test(pack.archive)) archives.add(pack.archive);
+    }
+    const links = [...fileEntries(versions.package), ...fileEntries(stages.find(stage => stage.id === "package"))];
+    for (const {path} of links) {
+      if (/\/(音画素材索引|media-index)\.md$/i.test(path)) add(parentPath(path), null, path);
+      if (/\.zip$/i.test(path)) archives.add(path);
+    }
+    for (const {path} of links) {
+      if (/\/(index|readme)\.(md|html)$/i.test(path) && archives.has(parentPath(path) + ".zip")) {
+        add(parentPath(path), null, path);
+      }
+    }
+    for (const pack of discovered) add(pack.folder, pack.archive, pack.index);
+    for (const pack of packages.values()) {
+      if (!pack.index) pack.index = links.find(file => parentPath(file.path) === pack.folder &&
+        /\/(index|readme)\.(md|html)$/i.test(file.path))?.path;
+      if (!pack.archive && archives.has(pack.folder + ".zip")) pack.archive = pack.folder + ".zip";
+      archives.delete(pack.archive);
+    }
+    const result = [...packages.values()];
+    for (const archive of archives) {
+      if (packageFolder(archive)) result.push({archive});
+    }
+    return result;
+  }
+
+  function linkedShots(folder) {
+    if (!folder) return [];
+    const inside = path => safePath(path) && pathKey(path).startsWith(pathKey(folder) + "/");
+    return shots.filter(shot => inside(shot.thumbnail) ||
+      [...shot.entries.values()].some(entry => fileEntries(entry).some(file => inside(file.path))));
+  }
+
+  function renderPackages() {
+    const list = byId("packageList");
+    list.replaceChildren();
+    for (const pack of workPackages()) {
+      const row = element("div", "package-row");
+      const label = pack.folder || pack.archive;
+      const linked = linkedShots(pack.folder);
+      row.append(element("h3", "", label));
+      if (linked.length) row.append(element("p", "meta", t.packageShots + " · " + linked.length));
+      const links = [];
+      if (pack.index) links.push({path: pack.index, label: t.packageIndex});
+      if (pack.archive) links.push({path: pack.archive, label: baseName(pack.archive)});
+      if (links.length) row.append(fileList(links));
+      if (canManageAssets) {
+        const actions = element("div", "actions");
+        function addDelete(label, zipOnly) {
+          const button = element("button", "button danger", label);
+          button.type = "button";
+          button.disabled = assetBusy;
+          button.addEventListener("click", () => prepareDeletion({pack, zipOnly}));
+          actions.append(button);
+        }
+        if (pack.archive && filePresent({path: pack.archive})) addDelete(t.deleteZip, true);
+        if (pack.folder && (!checkedFiles || (pack.index && filePresent({path: pack.index})))) addDelete(t.deletePackage, false);
+        row.append(actions);
+      }
+      list.append(row);
+    }
+    byId("packagesTitle").textContent = t.packages + " · " + list.childElementCount;
+    if (!list.childElementCount) list.append(element("p", "meta", t.noPackages));
+  }
+
+  async function deletionSnapshot(request) {
+    await checkDashboardSnapshot(assetRoot);
+    const files = new Map();
+    const directories = [];
+    const {pack, assets, zipOnly} = request;
+    if (assets) {
+      for (const file of assets) {
+        if (!isAsset(file.path) || !assetLifecycle(file.path).deletable) throw new Error(t.assetDeleteBlocked);
+        if (await hasFile(assetRoot, file.path)) files.set(file.path, await getProjectFile(assetRoot, file.path));
+      }
+    } else {
+      const active = workPackages().find(item => item.folder === pack.folder && item.archive === pack.archive);
+      if (!active) throw new Error(t.packageChanged);
+      if (!zipOnly) {
+        const {folder} = pack;
+        if (!packageFolder(folder) || workPackages().some(other => other.folder?.startsWith(folder + "/")) ||
+            !active.index || parentPath(active.index) !== folder ||
+            !await hasFile(assetRoot, active.index)) throw new Error(t.packageChanged);
+        const walk = async (directory, path) => {
+          for await (const [name, handle] of directory.entries()) {
+            const child = path + "/" + name;
+            if (!safePath(child) || name === dashboardName || (name.startsWith(".") && name !== ".DS_Store")) {
+              throw new Error(t.packageChanged);
+            }
+            if (handle.kind === "directory") await walk(handle, child);
+            else files.set(child, await handle.getFile());
+          }
+          directories.push(path);
+        };
+        const {directory, name} = await fileParent(assetRoot, folder);
+        await walk(await directory.getDirectoryHandle(name), folder);
+        // Keep the identifying index available for retries if a media file cannot be removed.
+        if (!files.has(active.index)) throw new Error(t.packageChanged);
+        const index = files.get(active.index);
+        files.delete(active.index);
+        files.set(active.index, index);
+      }
+      if (pack.archive && await hasFile(assetRoot, pack.archive)) {
+        files.set(pack.archive, await getProjectFile(assetRoot, pack.archive));
+      }
+    }
+    return {files, directories};
+  }
+
+  async function prepareDeletion(request) {
+    if (assetBusy || !canManageAssets) return;
+    if (!assetRoot) await connectAssetFolder(Boolean(savedAssetRoot));
+    if (!assetRoot && request.pack) byId("packageNotice").textContent = byId("assetNotice").textContent;
+    if (!assetRoot || assetBusy || assetDialog.open) return;
+    if (request.pack?.folder && !request.zipOnly) {
+      const current = workPackages().find(pack => pack.folder === request.pack.folder);
+      if (current) request.pack = current;
+    }
+    const {pack, zipOnly} = request;
+    const notice = byId(pack ? "packageNotice" : "assetNotice");
+    notice.textContent = "";
+    assetBusy = true;
+    renderAssets();
+    try {
+      const snapshot = await deletionSnapshot(request);
+      if (!snapshot.files.size) {
+        notice.textContent = pack ? t.packageChanged : t.assetNoEligible;
+        return;
+      }
+      const names = [...snapshot.files.keys()];
+      const affected = pack && !zipOnly ? linkedShots(pack.folder) : [];
+      byId("assetDialogTitle").textContent = !pack ? t.deleteBatch : zipOnly ? t.confirmZip : t.confirmPackage;
+      byId("assetPath").textContent = pack ? (zipOnly ? pack.archive : pack.folder) : "";
+      byId("assetMessage").textContent = !pack ? t.batchHint : zipOnly ? t.zipHint : t.packageHint;
+      const uses = byId("assetUses");
+      uses.replaceChildren();
+      if (affected.length) uses.append(element("p", "note warning", t.packageShots + " · " + affected.map(shot => shot.id).join(", ")));
+      const list = element("ul", "asset-uses deletion-list");
+      for (const path of names) list.append(element("li", "", path));
+      uses.append(element("p", "meta", t.packageFiles + " · " + names.length), list);
+      const confirm = byId("assetConfirm");
+      confirm.textContent = t.assetDelete + " · " + names.length;
+      confirm.classList.add("danger");
+      assetAction = {deletion: {request, snapshot}};
+      assetDialog.showModal();
+    } catch (error) {
+      notice.textContent = error.message === t.assetCurrentFolder ? error.message : pack ? t.packageChanged : t.assetError;
+    } finally {
+      assetBusy = false;
+      renderAssets();
+    }
+  }
+
+  function removeDeletedLinks(removed, folder) {
+    const candidate = structuredClone(data);
+    const deleted = path => safePath(path) && (removed.has(pathKey(path)) ||
+      (folder && pathKey(path).startsWith(pathKey(folder) + "/")));
+    function prune(entry) {
+      if (!entry || typeof entry !== "object") return;
+      if (Array.isArray(entry.files)) {
+        const lost = entry.files.filter(file => deleted(file?.path));
+        entry.files = entry.files.filter(file => !deleted(file?.path));
+        if (lost.some(file => file.required !== false && (!/\.zip$/i.test(file.path) || !entry.files.length)) &&
+            ["ready", "complete", "review"].includes(entry.status)) entry.status = "pending";
+        if (lost.length && folder && ["package", "prompts"].includes(entry.id)) entry.note = t.packageReview;
+      }
+      if (deleted(entry.thumbnail)) delete entry.thumbnail;
+      for (const child of Object.values(entry)) if (child && typeof child === "object") prune(child);
+    }
+    prune(candidate);
+    if (candidate.assets) candidate.assets = records(candidate.assets).filter(file => !deleted(file.path));
+    for (const pack of packageRecords(candidate)) {
+      if (deleted(pack.archive)) {
+        delete pack.archive;
+        delete pack.needsRepack;
+      }
+      if (pack.copies) pack.copies = records(pack.copies).filter(copy => !deleted(copy.path) && !deleted(copy.source));
+    }
+    if (versions.package?.files?.length && candidate.versions?.package?.files?.length === 0) delete candidate.versions.package;
+    if (folder) {
+      const selected = candidate.motionRevision?.folder || candidate.handoff?.folder;
+      for (const key of ["motionRevision", "handoff"]) {
+        if (candidate[key]?.folder === folder) candidate[key] = null;
+      }
+      if (candidate.handoffHistory) candidate.handoffHistory = records(candidate.handoffHistory).filter(pack => pack.folder !== folder);
+      if (folder === selected && ["package", "prompts"].includes(candidate.nextAction?.stage)) candidate.nextAction = null;
+      const version = candidate.versions?.package;
+      if (version) {
+        if (version.files?.length) {
+          if (folder === selected) delete version.version;
+          version.note = t.packageReview;
+        } else delete candidate.versions.package;
+      }
+    }
+    return candidate;
+  }
+
+  async function confirmDeletion({request, snapshot}) {
+    const {pack, zipOnly} = request;
+    const notice = byId(pack ? "packageNotice" : "assetNotice");
+    const removed = new Set();
+    let removedFolder;
+    const apply = async () => {
+      const current = await deletionSnapshot(request);
+      const directories = new Set(current.directories);
+      if (current.files.size !== snapshot.files.size || directories.size !== snapshot.directories.length ||
+          snapshot.directories.some(path => !directories.has(path))) {
+        throw new Error(t.assetChanged);
+      }
+      for (const [path, file] of snapshot.files) {
+        const latest = current.files.get(path);
+        if (!latest || file.lastModified !== latest.lastModified || file.size !== latest.size ||
+            (request.assets && !await sameContents(file, latest))) throw new Error(t.assetChanged);
+      }
+      await checkDashboardSnapshot(assetRoot);
+      try {
+        for (const [path, file] of snapshot.files) {
+          const {directory, name} = await fileParent(assetRoot, path);
+          const latest = await (await directory.getFileHandle(name)).getFile();
+          if (file.lastModified !== latest.lastModified || file.size !== latest.size) throw new Error(t.assetChanged);
+          await directory.removeEntry(name);
+          const key = pathKey(path);
+          removed.add(key);
+          checkedFiles.delete(key);
+          scannedAssets.delete(key);
+          if (isAsset(path)) rememberedAssets.set(key, false);
+        }
+        for (const path of snapshot.directories) {
+          const {directory, name} = await fileParent(assetRoot, path);
+          await directory.removeEntry(name);
+        }
+        if (pack && !zipOnly) removedFolder = pack.folder;
+      } finally {
+        if (removed.size) {
+          rememberAssetChanges();
+          const candidate = removeDeletedLinks(removed, removedFolder);
+          await applyMediaPlan({candidate, files: [], documents: []});
+          await loadAssetFolder(assetRoot);
+        }
+      }
+    };
+    assetBusy = true;
+    byId("assetCancel").disabled = true;
+    byId("assetConfirm").disabled = true;
+    byId("assetMessage").textContent = t.assetDeleting;
+    try {
+      if (navigator.locks) await navigator.locks.request(assetStorageKey, apply);
+      else await apply();
+      notice.textContent = t.assetDeleteDone + " · " + removed.size;
+    } catch (error) {
+      const reason = [t.assetChanged, t.assetCurrentFolder, t.packageChanged, t.assetDeleteBlocked].includes(error.message)
+        ? error.message : t.assetError;
+      notice.textContent = t.deletionStopped + " · " + removed.size + " · " + reason;
+    } finally {
+      assetAction = null;
+      assetBusy = false;
+      byId("assetCancel").disabled = false;
+      byId("assetConfirm").disabled = false;
+      assetDialog.close();
+      render();
+      notice.scrollIntoView({block: "nearest"});
+    }
   }
 
   async function applyAssetAction() {
     if (assetBusy || !assetRoot || !assetAction) return;
+    if (assetAction.deletion) return confirmDeletion(assetAction.deletion);
     const {file, restore, plan, snapshot} = assetAction;
     const key = pathKey(file.path);
     assetBusy = true;
@@ -2326,6 +2677,11 @@
     }
     previewFiles.clear();
     for (const [path, file] of readable) previewFiles.set(path, file);
+    scannedPackages = [...pathsFound].filter(path => /^[^/]+\/音画素材索引\.md$/.test(path)).map(index => {
+      const folder = parentPath(index);
+      const archive = folder + ".zip";
+      return {folder, index, archive: pathsFound.has(archive) ? archive : ""};
+    });
     checkedFiles = pathsFound;
     for (const key of rememberedAssets.keys()) rememberedAssets.set(key, pathsFound.has(key));
     rememberAssetChanges();
@@ -2353,7 +2709,7 @@
   ]) byId(id).textContent = t[label];
   initLocalShare();
 
-  for (const label of ["stages", "shots", "assets", "versions"]) {
+  for (const label of ["stages", "shots", "assets", "packages", "versions"]) {
     const link = element("a", "button", t[label]);
     link.href = "#" + label;
     byId("navigation").append(link);

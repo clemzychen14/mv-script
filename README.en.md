@@ -81,7 +81,11 @@ The skill refreshes the dashboard after saving deliverables or recording decisio
 
 The asset library groups files by use, including characters, scenes, props, storyboards, and references. Filter by type, search by filename, or open an image from its thumbnail.
 
-In Chrome or Edge, select the project folder under **Assets** and grant permission on first use. The dashboard reconnects in the same browser while permission remains valid. Use **Renew permission** if the browser asks again. Upload new media or replace an asset and update its shot and expanded handoff links. The dashboard saves a new ZIP when it can rebuild the previous export, or flags the archive for rebuilding. Filter for **Unused old versions** to find retired media without active references. Select **Delete permanently**, grant folder access if prompted, and confirm the file. You can still restore files moved to the project recycle folder by an earlier version. [Asset management](mv-script/references/project-dashboard.md#upload-replace-delete-and-restore-assets)
+In Chrome or Edge, select the project folder under **Assets** and grant permission on first use. The dashboard reconnects in the same browser while permission remains valid. Use **Renew permission** if the browser asks again. Upload new media or replace an asset and update its shot and expanded handoff links. The dashboard saves a new ZIP when it can rebuild the previous export, or flags the archive for rebuilding.
+
+Filter for **Unused old versions** to remove individual files or select **Delete unused old assets** to review and permanently delete eligible files matching the current category and search. The dashboard skips protected files and recorded dependencies. You can still restore files moved to the project recycle folder by an earlier version. [Asset management](mv-script/references/project-dashboard.md#upload-replace-delete-and-restore-assets)
+
+**Work packages** lists each package with its media index, ZIP, and linked shot count. Delete just the ZIP or the entire package. Review the affected shots and file list before confirming permanent removal. The dashboard updates its links after deletion. LAN previews stay read-only.
 
 Open images and Markdown documents in the dashboard's viewer. Grant read access to the project folder or the individual Markdown file. Select **Close** or press Escape to return. [Previewing files](mv-script/references/project-dashboard.md#preview-images-and-markdown)
 

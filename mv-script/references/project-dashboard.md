@@ -54,7 +54,15 @@ For a retired version kept for historical comparison, record the context in `not
 
 **Delete permanently** opens the project folder permission prompt when needed, then names the file in a separate confirmation. The dashboard verifies that the saved record and selected file are current before removing the file directly from the project. Historical links to the file will stop working. **Restore** remains available for existing entries from `.mv-dashboard-trash/` when their original paths are free. Browsers without writable folder selection can still view the saved snapshot and run supported read-only checks.
 
+**Delete unused old assets** shows the eligible count for the current category and search. Review the paths and confirm once for the batch. The dashboard skips protected and referenced assets, including registered source and copy paths in earlier handoffs. If a file changes before confirmation, review the selection again. A failure during removal can leave a partial result. Check the reported count and rescan the project before retrying.
+
 On the next project update, reconcile missing files with the dashboard, asset index, and affected handoff records. Treat the dashboard's reference list as the references it has recorded. Markdown source records and relative paths outside the dashboard need their own check before updating them.
+
+### Manage work packages
+
+Register the active package in `handoff` and keep previous packages in the `handoffHistory` array with the same fields. Include each existing media index and ZIP in `versions.package.files`. Give each package its own directory with `音画素材索引.md` at its root. Keep unrelated files and source originals outside the directory. The **Work packages** list also discovers top-level folders with this index and matching ZIPs when the user connects the project folder.
+
+**Delete ZIP only** removes the chosen archive and its dashboard links. **Delete entire package** lists all files in the expanded folder, its associated archive, and the affected shot IDs. After confirmation, the local dashboard deletes those files permanently, clears their links, and flags affected required entries for review. Review external documents separately. LAN previews have no deletion controls.
 
 ## Preview images and Markdown
 

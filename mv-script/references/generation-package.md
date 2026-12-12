@@ -32,7 +32,7 @@ Link to the actual images, video, and audio with paths relative to the index, in
 
 Refresh the project's [director dashboard](project-dashboard.md) from the verified media index and input sheets. Use the same shot IDs, clip IDs, ordered uploads, and approval dependencies. Link the expanded media index and adopted package from the dashboard so the packaged files and shot overview agree.
 
-Record the active package folder and source-to-copy paths in the dashboard's [handoff record](project-dashboard.md#upload-replace-delete-and-restore-assets). This lets a dashboard replacement update the copied asset and retarget its index and clip input links. Export and verify a fresh ZIP if the dashboard marks a prior archive stale.
+Record the active package folder and source-to-copy paths in the dashboard's [handoff record](project-dashboard.md#upload-replace-delete-and-restore-assets). When adopting a new package, move the previous record into `handoffHistory`. Register the index and archive of each available package in the [package list](project-dashboard.md#manage-work-packages). This lets a dashboard replacement update the copied asset and retarget its index and clip input links. Export and verify a fresh ZIP if the dashboard marks a prior archive stale.
 
 ## Package layout
 
