@@ -34,6 +34,8 @@ Inventory recurring or visible characters, costumes, key props, and settings by 
 | Props | Objects that recur, receive a close-up, or affect action. Record shape, material, scale, handling, and story state |
 | Environments | Reference or background for key locations. Record access points, fixed objects, character positions, orientation, and lighting |
 
+For each edited image, update its [revision group and history links](project-dashboard.md#track-image-revisions) before adding it to the next batch. Record which earlier image informed the edit in the history notes. Keep a production link only while that image remains an input or approved reference.
+
 In `assets/index.md`, record scene or shot IDs, original references, adopted files and versions, locked traits, creative additions, and status. Use Adopted, Draft, Needed, or Needs revision, localized to the project language. Prefer fitting existing assets, combine redundant views where they do not affect shots, and fill script-critical gaps. Gather decisions about key designs for one approval round. Proceed with authorized assets and scope unresolved choices to the affected shots.
 
 ## Inputs and scope

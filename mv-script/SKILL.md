@@ -21,6 +21,8 @@ For a new writable project, create `project_dashboard.html` in the project root 
 
 After saving a deliverable or recording a project decision, update the dashboard from the affected stage's verified files and approvals. Use the [stage update checklist](references/project-dashboard.md#when-to-update-the-dashboard) for the next action, shot table, versions, and handoff. Link the current dashboard when delivering project files.
 
+On each image edit or dashboard refresh, [track image revisions](references/project-dashboard.md#track-image-revisions). Keep the two latest revisions. Starting with v3, remove links used only to trace earlier edits and mark unused older images eligible for cleanup. Preserve production dependencies and explicit holds. Leave files on disk until deletion is confirmed.
+
 ## Identify the deliverable for this turn
 
 Use the user's latest request and the materials already approved. For an open brief, analyze the available inputs, propose two or three directions, and pause for a choice. A chosen direction, script, shot order, or defined replacement target lets you start at the corresponding stage. A mixed project can combine newly made shots, original footage, character replacements, composites, and cleanups. The full workflow proceeds through script, assets, storyboard, animatic, prompts, and handoff. Reuse existing work that fits.

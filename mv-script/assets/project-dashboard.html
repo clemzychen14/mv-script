@@ -426,7 +426,7 @@
       assetSearch: "查找素材文件", assetEmpty: "暂无可显示的素材。", assetNoMatches: "没有符合条件的素材。",
       assetDeleteConnect: "选择项目文件夹后继续删除", assetDelete: "永久删除", assetRestore: "恢复",
       assetFilter: "资产范围", assetEligible: "可删除旧版", assetNoEligible: "暂无可删除的旧版。已确认淘汰且没有使用中的引用时才会显示。",
-      assetCurrent: "当前使用", assetReference: "参考素材", assetRetained: "旧版需保留",
+      assetCurrent: "当前使用", assetPrevious: "上一版 · 保留", assetReference: "参考素材", assetRetained: "旧版需保留",
       assetDeleteBlocked: "该素材未确认淘汰，或仍被当前项目使用。",
       trash: "以往回收的素材", assetDeleteTitle: "永久删除这份旧版素材？", assetRestoreTitle: "恢复此素材？",
       assetDeleteHint: "文件将从项目中永久删除，无法通过导演台恢复。历史文档中指向此文件的链接也会失效。",
@@ -497,7 +497,7 @@
       assetSearch: "Find an asset", assetEmpty: "No assets to show.", assetNoMatches: "No matching assets.",
       assetDeleteConnect: "Select the project folder to continue", assetDelete: "Delete permanently", assetRestore: "Restore",
       assetFilter: "Asset scope", assetEligible: "Unused old versions", assetNoEligible: "No eligible old versions. Retired assets appear here when they have no active references.",
-      assetCurrent: "In use", assetReference: "Reference asset", assetRetained: "Keep this old version",
+      assetCurrent: "In use", assetPrevious: "Previous revision · Keep", assetReference: "Reference asset", assetRetained: "Keep this old version",
       assetDeleteBlocked: "This asset is still in use or has not been confirmed as retired.",
       trash: "Previously recycled assets", assetDeleteTitle: "Permanently delete this old version?", assetRestoreTitle: "Restore this asset?",
       assetDeleteHint: "The file will be permanently deleted from the project. The dashboard cannot restore it, and historical links to it will stop working.",
@@ -545,6 +545,7 @@
   const records = items => Array.isArray(items) ? items.filter(item => item && typeof item === "object") : [];
   const projectData = readData();
   const data = projectData.value;
+  let revisionGuards = applyImageRevisions(data);
   const t = data.language === "en" ? translations.en : translations.zh;
   const lanPreview = data.lanPreview === true;
   const lanPaths = new Set(Array.isArray(data.lanFiles) ? data.lanFiles.filter(safePath).map(pathKey) : []);
@@ -802,6 +803,48 @@
 
   function pathKey(path) {
     return path.normalize("NFC");
+  }
+
+  // A group is one verified sequence of edits, never a filename pattern.
+  function applyImageRevisions(record) {
+    const groups = new Map();
+    const counts = new Map();
+    for (const file of records(record.assets)) {
+      if (!safePath(file.path)) continue;
+      const key = pathKey(file.path);
+      counts.set(key, (counts.get(key) || 0) + 1);
+      const group = file.revisionGroup;
+      if (typeof group !== "string" || !group.trim() || file.present === false ||
+          file.lifecycle === "reference" || /^source_media\//i.test(key) || !imageAssetPath(key)) continue;
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push(file);
+    }
+    const expired = new Map();
+    for (const files of groups.values()) {
+      if (files.length < 2 || files.some(file => counts.get(pathKey(file.path)) !== 1 ||
+          !Number.isSafeInteger(file.revision) || file.revision < 1) ||
+          new Set(files.map(file => file.revision)).size !== files.length) continue;
+      files.sort((a, b) => b.revision - a.revision);
+      files[0].lifecycle = "current";
+      files[1].lifecycle = "previous";
+      const keep = [files[0], files[1]];
+      for (const file of files.slice(2)) {
+        file.lifecycle = "retired";
+        expired.set(pathKey(file.path), keep);
+      }
+    }
+    if (!expired.size) return expired;
+    // Drop only provenance links. Other uses of the exact same path remain binding.
+    function pruneHistory(entry) {
+      if (!entry || typeof entry !== "object") return;
+      if (Array.isArray(entry.files)) {
+        entry.files = entry.files.filter(file => file?.role !== "revision-history" ||
+          !safePath(file.path) || !expired.has(pathKey(file.path)));
+      }
+      for (const child of Object.values(entry)) if (child && typeof child === "object") pruneHistory(child);
+    }
+    pruneHistory(record);
+    return expired;
   }
 
   function filePresent(file) {
@@ -1406,9 +1449,13 @@
     });
   }
 
+  function imageAssetPath(path) {
+    return imagePath(path) || /\.(exr|heic|psd|tiff?)$/i.test(path);
+  }
+
   function assetKind(path) {
     if (!safePath(path) || path.startsWith(trashDirectory + "/")) return "";
-    if (/\.(avif|bmp|exr|gif|heic|jpe?g|png|psd|svg|tiff?|webp)$/i.test(path)) return "image";
+    if (imageAssetPath(path)) return "image";
     if (/\.(aac|aiff?|flac|m4a|mp3|ogg|opus|wav)$/i.test(path)) return "audio";
     if (/\.(avi|m4v|mkv|mov|mp4|mpeg|mpg|ogv|webm)$/i.test(path)) return "video";
     if (/\.(blend|fbx|glb|gltf|obj|usd[acz]?)$/i.test(path)) return "model";
@@ -1501,9 +1548,11 @@
     const key = pathKey(path);
     const file = assetRecords.get(key);
     const referenced = assetReferences.has(key);
+    if (file?.lifecycle === "previous") return {label: t.assetPrevious, reason: file.retainReason, deletable: false};
     if (file?.lifecycle === "retired") {
       const reason = typeof file.retainReason === "string" ? file.retainReason.trim() : "";
-      if (referenced || reason) return {label: t.assetRetained, reason, deletable: false};
+      const guarded = file.revisionGroup && !revisionGuards.get(key)?.every(filePresent);
+      if (referenced || reason || guarded) return {label: t.assetRetained, reason, deletable: false};
       return {label: t.assetEligible, deletable: true};
     }
     if (referenced || file?.lifecycle === "current") return {label: t.assetCurrent, deletable: false};
@@ -1630,8 +1679,15 @@
     if (!await sameContents(file, await handle.getFile())) throw new Error(t.assetCopyError);
   }
 
-  async function permanentlyDeleteAsset(root, path, snapshot) {
+  async function checkRetirement(root, path) {
     if (!isAsset(path) || !assetLifecycle(path).deletable) throw new Error(t.assetDeleteBlocked);
+    for (const kept of revisionGuards.get(pathKey(path)) || []) {
+      if (!await hasFile(root, kept.path)) throw new Error(t.assetDeleteBlocked);
+    }
+  }
+
+  async function permanentlyDeleteAsset(root, path, snapshot) {
+    await checkRetirement(root, path);
     await checkDashboardSnapshot(root);
     const {directory, name} = await fileParent(root, path);
     const latest = await (await directory.getFileHandle(name)).getFile();
@@ -1796,8 +1852,10 @@
   }
 
   function retargetProject(value, renames) {
-    if (!value || typeof value !== "object") return;
+    if (!value || typeof value !== "object" || value.role === "revision-history") return;
     for (const [key, child] of Object.entries(value)) {
+      // An archived package still contains the earlier input.
+      if (key === "handoffHistory") continue;
       if (["path", "thumbnail", "source", "archive"].includes(key) && typeof child === "string") {
         const target = renames.get(pathKey(child));
         if (target) {
@@ -1806,6 +1864,36 @@
         }
       } else retargetProject(child, renames);
     }
+  }
+
+  function recordImageReplacement(candidate, source, path) {
+    if (!imageAssetPath(source) || !imageAssetPath(path)) return;
+    const prior = assetRecords.get(pathKey(source));
+    const nextFile = candidate.assets.find(file => file?.path === path);
+    const original = prior ? structuredClone(prior) : {path: source};
+    candidate.assets.push(original);
+    // Source references can seed edits without ever becoming cleanup candidates.
+    if (/^source_media\//i.test(source) || original.lifecycle === "reference") {
+      original.lifecycle = "reference";
+      delete nextFile.revisionGroup;
+      delete nextFile.revision;
+    } else {
+      if (!original.revisionGroup) {
+        original.revisionGroup = source;
+        original.revision = 1;
+      }
+      nextFile.revisionGroup = original.revisionGroup;
+      const group = records(candidate.assets).filter(file =>
+        file !== nextFile && file.revisionGroup === original.revisionGroup);
+      const latest = Math.max(...group.map(file => file.revision));
+      if (Number.isSafeInteger(latest)) nextFile.revision = latest + 1;
+      else delete nextFile.revision;
+    }
+    nextFile.lifecycle = "current";
+    nextFile.label = baseName(path);
+    delete nextFile.note;
+    delete nextFile.retainReason;
+    delete nextFile.present;
   }
 
   async function buildReplacement(selected, upload) {
@@ -1879,6 +1967,7 @@
     const path = renames.get(pathKey(source));
     if (!Array.isArray(candidate.assets)) candidate.assets = [];
     if (!candidate.assets.some(file => file?.path === path)) candidate.assets.push({path});
+    recordImageReplacement(candidate, source, path);
     if (packagePath && !candidate.handoff.copies.some(copy => copy.path === packagePath)) {
       candidate.handoff.copies.push({source: path, path: packagePath});
     }
@@ -1953,6 +2042,7 @@
 
   async function applyMediaPlan(plan) {
     const before = await checkDashboardSnapshot(assetRoot);
+    const guards = applyImageRevisions(plan.candidate);
     const block = /(<script type="application\/json" id="project-data">)([\s\S]*?)(<\/script>)/;
     const writes = [...plan.files];
     if (plan.archive) {
@@ -1999,6 +2089,7 @@
       throw error;
     }
     Object.assign(data, plan.candidate);
+    revisionGuards = guards;
     ({project} = data);
     stages = records(data.stages);
     versions = data.versions || {};
@@ -2362,7 +2453,7 @@
     const {pack, assets, zipOnly} = request;
     if (assets) {
       for (const file of assets) {
-        if (!isAsset(file.path) || !assetLifecycle(file.path).deletable) throw new Error(t.assetDeleteBlocked);
+        await checkRetirement(assetRoot, file.path);
         if (await hasFile(assetRoot, file.path)) files.set(file.path, await getProjectFile(assetRoot, file.path));
       }
     } else {

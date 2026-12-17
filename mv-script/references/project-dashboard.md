@@ -46,9 +46,21 @@ Set the optional top-level `handoff` to the active expanded package folder, its 
 
 When a replacement updates an expanded package that has an adopted ZIP, the dashboard writes and links a new ZIP, retaining the earlier archive. The browser export uses stored ZIP32 entries and excludes superseded package media listed in `handoff.retiredCopies`. If the expanded folder is unavailable or its export exceeds ZIP32 limits, the dashboard marks `handoff.needsRepack`. Rebuild and verify the ZIP from the current links before handoff, update the archive link, and clear the flag.
 
+### Track image revisions
+
+On each saved image edit, including edits made outside the browser, update the project's asset index and dashboard together. Group verified revisions of one image only. Give each view, pose, alternate design, independent shot and render pass its own sequence. Use the same group when revising an earlier image again. Original user references, package copies and source footage stay separate.
+
+Record each generated file once in `assets` with a stable `revisionGroup` and a unique positive integer `revision`. For example, use `{"path":"assets/characters/C01_front_v05.png","revisionGroup":"C01-front","revision":5,"lifecycle":"current"}`. The dashboard's **Replace** action records the sequence automatically for project images. An unrelated upload starts separately.
+
+Keep the two newest available revisions in each sequence. Set the newest to `current` and its immediate predecessor to `previous`. At v3, v1 becomes `retired`. At v5, v1 through v3 are retired and v4 and v5 stay protected. Count actual revisions even if numbers skip. Adoption remains a separate project decision. Keep a real link to any older adopted version still in use.
+
+When refreshing existing records, verify the edit history from the asset index, generation notes and user decisions. Reconcile stale stage lists, shot details, next actions and version lists. Remove links whose only purpose was to record how an older edit was made. If a history link is still displayed for a recent version, tag that `files` entry with `role: "revision-history"` so the dashboard can remove it as the sequence advances. Keep provenance in `note`. Move an obsolete `retainReason` there only after confirming it described past derivation alone. Verify ambiguous relationships before grouping or unlinking them.
+
+Preserve actual shot inputs, current generation or editing dependencies, package references, original design anchors and explicit holds. Keep those links distinct from history entries even when both target the same file. Review the **Unused old versions** filter after saving. Marking eligibility never removes files. Only a separately confirmed deletion removes them.
+
 ### Delete unused old versions and restore previously recycled files
 
-Use the **Unused old versions** filter in **Assets**. Add `lifecycle` to records in the optional top-level `assets` array, using `current`, `reference`, or `retired`. Record a version as retired after confirming it was superseded. Check the current asset index, storyboard, prompt inputs, and handoff before making it eligible for cleanup. A filename or date alone is insufficient to establish status or eligibility.
+Use the **Unused old versions** filter in **Assets**. Add `lifecycle` to records in the optional top-level `assets` array, using `current`, `previous`, `reference`, or `retired`. Record a version as retired after confirming it was superseded. Check the current asset index, storyboard, prompt inputs, and handoff before making it eligible for cleanup. A filename or date alone is insufficient to establish status or eligibility.
 
 For a retired version kept for historical comparison, record the context in `note`. Comparison notes appear on asset cards and leave unused retired versions eligible for deletion. Use `retainReason` for a production dependency, such as a source image needed to recreate the current version, or for a version the user explicitly wants protected. A retention reason or a recorded active stage, shot, version, or handoff reference blocks deletion. When refreshing an older dashboard, move a retention reason to `note` only after verifying that it describes comparison alone and that current production does not depend on the asset.
 

@@ -70,6 +70,10 @@ A new, independent MV task starts by creating its own folder under `mv_project/`
 
 The skill creates `project_dashboard.html` at the root of each new project and refreshes the dashboard when you continue an existing project. Open it directly in a browser. If an existing project has no dashboard, you can ask the skill to build one from its current deliverables.
 
+![Director dashboard showing project stages, storyboard panels, shot lengths and production status for three shots from Hypnosis](docs/images/dashboard-en.jpg)
+
+*Three shots from the short cut of Hypnosis (《催眠》). The panels and timings come from the project. Progress and next steps are illustrative.*
+
 | Stage | What the dashboard shows |
 | --- | --- |
 | Analysis and direction | Saved song analysis, lyric timing, and reference comparisons. Open decisions about the main reference, concept, or visual style appear under **Next up**. |
@@ -82,6 +86,8 @@ The skill refreshes the dashboard after saving deliverables or recording decisio
 The asset library groups files by use, including characters, scenes, props, storyboards, and references. Filter by type, search by filename, or open an image from its thumbnail.
 
 In Chrome or Edge, select the project folder under **Assets** and grant permission on first use. The dashboard reconnects in the same browser while permission remains valid. Use **Renew permission** if the browser asks again. Upload new media or replace an asset and update its shot and expanded handoff links. The dashboard saves a new ZIP when it can rebuild the previous export, or flags the archive for rebuilding.
+
+The dashboard keeps the two most recent revisions of each image. At v5, it keeps v5 and v4 and drops links to v1 through v3 that only recorded past edits. Older images become eligible for cleanup unless a shot, work package, other production dependency or explicit hold still requires them. No files are deleted automatically.
 
 Filter for **Unused old versions** to remove individual files or select **Delete unused old assets** to review and permanently delete eligible files matching the current category and search. The dashboard skips protected files and recorded dependencies. You can still restore files moved to the project recycle folder by an earlier version. [Asset management](mv-script/references/project-dashboard.md#upload-replace-delete-and-restore-assets)
 
